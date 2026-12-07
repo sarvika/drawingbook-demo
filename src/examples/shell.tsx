@@ -5,19 +5,39 @@ import ShellFrame from '../site/ShellFrame'
 import { ACCOUNT_ITEMS, BRAND, MANY_PAGES, RECORDS, USER } from '../sample'
 
 export function SideMenu() {
-  return <ShellFrame title="Side menu" pages="many" page="/reports" />
+  return <ShellFrame title="Side menu" layout="side" pages="many" page="/reports" />
 }
 
 export function CollapsedMenu() {
-  return <ShellFrame title="Collapsed side menu" pages="many" page="/reports" collapsed />
+  return <ShellFrame title="Collapsed side menu" layout="side" pages="many" page="/reports" collapsed />
+}
+
+export function DockedMenu() {
+  return <ShellFrame title="Docked side menu" layout="side-docked" pages="many" page="/orders/returns" />
 }
 
 export function HeaderNavigation() {
-  return <ShellFrame title="Header navigation" pages="few" page="/inbox" height={420} />
+  return <ShellFrame title="Header navigation" layout="header" pages="few" page="/inbox" height={420} />
+}
+
+export function FullHeader() {
+  return <ShellFrame title="Full-width header" layout="header-full" pages="some" page="/orders" height={420} />
+}
+
+export function HeaderWithSidebar() {
+  return <ShellFrame title="Header with a side menu" layout="header-side" pages="many" page="/customers" />
+}
+
+export function HeaderWithSearch() {
+  return <ShellFrame title="Header with search" layout="header-search" pages="some" page="/orders" height={460} />
 }
 
 export function PhoneMenu() {
-  return <ShellFrame title="Phone width" pages="many" page="/reports" width={390} height={700} />
+  return <ShellFrame title="Phone width" layout="side" pages="many" page="/reports" width={390} height={700} />
+}
+
+export function PhoneHeader() {
+  return <ShellFrame title="Phone width, header with a side menu" layout="header-side" pages="many" page="/customers" width={390} height={600} />
 }
 
 export function BrandMark() {
