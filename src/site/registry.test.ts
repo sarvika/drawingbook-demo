@@ -16,11 +16,19 @@ describe('the site registry', () => {
     expect(missing).toEqual([])
   })
 
+  const examples = pages.flatMap(({ page }) => [...(page.kind === 'component' ? page.examples : (page.examples ?? []))])
+
   it('names only examples that exist', () => {
-    const refs = pages.flatMap(({ page }) => [...(page.kind === 'component' ? page.examples : (page.examples ?? []))].map((e) => e.ref))
+    const refs = examples.flatMap((e) => [e.ref, ...(e.variants ?? []).map((v) => v.ref)])
 
     expect(refs.filter((r) => !example(r).Component)).toEqual([])
     expect(refs.filter((r) => !example(r).code.startsWith('function '))).toEqual([])
+  })
+
+  it('starts an example with variants at its first variant', () => {
+    const wrong = examples.filter((e) => e.variants && e.variants[0]?.ref !== e.ref).map((e) => e.title)
+
+    expect(wrong).toEqual([])
   })
 
   it('names only components that the files declare', () => {

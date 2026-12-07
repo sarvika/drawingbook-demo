@@ -8,7 +8,7 @@ import '../index.css'
 
 /**
  * The app shell (shell.html), shown in a frame on the site: AppShell with a sample brand, person and pages. The frame's
- * address chooses the pages, the layout, the theme, the folded menu and the first page. Storage is kept in memory, so the frame
+ * address chooses the pages, the layout, the background, the theme, the folded menu and the first page. Storage is kept in memory, so the frame
  * never changes what the site remembers in this browser. Moving between pages only changes the path in memory.
  */
 
@@ -41,7 +41,7 @@ function Shell() {
   )
   return (
     <RoutingProvider link={link} navigate={navigate}>
-      <AppShell layout={options.layout} brand={BRAND} sections={sections} path={path} user={USER} accountItems={ACCOUNT_ITEMS} signOut={() => setPath('/')} commands={RECORDS} goTo={GO_TO} searchPlaceholder="Search pages, people and teams…">
+      <AppShell layout={options.layout} background={options.background} brand={BRAND} sections={sections} path={path} user={USER} accountItems={ACCOUNT_ITEMS} signOut={() => setPath('/')} commands={RECORDS} goTo={GO_TO} searchPlaceholder="Search pages, people and teams…">
         <SamplePage sections={sections} path={path} />
       </AppShell>
       <LiveAnnouncer />

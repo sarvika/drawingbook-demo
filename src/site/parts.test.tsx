@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { DemoFrame } from './parts'
+import type { ExampleRef } from './registry'
 
 const renderFrame = (ref = 'navigation:SlidingText', title = 'Slide text') =>
   render(
@@ -59,5 +60,37 @@ describe('DemoFrame full screen', () => {
     menu.remove()
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+})
+
+describe('DemoFrame variants', () => {
+  const ex: ExampleRef = {
+    ref: 'navigation:SlidingText',
+    title: 'Pick one',
+    variants: [
+      { ref: 'navigation:SlidingText', label: 'Slide text' },
+      { ref: 'actions:ButtonVariants', label: 'Buttons', description: 'variant="primary"' },
+    ],
+  }
+
+  it('shows the chosen variant under its tab and only that one in full screen', () => {
+    render(
+      <MemoryRouter>
+        <DemoFrame ex={ex} />
+      </MemoryRouter>,
+    )
+    const first = screen.getByRole('tab', { name: 'Slide text' })
+    expect(first).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tabpanel', { name: 'Slide text' })).toBeInTheDocument()
+
+    fireEvent.keyDown(first, { key: 'ArrowRight' })
+    const second = screen.getByRole('tab', { name: /Buttons/ })
+    expect(second).toHaveAttribute('aria-selected', 'true')
+    expect(second).toHaveFocus()
+    expect(screen.queryByRole('button', { name: 'Next week' })).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Full screen' }))
+    const dialog = screen.getByRole('dialog', { name: 'Pick one: Buttons, full screen' })
+    expect(dialog).not.toContainElement(second)
   })
 })

@@ -32,6 +32,26 @@ export function HeaderWithSearch() {
   return <ShellFrame title="Header with search" layout="header-search" pages="some" page="/orders" height={460} />
 }
 
+export function GlowBackground() {
+  return <ShellFrame title="Glow background" layout="side" pages="many" page="/reports" />
+}
+
+export function PlainBackground() {
+  return <ShellFrame title="Plain background" layout="side" pages="many" page="/reports" background="plain" />
+}
+
+export function WashBackground() {
+  return <ShellFrame title="Wash background" layout="side" pages="many" page="/reports" background="wash" />
+}
+
+export function DotsBackground() {
+  return <ShellFrame title="Dots background" layout="side" pages="many" page="/reports" background="dots" />
+}
+
+export function GridBackground() {
+  return <ShellFrame title="Grid background" layout="side" pages="many" page="/reports" background="grid" />
+}
+
 export function PhoneMenu() {
   return <ShellFrame title="Phone width" layout="side" pages="many" page="/reports" width={390} height={700} />
 }

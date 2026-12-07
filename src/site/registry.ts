@@ -2,11 +2,22 @@
 // components' props it lists (the sources of drawingbook-react). A test checks that every doc section, example and component named here exists.
 import type { DocRef } from './docs'
 
+/** One of the variants of an example, shown as a tab over it. */
+export interface ExampleVariant {
+  ref: string
+  label: string
+  /** A line under the label, such as the prop value. */
+  description?: string
+}
+
 /** An example: a function of a file in src/examples, as "file:Function". */
 export interface ExampleRef {
+  /** The example; with `variants`, the first variant's ref. */
   ref: string
   title: string
   note?: string
+  /** Versions of the example, shown one at a time under tabs. Full screen shows only the one chosen. */
+  variants?: readonly ExampleVariant[]
 }
 
 /** Components whose props a page lists: their file under drawingbook-react's src/ and their exported names. */
@@ -69,6 +80,20 @@ const ui = (...names: string[]): ApiRef => ({ file: 'components/ui.tsx', names }
 const file = (path: string, ...names: string[]): ApiRef => ({ file: `components/${path}`, names })
 const doc = (name: string, ...sections: string[]): DocRef => ({ file: `${name}.md`, sections })
 const keys = (...sections: string[]): DocRef => ({ file: 'keyboard.md', sections })
+
+/** AppShell's page backgrounds, on the Side menu and App shell pages. */
+const BACKGROUND_EXAMPLE: ExampleRef = {
+  ref: 'shell:GlowBackground',
+  title: 'Background',
+  note: 'AppShell\'s background: what is drawn on the canvas behind the frame. Glow is the default.',
+  variants: [
+    { ref: 'shell:GlowBackground', label: 'Glow', description: '"glow"' },
+    { ref: 'shell:PlainBackground', label: 'Plain', description: '"plain"' },
+    { ref: 'shell:WashBackground', label: 'Wash', description: '"wash"' },
+    { ref: 'shell:DotsBackground', label: 'Dots', description: '"dots"' },
+    { ref: 'shell:GridBackground', label: 'Grid', description: '"grid"' },
+  ],
+}
 
 const COMPONENTS: ComponentPage[] = [
   {
@@ -552,13 +577,14 @@ const COMPONENTS: ComponentPage[] = [
       { ref: 'shell:SideMenu', title: 'Floating side menu', note: 'layout="side", the default with more than four pages. ⌘B or Ctrl+B in the frame folds the menu.' },
       { ref: 'shell:CollapsedMenu', title: 'Folded to icons' },
       { ref: 'shell:DockedMenu', title: 'Docked side menu', note: 'layout="side-docked": on the left edge, full height.' },
+      BACKGROUND_EXAMPLE,
       { ref: 'shell:HeaderWithSidebar', title: 'Under a header', note: 'layout="header-side": the header holds the brand, search and account; the fold button is at the foot of the menu.' },
       { ref: 'shell:PhoneMenu', title: 'Phone width', note: 'The menu opens as a drawer from the button at the top.' },
       { ref: 'shell:PhoneHeader', title: 'Phone width, under a header', note: 'The menu button in the header opens the side menu as a drawer.' },
       { ref: 'shell:MenuTooltip', title: 'Rail tooltip', note: 'The name and key of an item while the menu is folded.' },
     ],
     api: [file('AppShell.tsx', 'AppShell'), file('ShellParts.tsx', 'RailTip')],
-    usage: [doc('app-shell', 'Layout', 'Side menu anatomy', 'Item states', 'Collapsed menu', 'Phone')],
+    usage: [doc('app-shell', 'Layout', 'Background', 'Side menu anatomy', 'Item states', 'Collapsed menu', 'Phone')],
     style: [doc('app-shell', 'Tokens')],
     accessibility: [doc('app-shell', 'Accessibility'), keys('App-wide keys')],
     related: ['header-navigation', 'account-menu', 'command-palette'],
@@ -736,15 +762,23 @@ export const GROUPS: readonly Group[] = [
         kind: 'article',
         slug: 'app-shell',
         name: 'App shell and navigation',
-        description: 'The six layouts of the frame: side menus, header bars and a header over a side menu; the account menu, search and the page area.',
-        docs: [{ file: 'app-shell.md', sections: ['intro', 'Layout', 'Why this design'] }],
+        description: 'The six layouts of the frame: side menus, header bars and a header over a side menu; the account menu, search, the page area and the background behind it.',
+        docs: [{ file: 'app-shell.md', sections: ['intro', 'Layout', 'Background', 'Why this design'] }],
         examples: [
-          { ref: 'shell:SideMenu', title: 'Side menu', note: 'layout="side"' },
-          { ref: 'shell:DockedMenu', title: 'Docked side menu', note: 'layout="side-docked"' },
-          { ref: 'shell:HeaderNavigation', title: 'Floating header', note: 'layout="header"' },
-          { ref: 'shell:FullHeader', title: 'Full-width header', note: 'layout="header-full"' },
-          { ref: 'shell:HeaderWithSidebar', title: 'Header with a side menu', note: 'layout="header-side"' },
-          { ref: 'shell:HeaderWithSearch', title: 'Header with search', note: 'layout="header-search"' },
+          {
+            ref: 'shell:SideMenu',
+            title: 'Layout',
+            note: 'AppShell\'s layout.',
+            variants: [
+              { ref: 'shell:SideMenu', label: 'Side menu', description: '"side"' },
+              { ref: 'shell:DockedMenu', label: 'Docked menu', description: '"side-docked"' },
+              { ref: 'shell:HeaderNavigation', label: 'Floating header', description: '"header"' },
+              { ref: 'shell:FullHeader', label: 'Full-width header', description: '"header-full"' },
+              { ref: 'shell:HeaderWithSidebar', label: 'Header and menu', description: '"header-side"' },
+              { ref: 'shell:HeaderWithSearch', label: 'Header and search', description: '"header-search"' },
+            ],
+          },
+          BACKGROUND_EXAMPLE,
         ],
       },
       { kind: 'article', slug: 'page-layout', name: 'Page layout', description: 'Where each control sits on a page.', docs: [{ file: 'page-layout.md' }] },
