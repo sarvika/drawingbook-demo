@@ -310,6 +310,32 @@ export function Tags() {
   )
 }
 
+export function TagSizes() {
+  const [web] = TEAMS
+  if (!web) return null
+  return (
+    <div className="flex flex-wrap items-center gap-6">
+      <Tag name={web.name} code={web.code} color={web.color} size="sm" />
+      <Tag name={web.name} code={web.code} color={web.color} />
+      <Tag name={web.name} code={web.code} color={web.color} size="lg" />
+      <Tag name={web.name} code={web.code} color={web.color} layout="inline" size="sm" />
+      <Tag name={web.name} code={web.code} color={web.color} layout="inline" detail="Example Co." />
+    </div>
+  )
+}
+
+export function TagMarks() {
+  return (
+    <div className="flex flex-col gap-3">
+      {(['dot', 'square'] as const).map((mark) => (
+        <div key={mark} className="flex flex-wrap items-center gap-6">
+          {TEAMS.map((t) => <Tag key={t.code} name={t.name} code={t.code} color={t.color} mark={mark} layout="inline" />)}
+        </div>
+      ))}
+    </div>
+  )
+}
+
 export function Dots() {
   return (
     <div className="flex flex-col gap-3">
