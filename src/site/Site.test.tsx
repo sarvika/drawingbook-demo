@@ -120,7 +120,7 @@ describe('Drawing Book', () => {
   })
 
   it('shows the app shell in a frame on the side menu page', () => {
-    renderSite('/components/side-menu')
+    renderSite('/app-shell/side-menu')
 
     expect(screen.getByTitle('Side menu')).toHaveAttribute('src', expect.stringContaining('/shell.html?pages=many'))
   })
@@ -133,7 +133,7 @@ describe('Drawing Book', () => {
   })
 
   it('finds pages by name, then by description, and opens one with Enter', () => {
-    expect(searchPages('menu').map((r) => r.page.name).slice(0, 3)).toEqual(['Account menu', 'Menu button', 'Side menu'])
+    expect(searchPages('menu').map((r) => r.page.name).slice(0, 3)).toEqual(['Side menu', 'Account menu', 'Menu button'])
     const router = renderSite('/')
     const search = screen.getByRole('combobox', { name: 'Search Drawing Book' })
 
@@ -141,7 +141,13 @@ describe('Drawing Book', () => {
     expect(screen.getByRole('option', { name: /Side menu/ })).toHaveAttribute('aria-selected', 'true')
     fireEvent.keyDown(search, { key: 'Enter' })
 
-    expect(router.state.location.pathname).toBe('/components/side-menu')
+    expect(router.state.location.pathname).toBe('/app-shell/side-menu')
+  })
+
+  it('opens a page that moved at its new address', () => {
+    const router = renderSite('/components/side-menu/code')
+
+    expect(router.state.location.pathname).toBe('/app-shell/side-menu/code')
   })
 
   it('explains an address that is not a page', () => {

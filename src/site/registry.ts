@@ -81,7 +81,7 @@ const file = (path: string, ...names: string[]): ApiRef => ({ file: `components/
 const doc = (name: string, ...sections: string[]): DocRef => ({ file: `${name}.md`, sections })
 const keys = (...sections: string[]): DocRef => ({ file: 'keyboard.md', sections })
 
-/** AppShell's page backgrounds, on the Side menu and App shell pages. */
+/** AppShell's page backgrounds, on the Side menu and Background pages. */
 const BACKGROUND_EXAMPLE: ExampleRef = {
   ref: 'shell:GlowBackground',
   title: 'Background',
@@ -92,6 +92,21 @@ const BACKGROUND_EXAMPLE: ExampleRef = {
     { ref: 'shell:WashBackground', label: 'Wash', description: '"wash"' },
     { ref: 'shell:DotsBackground', label: 'Dots', description: '"dots"' },
     { ref: 'shell:GridBackground', label: 'Grid', description: '"grid"' },
+  ],
+}
+
+/** AppShell's layouts, on the Layout page of App shell and navigation. */
+const LAYOUT_EXAMPLE: ExampleRef = {
+  ref: 'shell:SideMenu',
+  title: 'Layout',
+  note: 'AppShell\'s layout.',
+  variants: [
+    { ref: 'shell:SideMenu', label: 'Side menu', description: '"side"' },
+    { ref: 'shell:DockedMenu', label: 'Docked menu', description: '"side-docked"' },
+    { ref: 'shell:HeaderNavigation', label: 'Floating header', description: '"header"' },
+    { ref: 'shell:FullHeader', label: 'Full-width header', description: '"header-full"' },
+    { ref: 'shell:HeaderWithSidebar', label: 'Header and menu', description: '"header-side"' },
+    { ref: 'shell:HeaderWithSearch', label: 'Header and search', description: '"header-search"' },
   ],
 }
 
@@ -865,6 +880,17 @@ const COMPONENTS: ComponentPage[] = [
 
 ]
 
+/** The components of the frame, listed under App shell and navigation instead of Components. */
+const SHELL_SLUGS: readonly string[] = ['side-menu', 'header-navigation', 'breadcrumbs', 'account-menu', 'command-palette', 'shortcuts-dialog']
+const shellComponent = (slug: string): ComponentPage => COMPONENTS.find((c) => c.slug === slug)!
+
+/** The pages of App shell and navigation under their headings. */
+const SHELL_SECTIONS: readonly Section[] = [
+  { label: 'The frame', slugs: ['overview', 'layout', 'background'] },
+  { label: 'Navigation', slugs: ['side-menu', 'header-navigation', 'breadcrumbs'] },
+  { label: 'Account, search and keys', slugs: ['account-menu', 'command-palette', 'shortcuts-dialog'] },
+]
+
 /** The component pages under headings of related components. A test checks that each page is under one heading. */
 const COMPONENT_SECTIONS: readonly Section[] = [
   { label: 'Actions', slugs: ['button', 'link', 'menu-button', 'copy-button', 'theme-switch'] },
@@ -876,8 +902,8 @@ const COMPONENT_SECTIONS: readonly Section[] = [
   { label: 'Numbers and charts', slugs: ['figure', 'stat', 'summary-bar', 'progress-bar', 'bar-list'] },
   { label: 'Labels and people', slugs: ['badge', 'chip', 'tag', 'kbd', 'avatar', 'person'] },
   { label: 'Feedback', slugs: ['notice', 'toast', 'loading', 'empty-state', 'error-state', 'step-list'] },
-  { label: 'Dialogs and panels', slugs: ['modal', 'confirm-dialog', 'inline-confirmation', 'side-panel', 'command-palette', 'shortcuts-dialog'] },
-  { label: 'Navigation', slugs: ['side-menu', 'header-navigation', 'account-menu', 'breadcrumbs', 'tabs', 'stepper'] },
+  { label: 'Dialogs and panels', slugs: ['modal', 'confirm-dialog', 'inline-confirmation', 'side-panel'] },
+  { label: 'Steps and tabs', slugs: ['tabs', 'stepper'] },
   { label: 'Layout', slugs: ['card', 'page-header', 'collapse', 'disclosure', 'field-list', 'link-list'] },
 ]
 
@@ -904,10 +930,22 @@ export const GROUPS: readonly Group[] = [
     ],
   },
   {
+    id: 'app-shell',
+    label: 'App shell and navigation',
+    description: 'The frame around every page: its layouts and background, the side menu and header bar, the account menu, search and keys.',
+    pages: [
+      { kind: 'article', slug: 'overview', name: 'Overview', description: 'What AppShell draws, its props and the menu items, and the reasons behind its design.', docs: [{ file: 'app-shell.md', sections: ['intro', 'Usage', 'Why this design', 'Sources'] }], examples: [{ ref: 'shell:SideMenu', title: 'App shell', note: 'The sample app in a frame. ⌘B or Ctrl+B in the frame folds the menu.' }] },
+      { kind: 'article', slug: 'layout', name: 'Layout', description: 'The six layouts of the frame: side menus, header bars and a header over a side menu.', docs: [{ file: 'app-shell.md', sections: ['Layout'] }], examples: [LAYOUT_EXAMPLE] },
+      { kind: 'article', slug: 'background', name: 'Background', description: 'What is drawn on the canvas behind the frame: a glow, plain, a wash, dots or a grid.', docs: [{ file: 'app-shell.md', sections: ['Background'] }], examples: [BACKGROUND_EXAMPLE] },
+      ...SHELL_SLUGS.map(shellComponent),
+    ],
+    sections: SHELL_SECTIONS,
+  },
+  {
     id: 'components',
     label: 'Components',
     description: 'The shared components of the front end, each with its guidance, tokens, code and accessibility.',
-    pages: COMPONENTS,
+    pages: COMPONENTS.filter((c) => !SHELL_SLUGS.includes(c.slug)),
     sections: COMPONENT_SECTIONS,
   },
   {
@@ -915,29 +953,6 @@ export const GROUPS: readonly Group[] = [
     label: 'Patterns',
     description: 'How components come together on a page.',
     pages: [
-      {
-        kind: 'article',
-        slug: 'app-shell',
-        name: 'App shell and navigation',
-        description: 'The six layouts of the frame: side menus, header bars and a header over a side menu; the account menu, search, the page area and the background behind it.',
-        docs: [{ file: 'app-shell.md', sections: ['intro', 'Layout', 'Background', 'Why this design'] }],
-        examples: [
-          {
-            ref: 'shell:SideMenu',
-            title: 'Layout',
-            note: 'AppShell\'s layout.',
-            variants: [
-              { ref: 'shell:SideMenu', label: 'Side menu', description: '"side"' },
-              { ref: 'shell:DockedMenu', label: 'Docked menu', description: '"side-docked"' },
-              { ref: 'shell:HeaderNavigation', label: 'Floating header', description: '"header"' },
-              { ref: 'shell:FullHeader', label: 'Full-width header', description: '"header-full"' },
-              { ref: 'shell:HeaderWithSidebar', label: 'Header and menu', description: '"header-side"' },
-              { ref: 'shell:HeaderWithSearch', label: 'Header and search', description: '"header-search"' },
-            ],
-          },
-          BACKGROUND_EXAMPLE,
-        ],
-      },
       { kind: 'article', slug: 'page-layout', name: 'Page layout', description: 'Where each control sits on a page.', docs: [{ file: 'page-layout.md' }] },
       { kind: 'article', slug: 'states', name: 'Empty, error and loading', description: 'What a page shows while it has nothing, fails or waits.', docs: [{ file: 'states.md', sections: ['intro', 'Order', 'Empty', 'Error', 'Loading', 'Why this design'] }], examples: [{ ref: 'feedback:EmptyStates', title: 'Empty states' }, { ref: 'feedback:ErrorStates', title: 'Error states' }] },
       { kind: 'article', slug: 'filtering', name: 'Search, filter and sort', description: 'The toolbar of a list: search, Filters, Sort & group and the chips of what is on.', docs: [{ file: 'controls.md', sections: ['Search bar', 'Filters', 'Sort and group panel', 'Toolbar popover', 'Loading after a switch'] }], examples: [{ ref: 'navigation:Filters', title: 'Filters' }, { ref: 'navigation:SortAndGroup', title: 'Sort and group' }] },
@@ -1002,6 +1017,15 @@ export const pagePath = (group: string, slug: string, tab?: TabId): string => `/
 
 /** Where a component page lives, by slug, for "Related" links. */
 export const componentBySlug = (slug: string): ComponentPage | undefined => COMPONENTS.find((c) => c.slug === slug)
+
+/** The address of a component page, in whichever group lists it. */
+export const componentPath = (slug: string): string => pagePath(SHELL_SLUGS.includes(slug) ? 'app-shell' : 'components', slug)
+
+/** Pages that moved to App shell and navigation, by their old group and slug, so old links still open them. */
+export const MOVED: Readonly<Record<string, string>> = {
+  'patterns/app-shell': pagePath('app-shell', 'overview'),
+  ...Object.fromEntries(SHELL_SLUGS.map((slug) => [`components/${slug}`, pagePath('app-shell', slug)])),
+}
 
 /** The page that shows a doc, for links between docs. */
 export function pageForDoc(path: string): string | null {

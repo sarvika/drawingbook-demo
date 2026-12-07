@@ -1,10 +1,10 @@
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { ArrowRight, FileCode2, FileText } from 'lucide-react'
 import { ARTICLES } from './articleBodies'
 import { CodeBlock } from './markdown'
 import { DemoFrame, DocSections, OnThisPage, PageSection, PropsTable, TokensUsedTable } from './parts'
 import { importLines, markdownUrl } from './helpers'
-import { GROUPS, TABS, findPage, pagePath, sectionOf, type ComponentPage, type Group, type Page, type TabId } from './registry'
+import { GROUPS, MOVED, TABS, findPage, pagePath, sectionOf, type ComponentPage, type Group, type Page, type TabId } from './registry'
 import { Badge, Button, cx } from 'drawingbook-react'
 
 const isTab = (t: string | undefined): t is TabId => TABS.some((x) => x.id === t)
@@ -158,6 +158,8 @@ export default function PageView() {
   const params = useParams()
   const found = findPage(params.group ?? '', params.slug ?? '')
   const tab: TabId = isTab(params.tab) ? params.tab : 'usage'
+  const moved = MOVED[`${params.group}/${params.slug}`]
+  if (!found && moved) return <Navigate to={`${moved}${params.tab ? `/${params.tab}` : ''}`} replace />
   if (!found || (params.tab && (!isTab(params.tab) || found.page.kind !== 'component'))) return <NotFound path={`/${[params.group, params.slug, params.tab].filter(Boolean).join('/')}`} />
   const { group, page } = found
   const sources = page.kind === 'component' ? [...new Set(page.api.map((a) => a.file))] : []

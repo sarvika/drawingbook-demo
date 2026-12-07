@@ -33,7 +33,7 @@ export const SOURCES = `Nothing on this site is written twice. Each part comes f
 - **Live demos** are the components of drawingbook-react, rendered with sample data.
 - **Code** shows each example as it is written in \`src/examples\` of this site, and the props as they are declared in the component file.
 - **Style** lists the tokens the classes of the component use, with their light and dark values from \`tokens.css\`.
-- The [navigation](/components/side-menu) pages show AppShell in a frame, with a sample brand, person and pages.
+- The [App shell and navigation](/app-shell/overview) pages show AppShell in a frame, with a sample brand, person and pages.
 - The sources and docs come from \`drawingbook-react/meta.json\`, which the package build writes.
 - Every page is also served as Markdown: add \`.md\` to its address, such as \`/components/select.md\`. \`/llms.txt\` lists them all.`
 

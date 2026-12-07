@@ -5,7 +5,7 @@
 import { docMarkdown, type DocRef } from './docs'
 import { importLines, markdownUrl, resolveDocLink } from './helpers'
 import { LIBRARY } from './meta'
-import { GROUPS, TABS, componentBySlug, pagePath, sectionOf, type ArticlePage, type ComponentPage, type ExampleRef, type Group, type Page, type TabId } from './registry'
+import { GROUPS, TABS, componentBySlug, componentPath, pagePath, sectionOf, type ArticlePage, type ComponentPage, type ExampleRef, type Group, type Page, type TabId } from './registry'
 import { componentProps, componentSource, exampleCode, styleSource } from './source'
 import { DARK, TOKENS, themeValues } from './themeTokens'
 import { tokensUsed, type TokenUse } from '../tokens'
@@ -122,7 +122,7 @@ function componentTab(page: ComponentPage, tab: TabId): string {
     const rest = page.examples.slice(1)
     if (rest.length > 0) parts.push('### Examples', 'The code of every example is under Code.', rest.map((ex) => `- **${ex.title}**${ex.note ? `: ${ex.note}` : ''}`).join('\n'))
     const related = (page.related ?? []).map(componentBySlug).filter((p): p is ComponentPage => !!p)
-    if (related.length > 0) parts.push('### Related', related.map((p) => `- [${p.name}](${markdownUrl(pagePath('components', p.slug))}): ${p.description}`).join('\n'))
+    if (related.length > 0) parts.push('### Related', related.map((p) => `- [${p.name}](${markdownUrl(componentPath(p.slug))}): ${p.description}`).join('\n'))
   }
   if (tab === 'style') parts.push('### Tokens', tokensBlock(page), docs(page.style, 1))
   if (tab === 'code') {
