@@ -1,0 +1,81 @@
+# Builds the site and publishes it to GitHub Pages. The site depends on drawingbook-react through
+# file:../drawingbook-react, so the library repository is checked out next to it and built first. The library
+# repository is private: DRAWINGBOOK_DEPLOY_KEY holds the private half of a read-only deploy key added to
+# sarvika/drawingbook.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  repository_dispatch:
+    types: [library-updated]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the site
+        uses: actions/checkout@v4
+        with:
+          path: drawingbook-demo
+
+      - name: Check out the library
+        uses: actions/checkout@v4
+        with:
+          repository: sarvika/drawingbook
+          ssh-key: ${{ secrets.DRAWINGBOOK_DEPLOY_KEY }}
+          path: drawingbook-react
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            drawingbook-react/package-lock.json
+            drawingbook-demo/package-lock.json
+
+      - name: Build the library
+        working-directory: drawingbook-react
+        run: |
+          npm ci
+          npm run build
+
+      - name: Install the site
+        working-directory: drawingbook-demo
+        run: npm ci
+
+      - name: Test the site
+        working-directory: drawingbook-demo
+        run: |
+          npm run lint
+          npm test
+
+      - name: Build the site
+        working-directory: drawingbook-demo
+        run: npm run build
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: drawingbook-demo/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

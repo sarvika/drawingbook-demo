@@ -38,7 +38,7 @@ export function shellUrl(o: Partial<ShellOptions>): string {
   if (o.theme) q.set('theme', o.theme)
   if (o.collapsed) q.set('collapsed', '1')
   if (o.page) q.set('page', o.page)
-  return `/shell.html?${q.toString()}`
+  return `${import.meta.env.BASE_URL}shell.html?${q.toString()}`
 }
 
 /** A Storage kept in memory, filled with `initial`. */
