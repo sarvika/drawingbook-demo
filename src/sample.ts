@@ -57,6 +57,22 @@ export const FEW_PAGES: NavSection[] = [
   },
 ]
 
+/** An app with six pages in one section, for the header layouts that hold more than a few. */
+export const SOME_PAGES: NavSection[] = [
+  {
+    heading: 'Work',
+    items: [
+      { to: '/', label: 'Overview', shortLabel: 'Home', icon: LayoutDashboard, end: true },
+      { to: '/inbox', label: 'Inbox', icon: Inbox, badge: { count: 4, label: '4 unread messages' } },
+      { to: '/orders', label: 'Orders', icon: ShoppingCart },
+      { to: '/customers', label: 'Customers', icon: Contact },
+      { to: '/products', label: 'Products', icon: Package },
+      { to: '/reports', label: 'Reports', icon: BarChart3 },
+      { to: '/settings', label: 'Settings', icon: Settings, account: true },
+    ],
+  },
+]
+
 /** G and a letter: the pages the shell's keys open. */
 export const GO_TO: Record<string, GoToTarget> = {
   o: { label: 'Overview', to: '/' },
