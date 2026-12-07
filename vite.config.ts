@@ -68,7 +68,7 @@ export default defineConfig({
   base: process.env.BASE_PATH || '/',
   plugins: [react(), tailwindcss(), pageFiles()],
   resolve: {
-    dedupe: ['react', 'react-dom', 'react-router', 'lucide-react', 'date-fns', 'cmdk', 'sonner', '@tiptap/react', '@tiptap/pm', '@tiptap/starter-kit'],
+    dedupe: ['react', 'react-dom', 'react-router', 'lucide-react', 'date-fns', 'cmdk', 'sonner', '@tiptap/react', '@tiptap/pm', '@tiptap/starter-kit', '@ag-ui/client', '@ag-ui/core', 'rxjs'],
   },
   build: {
     rollupOptions: { input: { index: resolve(import.meta.dirname, 'index.html'), shell: resolve(import.meta.dirname, 'shell.html') } },
