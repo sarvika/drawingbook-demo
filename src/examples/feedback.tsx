@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { AlertTriangle, ArrowRight, CalendarPlus, CircleCheck, CircleX, Lock, Plus, SearchX } from 'lucide-react'
-import { Badge, Button, Chip, Empty, ErrorState, ErrorText, Field, Input, Modal, Notice, PageSkeleton, SaveLine, Skeleton, SkeletonShape, Spinner, TextLink, toast } from 'drawingbook-react'
+import { AlertTriangle, ArrowRight, CalendarPlus, CircleCheck, CircleX, Flame, Lock, Plus, SearchX, Star, Tag, Truck } from 'lucide-react'
+import { Avatar, Badge, Button, Chip, Dot, Empty, ErrorState, ErrorText, Field, Input, Modal, Notice, PageSkeleton, SaveLine, Skeleton, SkeletonShape, Spinner, TextLink, toast } from 'drawingbook-react'
 
 export function Badges() {
   return (
@@ -22,6 +22,56 @@ export function Chips() {
     <div className="flex flex-wrap items-center gap-2">
       {chips.map((c) => <Chip key={c} label={c} onRemove={() => setChips((list) => list.filter((x) => x !== c))}>{c}</Chip>)}
       {chips.length === 0 && <Button size="sm" onClick={() => setChips(CHIPS)}>Reset</Button>}
+    </div>
+  )
+}
+
+const TONES = ['gray', 'indigo', 'green', 'amber', 'red'] as const
+const TONE_WORDS = { gray: 'Draft', indigo: 'In review', green: 'Paid', amber: 'Due soon', red: 'Overdue' }
+
+export function ChipVariants() {
+  return (
+    <div className="flex flex-col gap-3">
+      {(['outline', 'soft', 'solid'] as const).map((variant) => (
+        <div key={variant} className="flex flex-wrap items-center gap-2">
+          {TONES.map((tone) => <Chip key={tone} variant={variant} tone={tone} dot>{TONE_WORDS[tone]}</Chip>)}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+export function ChipIcons() {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <Chip icon={Tag} tone="indigo">Hardware</Chip>
+      <Chip icon={Truck} tone="green" variant="soft">Shipped</Chip>
+      <Chip icon={Flame} tone="red" variant="solid">Urgent</Chip>
+      <Chip icon={Star} tone="amber" variant="soft">Top account</Chip>
+      <Chip leading={<Avatar name="Maya Patel" size={20} />}>Maya Patel</Chip>
+      <Chip leading={<Dot color="var(--color-chart-2)" />} onRemove={() => undefined} label="Team: Design">Design</Chip>
+    </div>
+  )
+}
+
+export function ChipSizes() {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <Chip size="sm" tone="indigo" variant="soft" dot>Small</Chip>
+      <Chip tone="indigo" variant="soft" dot>Medium</Chip>
+      <Chip size="lg" tone="indigo" variant="soft" dot onRemove={() => undefined}>Large</Chip>
+    </div>
+  )
+}
+
+const STAGES = ['New', 'Open', 'Won', 'Lost']
+
+export function ChipToggles() {
+  const [on, setOn] = useState(['Open'])
+  const toggle = (s: string) => setOn((list) => (list.includes(s) ? list.filter((x) => x !== s) : [...list, s]))
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      {STAGES.map((s) => <Chip key={s} size="lg" selected={on.includes(s)} onClick={() => toggle(s)}>{s}</Chip>)}
     </div>
   )
 }
