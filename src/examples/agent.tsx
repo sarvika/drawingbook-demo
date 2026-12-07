@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Plus, Sparkles } from 'lucide-react'
-import { Badge, Button, Card, Dots, FieldList, IconButton, Markdown, Progress, Select, SidePanel, SubmitField, Table, Tabs, Td, Tr } from 'drawingbook-react'
+import { Badge, Button, Card, Disclosure, Dots, FieldList, IconButton, Markdown, Progress, Select, SidePanel, SubmitField, Table, Tabs, Td, Tr } from 'drawingbook-react'
 import { AgentChat, ToolCallView, defaultActivities, defaultCatalog, defineTool, useAgent } from 'drawingbook-react/ag-ui'
 import { DemoAgent, ORDER_RECORDS, PAST_CONVERSATIONS } from '../sampleAgent'
 
@@ -10,7 +10,7 @@ export function AgentConversation() {
     <AgentChat
       agent={agent}
       className="h-[40rem] rounded-float bg-surface shadow-card"
-      suggestions={['Revenue by region this quarter', 'Top orders this week']}
+      suggestions={['Revenue by region this quarter', 'Top orders this week', 'Progress toward targets', 'Create a task']}
     />
   )
 }
@@ -173,4 +173,48 @@ export function OwnActivity() {
     )
   }
   return <AgentChat agent={agent} activities={{ ...defaultActivities, IMPORT: importActivity }} className="h-[28rem] rounded-float bg-surface shadow-card" suggestions={['Import the November orders']} />
+}
+
+/** Draws each named catalog tool with its example arguments, as an agent's call would be drawn. */
+function Gallery({ names }: { names: string[] }) {
+  const [answers, setAnswers] = useState<Record<string, string>>({})
+  const [sent, setSent] = useState('')
+  return (
+    <div className="flex max-w-2xl flex-col gap-8">
+      {defaultCatalog.filter((entry) => names.includes(entry.name)).map((entry) => (
+        <section key={entry.name} className="flex flex-col gap-3">
+          <div className="flex flex-col gap-1">
+            <h3 className="font-mono text-sm font-semibold text-ink">{entry.name}</h3>
+            <p className="text-sm text-muted">{entry.description}</p>
+          </div>
+          <ToolCallView
+            item={{ kind: 'tool', id: entry.name, name: entry.name, args: JSON.stringify(entry.example), status: 'done', result: answers[entry.name] }}
+            catalog={defaultCatalog}
+            respond={(id, result) => setAnswers((a) => ({ ...a, [id]: JSON.stringify(result) }))}
+            send={setSent}
+          />
+          {entry.name === 'suggest_replies' && sent && <p className="text-sm text-subtle">Sent: {sent}</p>}
+          <Disclosure label="Arguments">
+            <pre className="overflow-x-auto rounded-control bg-ink/[0.045] px-3 py-2 font-mono text-xs leading-relaxed text-ink-2">{JSON.stringify(entry.example, null, 2)}</pre>
+          </Disclosure>
+        </section>
+      ))}
+    </div>
+  )
+}
+
+export function FigureTools() {
+  return <Gallery names={['show_stats', 'show_trend', 'show_bars', 'show_comparison', 'show_goals', 'show_progress']} />
+}
+
+export function RecordTools() {
+  return <Gallery names={['show_table', 'show_list', 'show_fields', 'show_people', 'show_timeline', 'show_checklist', 'show_tags', 'show_links']} />
+}
+
+export function MessageTools() {
+  return <Gallery names={['show_notice', 'show_empty', 'show_actions', 'suggest_replies']} />
+}
+
+export function QuestionTools() {
+  return <Gallery names={['ask_options', 'ask_form', 'confirm_action']} />
 }

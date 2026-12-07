@@ -111,6 +111,21 @@ function script(messages: readonly Message[]): BaseEvent[] {
   if (result?.tool === 'confirm_action') {
     return result.content.includes('true') ? [...say('Sent to the sales team.'), ...call('show_notice', { tone: 'ok', title: 'Sent', text: 'Two unpaid orders are marked for follow-up.' })] : say('Okay, I did not send it.')
   }
+  if (result?.tool === 'ask_form') {
+    if (!result.content.includes('values')) return say('Okay, I did not create the task.')
+    const values = (JSON.parse(result.content) as { values: Record<string, string> }).values
+    return [
+      ...say(`Created the task for **${values.owner || 'the team'}**.`),
+      ...call('show_checklist', { title: 'Follow-up on unpaid orders', items: [{ label: values.title || 'New task', status: 'pending', detail: values.due ? `Due ${values.due}` : undefined }, { label: 'Remind Initech', status: 'done' }, { label: 'Remind Hooli', status: 'running', detail: 'Email drafted' }] }),
+      ...call('show_actions', { actions: [{ label: 'Open the task list', url: '/tasks', primary: true }, { label: 'Unpaid orders', url: '/orders?status=unpaid' }] }),
+    ]
+  }
+  if (result?.tool === 'show_goals') {
+    return [...say('East needs **$17.6k** more in three weeks; at its current pace it ends near 70%.'), ...call('suggest_replies', { replies: ['Compare with last month', 'Create a task to follow up on unpaid orders'] })]
+  }
+  if (result?.tool === 'show_comparison') {
+    return call('suggest_replies', { replies: ['Progress toward targets', 'History of the largest order'] })
+  }
   if (result) return []
 
   const question = String(messages.at(-1)?.content ?? '').toLowerCase()
@@ -124,6 +139,32 @@ function script(messages: readonly Message[]): BaseEvent[] {
       { type: EventType.ACTIVITY_SNAPSHOT, messageId, activityType: 'IMPORT', content: { file: 'orders-november.csv', done: 0, total } } as BaseEvent,
       ...[180, 420, 690, 950, total].map((done) => ({ type: EventType.ACTIVITY_DELTA, messageId, activityType: 'IMPORT', patch: [{ op: 'replace', path: '/done', value: done }] }) as BaseEvent),
       ...say('Imported **1,204** orders from November. Three rows had no total and were skipped.'),
+    ]
+  }
+  if (question.includes('target')) {
+    return [
+      ...say('Three of four regions are on pace for their quarterly target.'),
+      ...call('show_trend', { items: [{ label: 'Revenue this quarter', value: '$142.5k', change: '+9% on last quarter', series: [96, 104, 111, 118, 124, 131, 137, 142.5] }, { label: 'Regions on pace', value: '3 of 4', done: 3, total: 4, note: 'East is behind', tone: 'warn' }] }),
+      ...call('show_goals', { title: 'Targets this quarter', items: [{ label: 'North', value: 0.93, valueText: '$48.2k of $52k', state: 'ok', expected: 0.75 }, { label: 'West', value: 0.8, valueText: '$40.1k of $50k', expected: 0.75 }, { label: 'South', value: 0.79, valueText: '$31.8k of $40k', expected: 0.75 }, { label: 'East', value: 0.56, valueText: '$22.4k of $40k', state: 'warn', expected: 0.75 }] }),
+    ]
+  }
+  if (question.includes('last month') || question.includes('compare')) {
+    return [
+      ...say('November against October, all regions:'),
+      ...call('show_comparison', { before: 'Oct', after: 'Nov', unit: '$', rows: [{ label: 'Revenue', before: 38400, after: 41900 }, { label: 'Average order', before: 291, after: 327 }, { label: 'Orders', before: 132, after: 128, unit: '' }] }),
+    ]
+  }
+  if (question.includes('task')) {
+    return [
+      ...say('Here is the task; check the details and pick an owner.'),
+      ...call('ask_form', { title: 'New task', submitLabel: 'Create task', fields: [{ name: 'title', label: 'Title', required: true, value: 'Follow up on unpaid orders' }, { name: 'owner', label: 'Owner', type: 'select', options: ['Grace Hopper', 'Alan Turing', 'Ada Lovelace'], required: true }, { name: 'due', label: 'Due date', type: 'date' }, { name: 'notes', label: 'Notes', type: 'textarea' }] }),
+    ]
+  }
+  if (question.includes('changes') || question.includes('history')) {
+    return [
+      ...say('The largest order, 1042, has changed four times since it was placed:'),
+      ...call('show_timeline', { events: [{ who: 'Grace Hopper', when: 'Nov 4', text: 'Created the order for Northwind, $12,400.00.' }, { who: 'Alan Turing', when: 'Nov 5', text: 'Split the shipment in two.' }, { when: 'Nov 6', text: 'Payment received.' }, { who: 'Grace Hopper', when: 'Nov 8', text: 'Moved the second shipment to Thursday.' }] }),
+      ...call('show_actions', { actions: [{ label: 'Open order 1042', url: '/orders/1042', primary: true }] }),
     ]
   }
   if (question.includes('region')) {
@@ -140,7 +181,10 @@ function script(messages: readonly Message[]): BaseEvent[] {
       ...call('show_table', { title: 'Largest orders', columns: [{ label: 'Order' }, { label: 'Customer' }, { label: 'Total', align: 'right' }, { label: 'Status' }], rows: ORDERS }),
     ]
   }
-  return say('I can answer from the sample data of this site. Try **revenue by region** or **top orders this week**.')
+  return [
+    ...say('I can answer from the sample data of this site. Try one of these:'),
+    ...call('suggest_replies', { replies: ['Revenue by region this quarter', 'Top orders this week', 'Progress toward targets', 'Create a task'] }),
+  ]
 }
 
 /** The scripted agent. Each instance keeps its own conversation. */
