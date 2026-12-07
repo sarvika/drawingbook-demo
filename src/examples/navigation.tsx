@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { CalendarDays, FolderKanban, LayoutList, Users } from 'lucide-react'
-import { Pagination, Segmented, Tabs, MonthTabs, Breadcrumbs, SortGroup, FiltersMenu, FilterChips, type FilterField, AppliedFilters, FilterSummary, PillRow, SlideText, toast } from 'drawingbook-react'
+import { Pagination, Segmented, Tabs, MonthTabs, Breadcrumbs, SortGroup, FiltersMenu, FilterChips, type FilterField, AppliedFilters, FilterSummary, PillRow, SlideText, toast, Stepper, Step, Button, Field, Input, Badge } from 'drawingbook-react'
 
 export function SegmentedSwitch() {
   const [group, setGroup] = useState('teams')
@@ -189,6 +189,92 @@ export function PagesShort() {
     <div className="flex flex-col gap-4">
       <Pagination page={page} pageSize={10} total={34} onPage={setPage} noun="orders" />
       <Pagination page={1} pageSize={25} total={12} onPage={() => undefined} noun="orders" />
+    </div>
+  )
+}
+
+const ORDER_STEPS = ['Customer', 'Items', 'Delivery', 'Review']
+
+export function Steps() {
+  const [at, setAt] = useState(1)
+  return (
+    <div className="flex flex-col gap-5">
+      <Stepper activeStep={at} label="New order">
+        {ORDER_STEPS.map((label, i) => <Step key={label} step={i} label={label} />)}
+      </Stepper>
+      <div className="flex gap-2">
+        <Button disabled={at === 0} onClick={() => setAt(at - 1)}>Back</Button>
+        <Button variant="primary" disabled={at === ORDER_STEPS.length} onClick={() => setAt(at + 1)}>{at >= ORDER_STEPS.length - 1 ? 'Place order' : 'Continue'}</Button>
+      </div>
+    </div>
+  )
+}
+
+export function StepsOnTrack() {
+  const [at, setAt] = useState(2)
+  return (
+    <Stepper activeStep={at} track="on-track" onStepClick={setAt} label="New order">
+      <Step step={0} label="Customer" />
+      <Step step={1} label="Items" />
+      <Step step={2} label="Delivery" optional />
+      <Step step={3} label="Review" />
+    </Stepper>
+  )
+}
+
+export function StepsVertical() {
+  const [at, setAt] = useState(1)
+  const [name, setName] = useState('Website')
+  return (
+    <Stepper activeStep={at} orientation="vertical" track="on-track" onStepClick={setAt} label="New team" className="max-w-md">
+      <Step step={0} label="Name" description={name} />
+      <Step step={1} label="People" description="Who works in the team">
+        {at === 1 && (
+          <div className="flex flex-col gap-3">
+            <Field label="Team name"><Input value={name} onChange={(e) => setName(e.target.value)} /></Field>
+            <div><Button size="sm" variant="primary" onClick={() => setAt(2)}>Continue</Button></div>
+          </div>
+        )}
+      </Step>
+      <Step step={2} label="Roles" description="What each person can change" />
+      <Step step={3} label="Review" />
+    </Stepper>
+  )
+}
+
+export function StepStates() {
+  return (
+    <div className="flex flex-col gap-8">
+      <Stepper activeStep={2} label="Import">
+        <Step step={0} label="Upload" state="ok" />
+        <Step step={1} label="Match columns" state="warn" description="2 columns skipped" />
+        <Step step={2} label="Check rows" state="bad" description="14 rows with errors" />
+        <Step step={3} label="Import" disabled />
+      </Stepper>
+      <Stepper activeStep={1} orientation="vertical" density="compact" label="Setup">
+        <Step step={0} label="Account" />
+        <Step step={1} label="Billing" description="Card or invoice" endContent={<Badge tone="amber" size="sm">Due</Badge>} />
+        <Step step={2} label="Branding" optional />
+        <Step step={3} label="Invite people" indicator={<Users className="size-3.5" />} />
+      </Stepper>
+    </div>
+  )
+}
+
+export function StepsNarrow() {
+  const [at, setAt] = useState(1)
+  return (
+    <div className="flex flex-col gap-8">
+      <div className="w-72 max-w-full">
+        <Stepper activeStep={at} onStepClick={setAt} label="New order">
+          {ORDER_STEPS.map((label, i) => <Step key={label} step={i} label={label} disabled={i === 2} />)}
+        </Stepper>
+      </div>
+      <div className="w-72 max-w-full">
+        <Stepper activeStep={at} track="on-track" narrow="label" label="New order">
+          {ORDER_STEPS.map((label, i) => <Step key={label} step={i} label={label} />)}
+        </Stepper>
+      </div>
     </div>
   )
 }
