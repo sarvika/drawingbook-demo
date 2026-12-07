@@ -129,6 +129,32 @@ export function NoticeCompact() {
   )
 }
 
+const NOTICE_WORDS = { info: 'Prices include tax', ok: 'Every order is shipped', warn: '13 invoices are overdue', bad: 'The card was declined', neutral: 'Drafts are kept for 30 days' }
+
+export function NoticeVariants() {
+  return (
+    <div className="flex flex-col gap-6">
+      {(['card', 'outline', 'soft', 'solid'] as const).map((variant) => (
+        <div key={variant} className="flex flex-col gap-2">
+          {(['info', 'ok', 'warn', 'bad', 'neutral'] as const).map((tone) => <Notice key={tone} variant={variant} tone={tone} title={NOTICE_WORDS[tone]} />)}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+export function NoticeVariantParts() {
+  return (
+    <div className="flex flex-col gap-3">
+      <Notice variant="outline" tone="info" title="The month closes on Friday" action={<Button size="sm">Open</Button>}>Invoices can be changed until then.</Notice>
+      <Notice variant="soft" tone="warn" title="2 rows were skipped" onDismiss={() => undefined}>They had no amount.</Notice>
+      <Notice variant="solid" tone="bad" title="Payments are paused" onDismiss={() => undefined}>The payment provider is not responding.</Notice>
+      <Notice variant="soft" tone="ok" compact title="The address was checked" />
+      <Notice variant="solid" tone="neutral" compact title="You are viewing a copy" />
+    </div>
+  )
+}
+
 export function NoticeParts() {
   return (
     <div className="flex flex-col gap-3">
