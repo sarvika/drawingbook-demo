@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { ArrowRight, Blocks, Compass, LayoutTemplate, Palette } from 'lucide-react'
+import { ArrowRight, Blocks, Bot, Compass, LayoutTemplate, Palette } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { DocSections } from './parts'
 import { GROUPS, pagePath } from './registry'
@@ -7,7 +7,7 @@ import { ButtonVariants } from '../examples/actions'
 import { Stats } from '../examples/data'
 import { ButtonLink } from 'drawingbook-react'
 
-const ICONS: Record<string, LucideIcon> = { 'getting-started': Compass, foundations: Palette, components: Blocks, patterns: LayoutTemplate }
+const ICONS: Record<string, LucideIcon> = { 'getting-started': Compass, foundations: Palette, components: Blocks, patterns: LayoutTemplate, agents: Bot }
 
 export default function Home() {
   return (

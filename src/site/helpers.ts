@@ -11,8 +11,8 @@ export const resolveDocLink: LinkResolver = (href) => {
   return { href }
 }
 
-/** The package entry a file's exports come from: the rich text editor has its own. */
-const entry = (file: string) => (file === 'components/RichText.tsx' ? 'drawingbook-react/rich-text' : 'drawingbook-react')
+/** The package entry a file's exports come from: the rich text editor and the AG-UI adapter have their own. */
+const entry = (file: string) => (file === 'components/RichText.tsx' ? 'drawingbook-react/rich-text' : file.startsWith('ag-ui/') ? 'drawingbook-react/ag-ui' : 'drawingbook-react')
 
 /** The import lines of a page's components, one per package entry. */
 export function importLines(api: readonly ApiRef[]): string {
