@@ -151,10 +151,37 @@ export function parseMembers(body: string): Prop[] {
   return props
 }
 
-/** The props of a named type, following local interfaces, type aliases, `extends`, `&`, Omit and Pick. */
+/**
+ * The props of a union: every prop of any branch, required only when every branch requires it, with the types the
+ * branches give it.
+ */
+function resolveUnion(text: string, branches: string[], seen: Set<string>): PropsInfo {
+  const infos = branches.map((b) => resolveType(text, b, new Set(seen)))
+  const byName = new Map<string, Prop>()
+  for (const info of infos) {
+    for (const p of info.props) {
+      const known = byName.get(p.name)
+      const inAll = infos.every((i) => i.props.some((q) => q.name === p.name && !q.optional))
+      if (!known) byName.set(p.name, { ...p, optional: !inAll })
+      else if (!known.type.split(' | ').includes(p.type)) known.type = `${known.type} | ${p.type}`
+      if (known && !known.description) known.description = p.description
+    }
+  }
+  return { props: [...byName.values()], extends: [...new Set(infos.flatMap((i) => i.extends))] }
+}
+
+/** The props of a named type, following local interfaces, type aliases, `extends`, `&`, `|`, Omit and Pick. */
 function resolveType(text: string, type: string, seen: Set<string>): PropsInfo {
   const info: PropsInfo = { props: [], extends: [] }
+  const branches = splitTop(type, '|')
+  if (branches.length > 1) return resolveUnion(text, branches, seen)
   for (const part of splitTop(type, '&')) {
+    if (part.startsWith('(') && matchBracket(part, 0) === part.length) {
+      const sub = resolveType(text, part.slice(1, -1).trim(), seen)
+      info.props.push(...sub.props)
+      info.extends.push(...sub.extends)
+      continue
+    }
     if (part.startsWith('{')) {
       info.props.push(...parseMembers(part.slice(1, matchBracket(part, 0) - 1)))
       continue
@@ -188,7 +215,8 @@ function resolveType(text: string, type: string, seen: Set<string>): PropsInfo {
     const alias = new RegExp(`type\\s+${name}\\b(?:<[^>=]*>)?\\s*=\\s*`).exec(text)
     if (alias) {
       const start = alias.index + alias[0].length
-      const end = text.slice(start).search(/\n(?=\S)/)
+      // The alias ends at the next line that starts at the margin, other than a closing bracket of the alias itself
+      const end = text.slice(start).search(/\n(?=[^\s)\]}>])/)
       const sub = resolveType(text, text.slice(start, end < 0 ? undefined : start + end).trim(), seen)
       info.props.push(...sub.props)
       info.extends.push(...sub.extends)

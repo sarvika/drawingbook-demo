@@ -219,6 +219,8 @@ export default function SiteLayout() {
             <Link to={pagePath('getting-started', 'about')} className="text-muted underline-offset-2 hover:text-ink hover:underline">About</Link>
             <Link to={pagePath('getting-started', 'this-site')} className="text-muted underline-offset-2 hover:text-ink hover:underline">Using this site</Link>
             <Link to={pagePath('patterns', 'keyboard')} className="text-muted underline-offset-2 hover:text-ink hover:underline">Keyboard</Link>
+            {/* A file, not a page of the router: the anchor loads it */}
+            <a href={`${import.meta.env.BASE_URL}llms.txt`} className="text-muted underline-offset-2 hover:text-ink hover:underline">llms.txt</a>
             <a href={REPO_URL} target="_blank" rel="noreferrer" className="text-muted underline-offset-2 hover:text-ink hover:underline">GitHub</a>
           </span>
         </div>

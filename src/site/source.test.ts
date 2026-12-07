@@ -52,6 +52,20 @@ describe('componentProps on the library source', () => {
     expect(info?.extends).toContain('ButtonHTMLAttributes<HTMLButtonElement>')
   })
 
+  it('reads the branches of a union, each prop required only when every branch requires it', () => {
+    const text = `interface Base { size?: 'sm' | 'md' }
+type ThingProps = Base & (
+  | { /** Runs on remove. */ onRemove: () => void; onClick?: () => void }
+  | { onRemove?: () => void; onClick: () => void }
+)
+export function Thing({ size = 'md', onRemove, onClick }: ThingProps) { return null }`
+
+    const byName = new Map(componentProps(text, 'Thing')?.props.map((p) => [p.name, p]))
+    expect([...byName.keys()]).toEqual(['size', 'onRemove', 'onClick'])
+    expect(byName.get('onRemove')).toMatchObject({ optional: true, type: '() => void', description: 'Runs on remove.' })
+    expect(byName.get('onClick')).toMatchObject({ optional: true, type: '() => void' })
+  })
+
   it('reads an inline props type', () => {
     expect(componentProps(ui, 'Dot')?.props.map((p) => p.name)).toEqual(['color', 'size', 'shape'])
   })

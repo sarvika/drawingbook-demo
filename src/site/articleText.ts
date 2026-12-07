@@ -1,0 +1,65 @@
+// The text of the pages with a body of their own (articles.tsx). The pages and their Markdown versions
+// (pageMarkdown.ts) both read it from here.
+
+export const COLOR_INTRO =
+  'Colors are named by job, not by hue. Use them as Tailwind classes (`bg-surface`, `text-muted`, `ring-accent/40`) or as `var(--color-…)` in CSS. Each group below is the comment written above it in `tokens.css` of drawingbook-react; the dark value is the one the dark theme sets.'
+
+export const TYPE_SCALE_NOTE = 'Use the class, never a pixel size. Nothing is smaller than 12px.'
+
+export const CORNERS_NOTE = 'Chip for badges and checkboxes, control for inputs and dialogs, item for buttons and menu rows, float for cards. Pills use rounded-full.'
+
+export const ELEVATION_NOTE = 'Cards use shadow-card and no border line, menus shadow-menu, dialogs shadow-dialog. In the dark theme shadows turn into a faint light edge.'
+
+export const MOTION_NOTE = 'Defined in the base styles of drawingbook-react. All of them stop under reduced motion.'
+
+/** The animation classes of the base styles and what each is for. */
+export const MOTION = [
+  { cls: 'pop-in', use: 'Menus and lists opening' },
+  { cls: 'fade-in', use: 'Content appearing' },
+  { cls: 'dialog-in', use: 'Dialogs opening' },
+  { cls: 'page-in', use: 'A page after navigation' },
+  { cls: 'card-enter', use: 'Cards on first load' },
+  { cls: 'row-in', use: 'Table rows, one after another' },
+  { cls: 'step-in-next', use: 'A stepper moving forward' },
+  { cls: 'step-in-prev', use: 'A stepper moving back' },
+  { cls: 'nudge-down', use: 'Pointing at something below' },
+  { cls: 'shake', use: 'A value that was refused' },
+] as const
+
+/** "Where the content comes from" on Using this site. Links to pages of the site are root paths. */
+export const SOURCES = `Nothing on this site is written twice. Each part comes from the place it is kept:
+
+- **Usage and Accessibility** show sections of the design docs of drawingbook-react (\`docs/\`).
+- **Live demos** are the components of drawingbook-react, rendered with sample data.
+- **Code** shows each example as it is written in \`src/examples\` of this site, and the props as they are declared in the component file.
+- **Style** lists the tokens the classes of the component use, with their light and dark values from \`tokens.css\`.
+- The [navigation](/components/side-menu) pages show AppShell in a frame, with a sample brand, person and pages.
+- The sources and docs come from \`drawingbook-react/meta.json\`, which the package build writes.
+- Every page is also served as Markdown: add \`.md\` to its address, such as \`/components/select.md\`. \`/llms.txt\` lists them all.`
+
+export const ADDING_NOTE = 'Write an example, then list the page in the registry. A test fails when a page names a doc section, example or component that does not exist.'
+
+export const ADDING = `// 1. The component in drawingbook-react: src/components, exported from src/index.ts, with a doc section in docs/
+// 2. An example in drawingbook-demo: src/examples/<family>.tsx
+export function Ratings() {
+  const [value, setValue] = useState(3)
+  return <Rating value={value} onChange={setValue} />
+}
+
+// 3. A page in drawingbook-demo: src/site/registry.ts, under Components
+{
+  kind: 'component',
+  slug: 'rating',
+  name: 'Rating',
+  description: 'One line on what it is for.',
+  examples: [{ ref: 'inputs:Ratings', title: 'Rating' }],
+  api: [ui('Rating')],
+  usage: [doc('controls', 'Rating')],          // a ## section of docs/controls.md
+  accessibility: [doc('controls', 'Accessibility')],
+}
+
+// 4. Its slug under a heading of COMPONENT_SECTIONS in the same file
+{ label: 'Form inputs', slugs: [..., 'rating'] },`
+
+/** The first sentence of a group's comment, as its heading. */
+export const groupTitle = (note: string, i: number) => (note ? note.split(/[.:;]/)[0]?.trim() || `Group ${i + 1}` : `Group ${i + 1}`)

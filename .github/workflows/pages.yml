@@ -60,11 +60,15 @@ jobs:
           npm run lint
           npm test
 
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      # Pages have real paths, so the build needs the path the site is served under, such as /drawingbook-demo/
       - name: Build the site
         working-directory: drawingbook-demo
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}/
         run: npm run build
-
-      - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
         with:

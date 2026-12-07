@@ -1,9 +1,9 @@
 import { Link, useNavigate, useParams } from 'react-router'
-import { ArrowRight, FileCode2 } from 'lucide-react'
+import { ArrowRight, FileCode2, FileText } from 'lucide-react'
 import { ARTICLES } from './articleBodies'
 import { CodeBlock } from './markdown'
 import { DemoFrame, DocSections, OnThisPage, PageSection, PropsTable, TokensUsedTable } from './parts'
-import { importLines } from './helpers'
+import { importLines, markdownUrl } from './helpers'
 import { GROUPS, TABS, findPage, pagePath, sectionOf, type ComponentPage, type Group, type Page, type TabId } from './registry'
 import { Badge, Button, cx } from 'drawingbook-react'
 
@@ -171,11 +171,11 @@ export default function PageView() {
             {page.kind === 'component' && <Badge tone="green">Stable</Badge>}
           </div>
           <p className="max-w-3xl text-lg text-muted">{page.description}</p>
-          {sources.length > 0 && (
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-subtle">
-              {sources.map((s) => <span key={s} className="flex items-center gap-1.5"><FileCode2 className="size-3.5" aria-hidden /><code className="font-mono">drawingbook-react/src/{s}</code></span>)}
-            </div>
-          )}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-subtle">
+            {sources.map((s) => <span key={s} className="flex items-center gap-1.5"><FileCode2 className="size-3.5" aria-hidden /><code className="font-mono">drawingbook-react/src/{s}</code></span>)}
+            {/* A file, not a page of the router: the anchor loads it */}
+            <a href={markdownUrl(pagePath(group.id, page.slug))} className="flex items-center gap-1.5 text-subtle underline-offset-2 hover:text-ink hover:underline"><FileText className="size-3.5" aria-hidden />Markdown</a>
+          </div>
         </header>
         {/* Keyed by page, so the demos and their state start over on another page */}
         {page.kind === 'component' ? <ComponentBody key={`${group.id}/${page.slug}`} group={group} page={page} tab={tab} /> : <ArticleBody key={`${group.id}/${page.slug}`} page={page} />}
