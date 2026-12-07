@@ -187,8 +187,8 @@ function script(messages: readonly Message[]): BaseEvent[] {
   ]
 }
 
-/** The scripted agent. Each instance keeps its own conversation. */
-export class DemoAgent extends AbstractAgent {
+/** An agent that answers from a script, in place of one that calls a model. Each instance keeps its own conversation. */
+export class ScriptedAgent extends AbstractAgent {
   run(input: RunAgentInput): Observable<BaseEvent> {
     const events: BaseEvent[] = [
       { type: EventType.RUN_STARTED, threadId: input.threadId, runId: input.runId } as BaseEvent,

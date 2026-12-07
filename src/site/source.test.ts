@@ -11,6 +11,29 @@ describe('declarationText', () => {
     expect(exampleCode(text, 'Next')).toBe('function Next() {}')
   })
 
+  it('puts the helpers an example uses before it, with their comments, and leaves out sample data', () => {
+    const text = [
+      "const ROWS = ['a']",
+      'const label = (s: string) => s.toUpperCase()',
+      '/** Rows with labels. */',
+      'function useRows() {',
+      '  return ROWS.map(label)',
+      '}',
+      'const unused = () => 1',
+      '',
+      'export function Demo() {',
+      '  return <p data-unused="no" unused="no" title={label}>{useRows()}</p>',
+      '}',
+      '',
+    ].join('\n')
+
+    expect(exampleCode(text, 'Demo')).toBe([
+      'const label = (s: string) => s.toUpperCase()',
+      '/** Rows with labels. */\nfunction useRows() {\n  return ROWS.map(label)\n}',
+      'function Demo() {\n  return <p data-unused="no" unused="no" title={label}>{useRows()}</p>\n}',
+    ].join('\n\n'))
+  })
+
   it('returns an arrow const with its body', () => {
     expect(declarationText('export const Td = ({ a }: { a: string }) => (\n  <td>{a}</td>\n)\n', 'Td')).toBe('export const Td = ({ a }: { a: string }) => (\n  <td>{a}</td>\n)')
   })
