@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 import { useLocation } from 'react-router'
-import { Code2, Maximize2, Minimize2 } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Code2, Maximize2, Minimize2 } from 'lucide-react'
 import { componentProps, componentSource, styleSource } from './source'
 import { CodeBlock, Markdown } from './markdown'
 import { slugify } from './text'
@@ -146,8 +146,40 @@ export function DemoFrame({ ex, id, defaultCode = false }: { ex: ExampleRef; id?
   )
 }
 
-/** The variants of an example as underlined tabs, like the page tabs a size smaller. The arrow keys, Home and End move between them. */
+/**
+ * The variants of an example as underlined tabs, like the page tabs a size smaller. The arrow keys, Home and End move
+ * between them. When they do not fit, the row scrolls without a scrollbar and shows an arrow button at each end that
+ * has more tabs.
+ */
 function VariantTabs({ id, label, variants, value, onChange }: { id: string; label: string; variants: readonly ExampleVariant[]; value: string; onChange: (ref: string) => void }) {
+  const row = useRef<HTMLDivElement>(null)
+  const [more, setMore] = useState({ left: false, right: false })
+
+  const measure = () => {
+    const el = row.current
+    if (!el) return
+    setMore({ left: el.scrollLeft > 1, right: el.scrollLeft + el.clientWidth < el.scrollWidth - 1 })
+  }
+
+  useEffect(() => {
+    const el = row.current
+    if (!el) return
+    measure()
+    const sizes = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
+    sizes?.observe(el)
+    return () => sizes?.disconnect()
+  }, [])
+
+  // The chosen tab is kept in view
+  useEffect(() => {
+    document.getElementById(`${id}-${value}`)?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+  }, [id, value])
+
+  const page = (dir: -1 | 1) => {
+    const el = row.current
+    if (el) el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: 'smooth' })
+  }
+
   const onKeyDown = (e: ReactKeyboardEvent) => {
     const i = variants.findIndex((v) => v.ref === value)
     const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: variants.length - 1 }[e.key]
@@ -158,27 +190,46 @@ function VariantTabs({ id, label, variants, value, onChange }: { id: string; lab
     onChange(to.ref)
     document.getElementById(`${id}-${to.ref}`)?.focus()
   }
+
+  const arrow = (dir: -1 | 1) => (
+    <div className={cx('pointer-events-none absolute inset-y-0 flex items-center', dir < 0 ? 'left-0 bg-gradient-to-r pr-6' : 'right-0 bg-gradient-to-l pl-6', 'from-canvas from-60% to-transparent')}>
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-label={dir < 0 ? 'Earlier variants' : 'More variants'}
+        onClick={() => page(dir)}
+        className="pointer-events-auto grid size-7 cursor-pointer place-items-center rounded-full bg-surface text-muted shadow-card ring-1 ring-line hover:text-ink"
+      >
+        {dir < 0 ? <ChevronLeft className="size-4" aria-hidden /> : <ChevronRight className="size-4" aria-hidden />}
+      </button>
+    </div>
+  )
+
   return (
-    <div role="tablist" aria-label={label} onKeyDown={onKeyDown} className="flex gap-1 overflow-x-auto border-b border-line">
-      {variants.map((v) => {
-        const selected = v.ref === value
-        return (
-          <button
-            key={v.ref}
-            id={`${id}-${v.ref}`}
-            type="button"
-            role="tab"
-            aria-selected={selected}
-            aria-controls={`${id}-panel`}
-            tabIndex={selected ? 0 : -1}
-            onClick={() => onChange(v.ref)}
-            className={cx('-mb-px flex flex-none cursor-pointer flex-col items-start border-b-2 px-3 pb-2 pt-1 text-left transition-colors', selected ? 'border-accent text-ink' : 'border-transparent text-muted hover:text-ink')}
-          >
-            <span className="text-sm font-medium">{v.label}</span>
-            {v.description && <span className="hidden text-xs text-subtle md:block">{v.description}</span>}
-          </button>
-        )
-      })}
+    <div className="relative border-b border-line">
+      <div ref={row} role="tablist" aria-label={label} onKeyDown={onKeyDown} onScroll={measure} className="-mb-px flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {variants.map((v) => {
+          const selected = v.ref === value
+          return (
+            <button
+              key={v.ref}
+              id={`${id}-${v.ref}`}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              aria-controls={`${id}-panel`}
+              tabIndex={selected ? 0 : -1}
+              onClick={() => onChange(v.ref)}
+              className={cx('flex flex-none cursor-pointer flex-col items-start border-b-2 px-3 pb-2 pt-1 text-left transition-colors', selected ? 'border-accent text-ink' : 'border-transparent text-muted hover:text-ink')}
+            >
+              <span className="text-sm font-medium">{v.label}</span>
+              {v.description && <span className="hidden text-xs text-subtle md:block">{v.description}</span>}
+            </button>
+          )
+        })}
+      </div>
+      {more.left && arrow(-1)}
+      {more.right && arrow(1)}
     </div>
   )
 }
