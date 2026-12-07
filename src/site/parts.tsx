@@ -1,6 +1,6 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router'
-import { Code2 } from 'lucide-react'
+import { Code2, Maximize2, Minimize2 } from 'lucide-react'
 import { componentProps, componentSource, styleSource } from './source'
 import { CodeBlock, Markdown } from './markdown'
 import { slugify } from './text'
@@ -14,6 +14,7 @@ import { DARK, TOKENS, themeValues } from './themeTokens'
 import { tokensUsed, type TokenUse } from '../tokens'
 import type { ApiRef, ExampleRef } from './registry'
 import { cx } from 'drawingbook-react'
+import { FullScreenContext, enterPageFullScreen, exitPageFullScreen } from './fullScreen'
 
 /** Sections of the docs, under the page's own headings. */
 export function DocSections({ refs }: { refs: readonly DocRef[] }) {
@@ -21,10 +22,54 @@ export function DocSections({ refs }: { refs: readonly DocRef[] }) {
   return text ? <Markdown source={text} resolve={resolveDocLink} /> : null
 }
 
-/** An example on a canvas, with a button that shows its code. */
+/** An example on a canvas, with buttons that show its code and put it in full screen. */
 export function DemoFrame({ ex, id, defaultCode = false }: { ex: ExampleRef; id?: string; defaultCode?: boolean }) {
   const { Component, code } = example(ex.ref)
   const [showCode, setShowCode] = useState(defaultCode)
+  const [full, setFull] = useState(false)
+  const enterButton = useRef<HTMLButtonElement>(null)
+  const exitButton = useRef<HTMLButtonElement>(null)
+  const wasFull = useRef(false)
+
+  // While full screen: the page under it does not scroll; leaving the browser's full screen (Escape) leaves it too;
+  // without the browser's full screen, Escape leaves it unless a dialog, menu or list of the example is open
+  useEffect(() => {
+    if (!full) return
+    const overflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onChange = () => {
+      if (!document.fullscreenElement) setFull(false)
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented || document.fullscreenElement) return
+      if (document.querySelector('[role="dialog"]:not([data-demo-stage]), [role="menu"], [role="listbox"]')) return
+      setFull(false)
+    }
+    document.addEventListener('fullscreenchange', onChange)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = overflow
+      document.removeEventListener('fullscreenchange', onChange)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [full])
+
+  // The focus goes to the exit button on the way in and back to the full screen button on the way out
+  useEffect(() => {
+    if (full) exitButton.current?.focus()
+    else if (wasFull.current) enterButton.current?.focus()
+    wasFull.current = full
+  }, [full])
+
+  const enter = () => {
+    setFull(true)
+    enterPageFullScreen()
+  }
+  const exit = () => {
+    setFull(false)
+    exitPageFullScreen()
+  }
+
   return (
     <section className="flex flex-col gap-2" aria-labelledby={id ? `${id}-title` : undefined}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -32,9 +77,33 @@ export function DemoFrame({ ex, id, defaultCode = false }: { ex: ExampleRef; id?
       </div>
       {ex.note && <p className="-mt-1 text-sm text-muted">{ex.note}</p>}
       <div className="overflow-hidden rounded-float bg-surface shadow-card">
-        <div className="demo-canvas bg-canvas/40 p-6 sm:p-8">{Component ? <Component /> : <p className="text-sm text-bad">Missing example {ex.ref}</p>}</div>
-        <div className="flex items-center justify-end border-t border-line-soft px-3 py-1.5">
-          <button type="button" aria-expanded={showCode} onClick={() => setShowCode((s) => !s)} className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-item px-2 text-xs font-medium text-muted hover:bg-hover hover:text-ink">
+        {/* The same element in both states, so the example keeps its state when it goes full screen */}
+        <div
+          data-demo-stage
+          role={full ? 'dialog' : undefined}
+          aria-modal={full || undefined}
+          aria-label={full ? `${ex.title}, full screen` : undefined}
+          className={cx(full && 'fixed inset-0 z-40 flex flex-col bg-canvas')}
+        >
+          {full && (
+            <div className="flex flex-none items-center justify-between gap-3 border-b border-line bg-surface px-4 py-2">
+              <span className="truncate text-sm font-semibold text-ink">{ex.title}</span>
+              <button ref={exitButton} type="button" onClick={exit} className={frameButton}>
+                <Minimize2 className="size-3.5" aria-hidden />Exit full screen
+              </button>
+            </div>
+          )}
+          <FullScreenContext.Provider value={full}>
+            <div className={cx('demo-canvas bg-canvas/40 p-6 sm:p-8', full && 'min-h-0 flex-1 overflow-auto')}>
+              {Component ? <Component /> : <p className="text-sm text-bad">Missing example {ex.ref}</p>}
+            </div>
+          </FullScreenContext.Provider>
+        </div>
+        <div className="flex items-center justify-end gap-1 border-t border-line-soft px-3 py-1.5">
+          <button ref={enterButton} type="button" onClick={enter} className={frameButton}>
+            <Maximize2 className="size-3.5" aria-hidden />Full screen
+          </button>
+          <button type="button" aria-expanded={showCode} onClick={() => setShowCode((s) => !s)} className={frameButton}>
             <Code2 className="size-3.5" aria-hidden />{showCode ? 'Hide code' : 'Show code'}
           </button>
         </div>
@@ -43,6 +112,8 @@ export function DemoFrame({ ex, id, defaultCode = false }: { ex: ExampleRef; id?
     </section>
   )
 }
+
+const frameButton = 'inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-item px-2 text-xs font-medium text-muted hover:bg-hover hover:text-ink'
 
 /** The props of a component as declared in its file. */
 export function PropsTable({ file, name }: { file: string; name: string }) {
