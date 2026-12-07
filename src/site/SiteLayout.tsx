@@ -4,6 +4,7 @@ import { ChevronDown, Menu, Search, X } from 'lucide-react'
 import { GROUPS, pagePath, type Group, type Page, type Section } from './registry'
 import { LIBRARY } from './meta'
 import { searchPages } from './search'
+import { GitHubLink, REPO_URL } from './GitHubLink'
 import { cx, ThemeSwitch } from 'drawingbook-react'
 
 function SiteSearch() {
@@ -174,7 +175,7 @@ function SideNav({ path }: { path: string }) {
   )
 }
 
-/** The site: a header with search and the theme, the menu at the left, the page and a footer. */
+/** The site: a header with search, the theme and the GitHub link with its stars, the menu at the left, the page and a footer. */
 export default function SiteLayout() {
   const location = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
@@ -200,6 +201,7 @@ export default function SiteLayout() {
           </Link>
           <div className="flex flex-1 justify-center"><SiteSearch /></div>
           <ThemeSwitch />
+          <GitHubLink />
         </div>
       </header>
       <div className="mx-auto flex w-full max-w-[1600px] flex-1">
@@ -217,6 +219,7 @@ export default function SiteLayout() {
             <Link to={pagePath('getting-started', 'about')} className="text-muted underline-offset-2 hover:text-ink hover:underline">About</Link>
             <Link to={pagePath('getting-started', 'this-site')} className="text-muted underline-offset-2 hover:text-ink hover:underline">Using this site</Link>
             <Link to={pagePath('patterns', 'keyboard')} className="text-muted underline-offset-2 hover:text-ink hover:underline">Keyboard</Link>
+            <a href={REPO_URL} target="_blank" rel="noreferrer" className="text-muted underline-offset-2 hover:text-ink hover:underline">GitHub</a>
           </span>
         </div>
       </footer>
