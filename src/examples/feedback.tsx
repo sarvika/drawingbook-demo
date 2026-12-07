@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AlertTriangle, ArrowRight, CalendarPlus, CircleCheck, CircleX, Flame, Lock, Plus, SearchX, Star, Tag, Truck } from 'lucide-react'
+import { AlertTriangle, ArrowRight, CalendarPlus, CircleCheck, CircleX, Lock, Plus, SearchX, Star, Tag } from 'lucide-react'
 import { Avatar, Badge, Button, Chip, Dot, Empty, ErrorState, ErrorText, Field, Input, Modal, Notice, PageSkeleton, SaveLine, Skeleton, SkeletonShape, Spinner, TextLink, toast } from 'drawingbook-react'
 
 export function Badges() {
@@ -10,6 +10,49 @@ export function Badges() {
       <Badge tone="green">Up to date</Badge>
       <Badge tone="amber">Needs a look</Badge>
       <Badge tone="red">Overdue</Badge>
+    </div>
+  )
+}
+
+const BADGE_WORDS = { gray: 'Draft', indigo: 'Owner', green: 'Paid', amber: 'Due soon', red: 'Overdue' }
+
+export function BadgeVariants() {
+  return (
+    <div className="flex flex-col gap-3">
+      {(['outline', 'soft', 'solid'] as const).map((variant) => (
+        <div key={variant} className="flex flex-wrap items-center gap-2">
+          {(['gray', 'indigo', 'green', 'amber', 'red'] as const).map((tone) => <Badge key={tone} variant={variant} tone={tone}>{BADGE_WORDS[tone]}</Badge>)}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+export function BadgeIcons() {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <Badge tone="indigo" icon={Star}>Owner</Badge>
+      <Badge tone="green" variant="soft" icon={CircleCheck}>Paid</Badge>
+      <Badge tone="amber" variant="soft" icon={AlertTriangle}>Due soon</Badge>
+      <Badge tone="red" variant="solid" icon={Lock}>Locked</Badge>
+      <Badge variant="soft" dot={false}>No dot</Badge>
+    </div>
+  )
+}
+
+export function BadgeSizes() {
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge size="sm" tone="green" variant="soft">Small</Badge>
+        <Badge tone="green" variant="soft">Medium</Badge>
+        <Badge size="lg" tone="green" variant="soft">Large</Badge>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge size="sm" tone="red" variant="solid" shape="square">Small</Badge>
+        <Badge tone="red" variant="solid" shape="square">Medium</Badge>
+        <Badge size="lg" tone="red" variant="solid" shape="square">Large</Badge>
+      </div>
     </div>
   )
 }
@@ -26,40 +69,26 @@ export function Chips() {
   )
 }
 
-const TONES = ['gray', 'indigo', 'green', 'amber', 'red'] as const
-const TONE_WORDS = { gray: 'Draft', indigo: 'In review', green: 'Paid', amber: 'Due soon', red: 'Overdue' }
-
-export function ChipVariants() {
-  return (
-    <div className="flex flex-col gap-3">
-      {(['outline', 'soft', 'solid'] as const).map((variant) => (
-        <div key={variant} className="flex flex-wrap items-center gap-2">
-          {TONES.map((tone) => <Chip key={tone} variant={variant} tone={tone} dot>{TONE_WORDS[tone]}</Chip>)}
-        </div>
-      ))}
-    </div>
-  )
-}
-
-export function ChipIcons() {
+export function ChipLeading() {
+  const [chips, setChips] = useState(['Maya Patel', 'Design', 'Hardware'])
+  const remove = (c: string) => setChips((list) => list.filter((x) => x !== c))
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <Chip icon={Tag} tone="indigo">Hardware</Chip>
-      <Chip icon={Truck} tone="green" variant="soft">Shipped</Chip>
-      <Chip icon={Flame} tone="red" variant="solid">Urgent</Chip>
-      <Chip icon={Star} tone="amber" variant="soft">Top account</Chip>
-      <Chip leading={<Avatar name="Maya Patel" size={20} />}>Maya Patel</Chip>
-      <Chip leading={<Dot color="var(--color-chart-2)" />} onRemove={() => undefined} label="Team: Design">Design</Chip>
+      {chips.includes('Maya Patel') && <Chip leading={<Avatar name="Maya Patel" size={20} />} onRemove={() => remove('Maya Patel')}>Maya Patel</Chip>}
+      {chips.includes('Design') && <Chip leading={<Dot color="var(--color-chart-2)" />} label="Team: Design" onRemove={() => remove('Design')}>Design</Chip>}
+      {chips.includes('Hardware') && <Chip icon={Tag} onRemove={() => remove('Hardware')}>Hardware</Chip>}
+      {chips.length === 0 && <Button size="sm" onClick={() => setChips(['Maya Patel', 'Design', 'Hardware'])}>Reset</Button>}
     </div>
   )
 }
 
 export function ChipSizes() {
+  const [on, setOn] = useState(true)
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <Chip size="sm" tone="indigo" variant="soft" dot>Small</Chip>
-      <Chip tone="indigo" variant="soft" dot>Medium</Chip>
-      <Chip size="lg" tone="indigo" variant="soft" dot onRemove={() => undefined}>Large</Chip>
+      <Chip size="sm" onRemove={() => undefined}>Small</Chip>
+      <Chip onRemove={() => undefined}>Medium</Chip>
+      <Chip size="lg" selected={on} onClick={() => setOn(!on)}>Large</Chip>
     </div>
   )
 }

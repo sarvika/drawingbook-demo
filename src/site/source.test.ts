@@ -53,7 +53,7 @@ describe('componentProps on the library source', () => {
   })
 
   it('reads an inline props type', () => {
-    expect(componentProps(ui, 'Badge')?.props.map((p) => p.name)).toEqual(['tone', 'children'])
+    expect(componentProps(ui, 'Dot')?.props.map((p) => p.name)).toEqual(['color', 'size', 'shape'])
   })
 
   it('drops the props an Omit leaves out', () => {

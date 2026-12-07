@@ -177,7 +177,8 @@ export default function PageView() {
             </div>
           )}
         </header>
-        {page.kind === 'component' ? <ComponentBody group={group} page={page} tab={tab} /> : <ArticleBody page={page} />}
+        {/* Keyed by page, so the demos and their state start over on another page */}
+        {page.kind === 'component' ? <ComponentBody key={`${group.id}/${page.slug}`} group={group} page={page} tab={tab} /> : <ArticleBody key={`${group.id}/${page.slug}`} page={page} />}
       </article>
       <aside className="sticky top-24 hidden max-h-[calc(100vh-8rem)] w-52 flex-none self-start overflow-y-auto xl:block">
         <OnThisPage deps={tab} />
