@@ -56,8 +56,53 @@ export function declarationText(text: string, name: string): string | null {
   return text.slice(start, matchBracket(text, open))
 }
 
-/** The source of an example function, with its `export` keyword dropped, as a reader would copy it. */
-export const exampleCode = (text: string, name: string): string => (declarationText(text, name) ?? '').replace(/^export\s+/, '')
+/** The index of the end of the top-level statement that starts at `start`: the first line break outside brackets and strings that is followed by a new statement. */
+function statementEnd(text: string, start: number): number {
+  for (let i = start; i < text.length; i++) {
+    const c = text[i] as string
+    if (c === '(' || c === '{' || c === '[') {
+      i = matchBracket(text, i) - 1
+    } else if (c === '"' || c === "'" || c === '`') {
+      for (i++; i < text.length && text[i] !== c; i++) if (text[i] === '\\') i++
+    } else if (c === '\n' && /[^\s.)]/.test(text[i + 1] ?? '')) {
+      return i
+    }
+  }
+  return text.length
+}
+
+/**
+ * The helpers of a file that the example's code uses, directly or through each other, in file order: top-level
+ * functions and consts that are not exported. Consts named in capitals are sample data and stay out.
+ */
+function localHelpers(text: string, code: string): string[] {
+  const found = [...text.matchAll(/^(?:(\/\*\*(?:[^*]|\*(?!\/))*\*\/)\n)?(?:function|const)\s+([A-Za-z_$][\w$]*)/gm)]
+    .filter((m) => !/^[A-Z0-9_]+$/.test(m[2] as string))
+    .map((m) => ({ name: m[2] as string, at: m.index, text: text.slice(m.index, statementEnd(text, m.index + (m[1] ? m[1].length + 1 : 0))).trimEnd() }))
+  // A name used as a value: not part of a longer name, a property, a JSX attribute or an object key
+  const uses = (source: string, name: string) => new RegExp(`(?<![\\w$.])${name.replace(/\$/g, '\\$')}(?![\\w$]|\\s*=(?![=>])|:)`).test(source)
+  const used = new Set<string>()
+  const queue = [code]
+  while (queue.length > 0) {
+    const source = queue.pop() as string
+    for (const h of found) {
+      if (used.has(h.name) || !uses(source, h.name)) continue
+      used.add(h.name)
+      queue.push(h.text)
+    }
+  }
+  return found.filter((h) => used.has(h.name)).sort((a, b) => a.at - b.at).map((h) => h.text)
+}
+
+/**
+ * The source of an example function, with its `export` keyword dropped, as a reader would copy it. The file's own
+ * helpers it uses come first, so the code shows everything it calls.
+ */
+export function exampleCode(text: string, name: string): string {
+  const code = (declarationText(text, name) ?? '').replace(/^export\s+/, '')
+  if (!code) return ''
+  return [...localHelpers(text, code), code].join('\n\n')
+}
 
 export interface Prop {
   name: string

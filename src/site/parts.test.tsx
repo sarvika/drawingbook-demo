@@ -93,4 +93,24 @@ describe('DemoFrame variants', () => {
     const dialog = screen.getByRole('dialog', { name: 'Pick one: Buttons, full screen' })
     expect(dialog).not.toContainElement(second)
   })
+
+  it('shows scroll arrows only at the ends that have more tabs', () => {
+    render(
+      <MemoryRouter>
+        <DemoFrame ex={ex} />
+      </MemoryRouter>,
+    )
+    const row = screen.getByRole('tablist', { name: 'Pick one' })
+    expect(screen.queryByRole('button', { name: 'More variants' })).not.toBeInTheDocument()
+
+    Object.defineProperties(row, { clientWidth: { value: 200, configurable: true }, scrollWidth: { value: 500, configurable: true } })
+    fireEvent.scroll(row)
+    expect(screen.getByRole('button', { name: 'More variants' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Earlier variants' })).not.toBeInTheDocument()
+
+    row.scrollLeft = 300
+    fireEvent.scroll(row)
+    expect(screen.getByRole('button', { name: 'Earlier variants' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'More variants' })).not.toBeInTheDocument()
+  })
 })

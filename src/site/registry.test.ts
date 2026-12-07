@@ -22,7 +22,7 @@ describe('the site registry', () => {
     const refs = examples.flatMap((e) => [e.ref, ...(e.variants ?? []).map((v) => v.ref)])
 
     expect(refs.filter((r) => !example(r).Component)).toEqual([])
-    expect(refs.filter((r) => !example(r).code.startsWith('function '))).toEqual([])
+    expect(refs.filter((r) => !new RegExp(`^function ${r.split(':')[1]}\\b`, 'm').test(example(r).code))).toEqual([])
   })
 
   it('starts an example with variants at its first variant', () => {

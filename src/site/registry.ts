@@ -952,8 +952,21 @@ export const GROUPS: readonly Group[] = [
     label: 'Agents',
     description: 'Connecting an agent that speaks AG-UI, and the components it can show in its replies.',
     pages: [
-      { kind: 'article', slug: 'ag-ui', name: 'AG-UI', description: 'An agent that speaks AG-UI, drawn with these components: replies, tool calls, plans and questions.', docs: [{ file: 'agents.md', sections: ['intro', 'Setup', 'How a reply is drawn', 'Accessibility', 'Why this design', 'Sources'] }], examples: [{ ref: 'agent:AgentConversation', title: 'A scripted agent', note: 'A local agent answers from a script, as a stream of AG-UI events. Try both questions.' }] },
-      { kind: 'article', slug: 'catalog', name: 'Component catalog', description: 'The components an agent can show, as AG-UI tools, and how to add an app\'s own.', docs: [{ file: 'agents.md', sections: ['Catalog'] }], examples: [{ ref: 'agent:OwnTool', title: 'An app\'s own tool', note: 'show_order is added to the default catalog and draws the app\'s own record card.' }] },
+      { kind: 'article', slug: 'ag-ui', name: 'AG-UI', description: 'An agent that speaks AG-UI, drawn with these components: replies, tool calls, plans and questions.', docs: [{ file: 'agents.md', sections: ['intro', 'Setup', 'How a reply is drawn', 'Accessibility', 'Why this design', 'Sources'] }], examples: [{ ref: 'agent:AgentConversation', title: 'A scripted agent', note: 'A local agent answers from a script, as a stream of AG-UI events. Try each question; the replies offer more.' }] },
+      { kind: 'article', slug: 'catalog', name: 'Component catalog', description: 'The components an agent can show, as AG-UI tools, and how to add an app\'s own.', docs: [{ file: 'agents.md', sections: ['Catalog'] }], examples: [
+        {
+          ref: 'agent:FigureTools',
+          title: 'Every tool',
+          note: 'Each tool of the default catalog, drawn from its example arguments as a call from the agent would be. The questions can be answered.',
+          variants: [
+            { ref: 'agent:FigureTools', label: 'Figures', description: 'Stats, trends, bars, comparisons and goals' },
+            { ref: 'agent:RecordTools', label: 'Records', description: 'Tables, lists, one record, people, history, tasks, tags and links' },
+            { ref: 'agent:MessageTools', label: 'Messages and next steps', description: 'Notices, empty results, actions and suggested replies' },
+            { ref: 'agent:QuestionTools', label: 'Questions', description: 'Options, a form and a confirmation' },
+          ],
+        },
+        { ref: 'agent:OwnTool', title: 'An app\'s own tool', note: 'show_order is added to the default catalog and draws the app\'s own record card.' },
+      ] },
       { kind: 'article', slug: 'activities', name: 'Activities', description: 'Plans and searches the agent sends as progress, and how each type is drawn.', docs: [{ file: 'agents.md', sections: ['Activities'] }], examples: [{ ref: 'agent:OwnActivity', title: 'An app\'s own activity type', note: 'IMPORT is drawn as a progress bar that follows the agent\'s deltas.' }] },
       { kind: 'article', slug: 'custom-layout', name: 'Building another layout', description: 'The hook, the reducer and the parts, for a conversation laid out another way.', docs: [{ file: 'agents.md', sections: ['Building another layout', 'Layouts'] }], examples: [
         { ref: 'agent:AssistantPanel', title: 'Beside a list', note: 'AgentChat in an inline SidePanel next to the page\'s content. Close it and open it again from the card.' },
