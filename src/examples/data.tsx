@@ -100,17 +100,20 @@ export function Folding() {
 }
 
 export function DetailsPanel() {
+  const [index, setIndex] = useState<number | null>(0)
+  const person = index === null ? undefined : PEOPLE[index]
+  if (index === null || !person) return <Button onClick={() => setIndex(0)}>Open the panel</Button>
   return (
     <div className="h-64">
       <SidePanel
         mode="inline"
         label="Person details"
-        header={<Person name="Grace Hopper" sub="Engineering" />}
+        header={<Person name={person.name} sub={person.email} />}
         unit="person"
-        onPrev={() => undefined}
-        onNext={() => undefined}
-        onClose={() => undefined}
-        expandTo="/people/2"
+        onPrev={index > 0 ? () => setIndex(index - 1) : undefined}
+        onNext={index < PEOPLE.length - 1 ? () => setIndex(index + 1) : undefined}
+        onClose={() => setIndex(null)}
+        expandTo={`/people/${person.id}`}
         expandLabel="Open the profile"
         actions={<Button size="sm">Message</Button>}
       >
@@ -121,25 +124,40 @@ export function DetailsPanel() {
 }
 
 export function PanelVariants() {
-  const [sheet, setSheet] = useState(false)
+  const [inline, setInline] = useState(true)
+  const [sheet, setSheet] = useState<number | null>(null)
+  const person = sheet === null ? undefined : PEOPLE[sheet]
   return (
     <div className="flex flex-col gap-4">
-      <div className="h-56 overflow-hidden rounded-float ring-1 ring-line">
-        <SidePanel
-          mode="inline"
-          flush
-          label="Order details"
-          header={<span className="font-semibold">ORD-1042</span>}
-          unit="order"
-          onClose={() => undefined}
-          footer={<div className="flex justify-end gap-2"><Button size="sm" variant="ghost">Cancel</Button><Button size="sm" variant="primary">Save</Button></div>}
-        >
-          <div className="p-4 text-sm text-muted">Flush: no border or shadow of its own, with a footer. No arrows when there is nothing to move to.</div>
-        </SidePanel>
+      {inline && (
+        <div className="h-56 overflow-hidden rounded-float ring-1 ring-line">
+          <SidePanel
+            mode="inline"
+            flush
+            label="Order details"
+            header={<span className="font-semibold">ORD-1042</span>}
+            unit="order"
+            onClose={() => setInline(false)}
+            footer={<div className="flex justify-end gap-2"><Button size="sm" variant="ghost" onClick={() => setInline(false)}>Cancel</Button><Button size="sm" variant="primary" onClick={() => setInline(false)}>Save</Button></div>}
+          >
+            <div className="p-4 text-sm text-muted">Flush: no border or shadow of its own, with a footer. No arrows when there is nothing to move to.</div>
+          </SidePanel>
+        </div>
+      )}
+      <div className="flex gap-2">
+        {!inline && <Button onClick={() => setInline(true)}>Open the order</Button>}
+        <Button onClick={() => setSheet(0)}>Open as a sheet</Button>
       </div>
-      <div><Button onClick={() => setSheet(true)}>Open as a sheet</Button></div>
-      {sheet && (
-        <SidePanel mode="sheet" label="Person details" header={<Person name="Alan Turing" sub="Data platform" />} unit="person" onPrev={() => undefined} onNext={() => undefined} onClose={() => setSheet(false)}>
+      {sheet !== null && person && (
+        <SidePanel
+          mode="sheet"
+          label="Person details"
+          header={<Person name={person.name} sub={person.email} />}
+          unit="person"
+          onPrev={sheet > 0 ? () => setSheet(sheet - 1) : undefined}
+          onNext={sheet < PEOPLE.length - 1 ? () => setSheet(sheet + 1) : undefined}
+          onClose={() => setSheet(null)}
+        >
           <div className="p-4 text-sm text-muted">The sheet covers the page from the right and keeps the focus inside. Escape closes it.</div>
         </SidePanel>
       )}
