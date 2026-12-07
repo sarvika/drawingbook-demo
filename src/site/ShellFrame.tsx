@@ -12,7 +12,7 @@ const DESKTOP_WIDTH = 1200
  * fixed width, the app is drawn 1200px wide and scaled down to the width of the page, so it shows its desktop layout.
  * In a full-screen example it fills the screen; on a screen 1200px wide or more it is drawn at its real size.
  */
-export default function ShellFrame({ pages = 'many', layout = 'auto', collapsed = false, page = '/reports', width, height = 560, title }: Partial<Omit<ShellOptions, 'theme'>> & {
+export default function ShellFrame({ pages = 'many', layout = 'auto', background = 'glow', collapsed = false, page = '/reports', width, height = 560, title }: Partial<Omit<ShellOptions, 'theme'>> & {
   /** A fixed width in pixels, for a phone; the full width, scaled, without it. */
   width?: number
   height?: number
@@ -41,7 +41,7 @@ export default function ShellFrame({ pages = 'many', layout = 'auto', collapsed 
     >
       <iframe
         key={theme}
-        src={shellUrl({ pages, layout, collapsed, page, theme })}
+        src={shellUrl({ pages, layout, background, collapsed, page, theme })}
         title={title}
         className="block origin-top-left border-0"
         style={{ width: inner, height: shown / scale, transform: scale < 1 ? `scale(${scale})` : undefined }}

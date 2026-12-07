@@ -15,7 +15,7 @@ class QuietObserver {
   }
 }
 
-const refs = [...new Set(GROUPS.flatMap((g) => g.pages.flatMap((p) => (p.kind === 'component' ? p.examples : (p.examples ?? [])).map((e) => e.ref))))]
+const refs = [...new Set(GROUPS.flatMap((g) => g.pages.flatMap((p) => (p.kind === 'component' ? p.examples : (p.examples ?? [])).flatMap((e) => [e.ref, ...(e.variants ?? []).map((v) => v.ref)]))))]
 
 describe('the examples', () => {
   beforeEach(() => {

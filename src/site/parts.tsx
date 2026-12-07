@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 import { useLocation } from 'react-router'
 import { Code2, Maximize2, Minimize2 } from 'lucide-react'
 import { componentProps, componentSource, styleSource } from './source'
@@ -12,7 +12,7 @@ import { ColorCode, ColorText } from './ColorCode'
 import { hasColor } from './colors'
 import { DARK, TOKENS, themeValues } from './themeTokens'
 import { tokensUsed, type TokenUse } from '../tokens'
-import type { ApiRef, ExampleRef } from './registry'
+import type { ApiRef, ExampleRef, ExampleVariant } from './registry'
 import { cx } from 'drawingbook-react'
 import { FullScreenContext, enterPageFullScreen, exitPageFullScreen } from './fullScreen'
 
@@ -22,9 +22,16 @@ export function DocSections({ refs }: { refs: readonly DocRef[] }) {
   return text ? <Markdown source={text} resolve={resolveDocLink} /> : null
 }
 
-/** An example on a canvas, with buttons that show its code and put it in full screen. */
+/**
+ * An example on a canvas, with buttons that show its code and put it in full screen. An example with variants has a tab
+ * for each over the canvas; the canvas, its code and full screen show the chosen one.
+ */
 export function DemoFrame({ ex, id, defaultCode = false }: { ex: ExampleRef; id?: string; defaultCode?: boolean }) {
-  const { Component, code } = example(ex.ref)
+  const tabsId = useId()
+  const [current, setCurrent] = useState(ex.ref)
+  const variant = ex.variants?.find((v) => v.ref === current)
+  const { Component, code } = example(current)
+  const fullTitle = variant ? `${ex.title}: ${variant.label}` : ex.title
   const [showCode, setShowCode] = useState(defaultCode)
   const [full, setFull] = useState(false)
   const enterButton = useRef<HTMLButtonElement>(null)
@@ -76,18 +83,24 @@ export function DemoFrame({ ex, id, defaultCode = false }: { ex: ExampleRef; id?
         <h3 id={id ? `${id}-title` : undefined} className="scroll-mt-24 text-lg font-semibold text-ink">{ex.title}</h3>
       </div>
       {ex.note && <p className="-mt-1 text-sm text-muted">{ex.note}</p>}
-      <div className="overflow-hidden rounded-float bg-surface shadow-card">
+      {ex.variants && <VariantTabs id={tabsId} label={ex.title} variants={ex.variants} value={current} onChange={setCurrent} />}
+      <div
+        className="overflow-hidden rounded-float bg-surface shadow-card"
+        role={ex.variants ? 'tabpanel' : undefined}
+        id={ex.variants ? `${tabsId}-panel` : undefined}
+        aria-labelledby={ex.variants ? `${tabsId}-${current}` : undefined}
+      >
         {/* The same element in both states, so the example keeps its state when it goes full screen */}
         <div
           data-demo-stage
           role={full ? 'dialog' : undefined}
           aria-modal={full || undefined}
-          aria-label={full ? `${ex.title}, full screen` : undefined}
+          aria-label={full ? `${fullTitle}, full screen` : undefined}
           className={cx(full && 'fixed inset-0 z-40 flex flex-col bg-canvas')}
         >
           {full && (
             <div className="flex flex-none items-center justify-between gap-3 border-b border-line bg-surface px-4 py-2">
-              <span className="truncate text-sm font-semibold text-ink">{ex.title}</span>
+              <span className="truncate text-sm font-semibold text-ink">{fullTitle}</span>
               <button ref={exitButton} type="button" onClick={exit} className={frameButton}>
                 <Minimize2 className="size-3.5" aria-hidden />Exit full screen
               </button>
@@ -95,7 +108,7 @@ export function DemoFrame({ ex, id, defaultCode = false }: { ex: ExampleRef; id?
           )}
           <FullScreenContext.Provider value={full}>
             <div className={cx('demo-canvas bg-canvas/40 p-6 sm:p-8', full && 'min-h-0 flex-1 overflow-auto')}>
-              {Component ? <Component /> : <p className="text-sm text-bad">Missing example {ex.ref}</p>}
+              {Component ? <Component key={current} /> : <p className="text-sm text-bad">Missing example {current}</p>}
             </div>
           </FullScreenContext.Provider>
         </div>
@@ -110,6 +123,43 @@ export function DemoFrame({ ex, id, defaultCode = false }: { ex: ExampleRef; id?
         {showCode && <CodeBlock code={code} language="tsx" className="rounded-none" />}
       </div>
     </section>
+  )
+}
+
+/** The variants of an example as underlined tabs, like the page tabs a size smaller. The arrow keys, Home and End move between them. */
+function VariantTabs({ id, label, variants, value, onChange }: { id: string; label: string; variants: readonly ExampleVariant[]; value: string; onChange: (ref: string) => void }) {
+  const onKeyDown = (e: ReactKeyboardEvent) => {
+    const i = variants.findIndex((v) => v.ref === value)
+    const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: variants.length - 1 }[e.key]
+    if (next === undefined) return
+    e.preventDefault()
+    const to = variants[(next + variants.length) % variants.length]
+    if (!to) return
+    onChange(to.ref)
+    document.getElementById(`${id}-${to.ref}`)?.focus()
+  }
+  return (
+    <div role="tablist" aria-label={label} onKeyDown={onKeyDown} className="flex gap-1 overflow-x-auto border-b border-line">
+      {variants.map((v) => {
+        const selected = v.ref === value
+        return (
+          <button
+            key={v.ref}
+            id={`${id}-${v.ref}`}
+            type="button"
+            role="tab"
+            aria-selected={selected}
+            aria-controls={`${id}-panel`}
+            tabIndex={selected ? 0 : -1}
+            onClick={() => onChange(v.ref)}
+            className={cx('-mb-px flex flex-none cursor-pointer flex-col items-start border-b-2 px-3 pb-2 pt-1 text-left transition-colors', selected ? 'border-accent text-ink' : 'border-transparent text-muted hover:text-ink')}
+          >
+            <span className="text-sm font-medium">{v.label}</span>
+            {v.description && <span className="hidden text-xs text-subtle md:block">{v.description}</span>}
+          </button>
+        )
+      })}
+    </div>
   )
 }
 
