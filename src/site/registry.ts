@@ -673,6 +673,24 @@ const COMPONENTS: ComponentPage[] = [
   },
   {
     kind: 'component',
+    slug: 'stepper',
+    name: 'Stepper',
+    description: 'The steps of a multi-step flow: which are done, which one is current and which are ahead.',
+    examples: [
+      { ref: 'navigation:Steps', title: 'Stepper', note: 'Continue grows the fill along the next bar; Back changes it at once.' },
+      { ref: 'navigation:StepsOnTrack', title: 'On the track, with steps that can be chosen' },
+      { ref: 'navigation:StepsVertical', title: 'Vertical, with the fields of the current step' },
+      { ref: 'navigation:StepStates', title: 'States, optional, disabled and a custom indicator' },
+      { ref: 'navigation:StepsNarrow', title: 'Narrow', note: 'With Previous and Next, which skip the disabled step; and the label alone.' },
+    ],
+    api: [file('Stepper.tsx', 'Stepper', 'Step')],
+    usage: [doc('stepper', 'Usage', 'Parts', 'Layouts', 'States', 'Narrow widths')],
+    style: [doc('stepper', 'Motion')],
+    accessibility: [doc('stepper', 'Accessibility')],
+    related: ['tabs', 'progress-bar'],
+  },
+  {
+    kind: 'component',
     slug: 'tabs',
     name: 'Tabs',
     description: 'The sections of a page; the chosen tab changes what the page shows.',
@@ -729,7 +747,7 @@ const COMPONENT_SECTIONS: readonly Section[] = [
   { label: 'Labels and people', slugs: ['badge', 'chip', 'tag', 'kbd', 'avatar', 'person'] },
   { label: 'Feedback', slugs: ['notice', 'toast', 'loading', 'empty-state', 'error-state'] },
   { label: 'Dialogs and panels', slugs: ['modal', 'confirm-dialog', 'side-panel', 'command-palette', 'shortcuts-dialog'] },
-  { label: 'Navigation', slugs: ['side-menu', 'header-navigation', 'account-menu', 'breadcrumbs', 'tabs'] },
+  { label: 'Navigation', slugs: ['side-menu', 'header-navigation', 'account-menu', 'breadcrumbs', 'tabs', 'stepper'] },
   { label: 'Layout', slugs: ['card', 'page-header', 'collapse'] },
 ]
 
