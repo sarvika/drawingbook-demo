@@ -4,7 +4,7 @@ import { ARTICLES } from './articleBodies'
 import { CodeBlock } from './markdown'
 import { DemoFrame, DocSections, OnThisPage, PageSection, PropsTable, TokensUsedTable } from './parts'
 import { importLines } from './helpers'
-import { GROUPS, TABS, findPage, pagePath, type ComponentPage, type Group, type Page, type TabId } from './registry'
+import { GROUPS, TABS, findPage, pagePath, sectionOf, type ComponentPage, type Group, type Page, type TabId } from './registry'
 import { Badge, Button, cx } from 'drawingbook-react'
 
 const isTab = (t: string | undefined): t is TabId => TABS.some((x) => x.id === t)
@@ -165,7 +165,7 @@ export default function PageView() {
     <div className="flex gap-10">
       <article className="min-w-0 flex-1">
         <header className="flex flex-col gap-3 pb-6">
-          <span className="text-sm text-subtle">{group.label}</span>
+          <span className="text-sm text-subtle">{[group.label, sectionOf(group, page.slug)?.label].filter(Boolean).join(' · ')}</span>
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-3xl font-semibold text-ink">{page.name}</h1>
             {page.kind === 'component' && <Badge tone="green">Stable</Badge>}

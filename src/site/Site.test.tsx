@@ -36,7 +36,27 @@ describe('Drawing Book', () => {
 
     const menu = screen.getByRole('navigation', { name: 'Drawing Book' })
     for (const name of ['Getting started', 'Foundations', 'Components', 'Patterns']) expect(within(menu).getByRole('button', { name })).toBeInTheDocument()
-    expect(within(menu).getByRole('link', { name: 'Side menu' })).toHaveAttribute('href', '/components/side-menu')
+    expect(within(menu).getByRole('link', { name: 'Keyboard' })).toHaveAttribute('href', '/patterns/keyboard')
+  })
+
+  it('folds the headings of the side menu, except the one over the current page', () => {
+    renderSite('/components/data-table')
+    const menu = screen.getByRole('navigation', { name: 'Drawing Book' })
+    const tables = within(menu).getByRole('group', { name: 'Tables' })
+    const actions = within(menu).getByRole('group', { name: 'Actions' })
+
+    expect(within(tables).getAllByRole('link').map((a) => a.textContent)).toEqual(['Table', 'Data table', 'Pagination'])
+    expect(within(actions).getByRole('button', { name: 'Actions' })).toHaveAttribute('aria-expanded', 'false')
+    expect(within(actions).queryByRole('link')).not.toBeInTheDocument()
+  })
+
+  it('opens a heading of the side menu', () => {
+    renderSite('/')
+    const actions = within(screen.getByRole('navigation', { name: 'Drawing Book' })).getByRole('group', { name: 'Actions' })
+
+    fireEvent.click(within(actions).getByRole('button', { name: 'Actions' }))
+
+    expect(within(actions).getByRole('link', { name: 'Button' })).toHaveAttribute('href', '/components/button')
   })
 
   it('folds a group of the side menu', () => {

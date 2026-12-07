@@ -179,7 +179,10 @@ export function Ratings() {
   api: [ui('Rating')],
   usage: [doc('controls', 'Rating')],          // a ## section of docs/controls.md
   accessibility: [doc('controls', 'Accessibility')],
-}`
+}
+
+// 4. Its slug under a heading of COMPONENT_SECTIONS in the same file
+{ label: 'Form inputs', slugs: [..., 'rating'] },`
 
 export function ThisSitePage() {
   return (

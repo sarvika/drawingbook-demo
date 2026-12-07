@@ -38,4 +38,11 @@ describe('the site registry', () => {
 
     expect(related.filter((s) => !slugs.has(s))).toEqual([])
   })
+
+  it('puts every page of a group with headings under exactly one heading', () => {
+    for (const g of GROUPS.filter((x) => x.sections)) {
+      const listed = (g.sections ?? []).flatMap((s) => s.slugs)
+      expect([...listed].sort()).toEqual(g.pages.map((p) => p.slug).sort())
+    }
+  })
 })
