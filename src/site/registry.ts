@@ -458,7 +458,7 @@ const COMPONENTS: ComponentPage[] = [
     slug: 'notice',
     name: 'Notice',
     description: 'A message in the page about the page: a warning, an error, a success or information.',
-    examples: [{ ref: 'feedback:Notices', title: 'Tones' }, { ref: 'feedback:NoticeCompact', title: 'Compact, in every tone' }, { ref: 'feedback:NoticeParts', title: 'Parts', note: 'Title, line, action, dismiss and an icon of its own.' }, { ref: 'feedback:NoticeAfterLoad', title: 'After an action', note: 'It appears with a delay and is announced once.' }],
+    examples: [{ ref: 'feedback:Notices', title: 'Tones' }, { ref: 'feedback:NoticeVariants', title: 'Variants', note: 'Card, outline, soft and solid, in every tone.' }, { ref: 'feedback:NoticeVariantParts', title: 'Variants with their parts', note: 'Action, dismiss and the compact form in each fill.' }, { ref: 'feedback:NoticeCompact', title: 'Compact, in every tone' }, { ref: 'feedback:NoticeParts', title: 'Parts', note: 'Title, line, action, dismiss and an icon of its own.' }, { ref: 'feedback:NoticeAfterLoad', title: 'After an action', note: 'It appears with a delay and is announced once.' }],
     api: [ui('Notice')],
     usage: [doc('status', 'Rule', 'Notice')],
     style: [doc('status', 'Motion')],
