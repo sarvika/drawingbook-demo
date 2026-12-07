@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { RouterProvider } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { memorySiteRouter } from './routes'
@@ -78,6 +78,15 @@ describe('Drawing Book', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Live demo' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2, name: 'Look: raised' })).toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: 'Delete' }).length).toBeGreaterThan(0)
+  })
+
+  it('shows the live demo of the new page after moving from another page', async () => {
+    const router = renderSite('/components/button')
+
+    await act(() => router.navigate('/components/link'))
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Link' })).toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: 'See all reports' }).length).toBeGreaterThan(0)
   })
 
   it('shows the code of an example on request', () => {
