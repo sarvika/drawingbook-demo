@@ -7,7 +7,7 @@ import './index.css'
 
 /**
  * Drawing Book, the site of drawingbook-react: its components with sample data, and the guidance of its design docs.
- * Pages have their own addresses after the #.
+ * Each page has its own path, and a Markdown version at that path with .md added.
  */
 
 initTheme()

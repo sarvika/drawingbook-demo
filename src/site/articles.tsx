@@ -1,11 +1,10 @@
 import { useState, type ReactNode } from 'react'
-import { Link } from 'react-router'
 import { TOKENS } from './themeTokens'
-import { CodeBlock } from './markdown'
+import { CodeBlock, Markdown, type LinkResolver } from './markdown'
 import { themeValues } from './themeTokens'
-import { pagePath } from './registry'
 import { Button, cx } from 'drawingbook-react'
 import { ColorCode } from './ColorCode'
+import { ADDING, ADDING_NOTE, COLOR_INTRO, CORNERS_NOTE, ELEVATION_NOTE, MOTION, MOTION_NOTE, SOURCES, TYPE_SCALE_NOTE, groupTitle } from './articleText'
 
 /** The foundation pages and other pages with a body of their own (see articleBodies.ts). */
 
@@ -21,17 +20,10 @@ function Td({ children, className }: { children?: ReactNode; className?: string 
   return <td className={cx('border-b border-line-soft px-3 py-2 align-top text-sm text-ink-2', className)}>{children}</td>
 }
 
-/** The first sentence of a group's comment, as its heading. */
-const groupTitle = (note: string, i: number) => (note ? note.split(/[.:;]/)[0]?.trim() || `Group ${i + 1}` : `Group ${i + 1}`)
-
 export function ColorPage() {
   return (
     <div className="flex flex-col gap-8">
-      <p className="max-w-3xl text-base text-ink-2">
-        Colors are named by job, not by hue. Use them as Tailwind classes (<code className="font-mono text-sm">bg-surface</code>, <code className="font-mono text-sm">text-muted</code>,{' '}
-        <code className="font-mono text-sm">ring-accent/40</code>) or as <code className="font-mono text-sm">var(--color-…)</code> in CSS. Each group below is the comment written above it in{' '}
-        <code className="font-mono text-sm">tokens.css</code> of drawingbook-react; the dark value is the one the dark theme sets.
-      </p>
+      <Markdown source={COLOR_INTRO} />
       {TOKENS.colors.map((group, i) => {
         const title = groupTitle(group.note, i)
         return (
@@ -72,7 +64,7 @@ export function TypographyPage() {
     <div className="flex flex-col gap-8">
       <section className="flex flex-col gap-3">
         <H2 id="type-scale">Type scale</H2>
-        <p className="max-w-3xl text-sm text-muted">Use the class, never a pixel size. Nothing is smaller than 12px.</p>
+        <p className="max-w-3xl text-sm text-muted">{TYPE_SCALE_NOTE}</p>
         <div className="flex flex-col divide-y divide-line-soft rounded-control bg-surface px-5 ring-1 ring-line">
           {TOKENS.text.map((t) => (
             <div key={t.name} className="flex flex-wrap items-baseline gap-x-6 gap-y-1 py-4">
@@ -105,7 +97,7 @@ export function ShapePage() {
     <div className="flex flex-col gap-8">
       <section className="flex flex-col gap-3">
         <H2 id="corners">Corners</H2>
-        <p className="max-w-3xl text-sm text-muted">Chip for badges and checkboxes, control for inputs and dialogs, item for buttons and menu rows, float for cards. Pills use rounded-full.</p>
+        <p className="max-w-3xl text-sm text-muted">{CORNERS_NOTE}</p>
         <div className="flex flex-wrap gap-6 rounded-control bg-surface p-5 ring-1 ring-line">
           {TOKENS.radius.map((t) => (
             <div key={t.name} className="flex flex-col items-center gap-2">
@@ -117,7 +109,7 @@ export function ShapePage() {
       </section>
       <section className="flex flex-col gap-3">
         <H2 id="elevation">Elevation</H2>
-        <p className="max-w-3xl text-sm text-muted">Cards use shadow-card and no border line, menus shadow-menu, dialogs shadow-dialog. In the dark theme shadows turn into a faint light edge.</p>
+        <p className="max-w-3xl text-sm text-muted">{ELEVATION_NOTE}</p>
         <div className="grid grid-cols-2 gap-6 rounded-control bg-canvas p-6 ring-1 ring-line sm:grid-cols-3 lg:grid-cols-4">
           {TOKENS.shadow.map((t) => (
             <div key={t.name} className="flex h-24 flex-col justify-end rounded-control bg-surface p-3" style={{ boxShadow: `var(${t.name})` }}>
@@ -130,25 +122,12 @@ export function ShapePage() {
   )
 }
 
-const MOTION = [
-  { cls: 'pop-in', use: 'Menus and lists opening' },
-  { cls: 'fade-in', use: 'Content appearing' },
-  { cls: 'dialog-in', use: 'Dialogs opening' },
-  { cls: 'page-in', use: 'A page after navigation' },
-  { cls: 'card-enter', use: 'Cards on first load' },
-  { cls: 'row-in', use: 'Table rows, one after another' },
-  { cls: 'step-in-next', use: 'A stepper moving forward' },
-  { cls: 'step-in-prev', use: 'A stepper moving back' },
-  { cls: 'nudge-down', use: 'Pointing at something below' },
-  { cls: 'shake', use: 'A value that was refused' },
-] as const
-
 export function MotionPage() {
   const [run, setRun] = useState(0)
   return (
     <section className="flex flex-col gap-3">
       <H2 id="classes">Animation classes</H2>
-      <p className="max-w-3xl text-sm text-muted">Defined in the base styles of drawingbook-react. All of them stop under reduced motion.</p>
+      <p className="max-w-3xl text-sm text-muted">{MOTION_NOTE}</p>
       <div><Button size="sm" onClick={() => setRun((n) => n + 1)}>Play again</Button></div>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-3">
         {MOTION.map((m) => (
@@ -162,46 +141,19 @@ export function MotionPage() {
   )
 }
 
-const ADDING = `// 1. The component in drawingbook-react: src/components, exported from src/index.ts, with a doc section in docs/
-// 2. An example in drawingbook-demo: src/examples/<family>.tsx
-export function Ratings() {
-  const [value, setValue] = useState(3)
-  return <Rating value={value} onChange={setValue} />
-}
-
-// 3. A page in drawingbook-demo: src/site/registry.ts, under Components
-{
-  kind: 'component',
-  slug: 'rating',
-  name: 'Rating',
-  description: 'One line on what it is for.',
-  examples: [{ ref: 'inputs:Ratings', title: 'Rating' }],
-  api: [ui('Rating')],
-  usage: [doc('controls', 'Rating')],          // a ## section of docs/controls.md
-  accessibility: [doc('controls', 'Accessibility')],
-}
-
-// 4. Its slug under a heading of COMPONENT_SECTIONS in the same file
-{ label: 'Form inputs', slugs: [..., 'rating'] },`
+/** Root paths are pages of the site; other links open outside. */
+const sitePath: LinkResolver = (href) => (href.startsWith('/') ? { to: href } : { href })
 
 export function ThisSitePage() {
   return (
     <div className="flex max-w-3xl flex-col gap-6 text-base text-ink-2">
       <section className="flex flex-col gap-3">
         <H2 id="sources">Where the content comes from</H2>
-        <p>Nothing on this site is written twice. Each part comes from the place it is kept:</p>
-        <ul className="flex list-disc flex-col gap-1.5 pl-5">
-          <li><strong className="text-ink">Usage and Accessibility</strong> show sections of the design docs of drawingbook-react (<code className="font-mono text-sm">docs/</code>).</li>
-          <li><strong className="text-ink">Live demos</strong> are the components of drawingbook-react, rendered with sample data.</li>
-          <li><strong className="text-ink">Code</strong> shows each example as it is written in <code className="font-mono text-sm">src/examples</code> of this site, and the props as they are declared in the component file.</li>
-          <li><strong className="text-ink">Style</strong> lists the tokens the classes of the component use, with their light and dark values from <code className="font-mono text-sm">tokens.css</code>.</li>
-          <li>The <Link to={pagePath('components', 'side-menu')} className="text-accent underline underline-offset-2">navigation</Link> pages show AppShell in a frame, with a sample brand, person and pages.</li>
-          <li>The sources and docs come from <code className="font-mono text-sm">drawingbook-react/meta.json</code>, which the package build writes.</li>
-        </ul>
+        <Markdown source={SOURCES} resolve={sitePath} />
       </section>
       <section className="flex flex-col gap-3">
         <H2 id="adding">Adding a component</H2>
-        <p>Write an example, then list the page in the registry. A test fails when a page names a doc section, example or component that does not exist.</p>
+        <p>{ADDING_NOTE}</p>
         <CodeBlock code={ADDING} language="tsx" />
       </section>
     </div>

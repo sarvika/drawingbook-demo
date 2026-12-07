@@ -20,3 +20,6 @@ export function importLines(api: readonly ApiRef[]): string {
   for (const a of api) byEntry.set(entry(a.file), [...(byEntry.get(entry(a.file)) ?? []), ...a.names])
   return [...byEntry].map(([from, names]) => `import { ${[...new Set(names)].join(', ')} } from '${from}'`).join('\n')
 }
+
+/** The address of the Markdown version of a page, with the site's base path: /components/select.md, or /index.md for home. */
+export const markdownUrl = (path: string): string => `${import.meta.env.BASE_URL.replace(/\/$/, '')}${path === '/' ? '/index' : path}.md`
