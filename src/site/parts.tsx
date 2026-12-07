@@ -13,13 +13,31 @@ import { hasColor } from './colors'
 import { DARK, TOKENS, themeValues } from './themeTokens'
 import { tokensUsed, type TokenUse } from '../tokens'
 import type { ApiRef, ExampleRef, ExampleVariant } from './registry'
-import { cx } from 'drawingbook-react'
+import { RoutingProvider, cx, toast, type LinkProps } from 'drawingbook-react'
 import { FullScreenContext, enterPageFullScreen, exitPageFullScreen } from './fullScreen'
 
 /** Sections of the docs, under the page's own headings. */
 export function DocSections({ refs }: { refs: readonly DocRef[] }) {
   const text = refs.map(docMarkdown).filter(Boolean).join('\n\n')
   return text ? <Markdown source={text} resolve={resolveDocLink} /> : null
+}
+
+/** Shows where an example's link would go: its addresses are pages of a sample app, not of this site. */
+const showAddress = (to: string) => toast(`Opens ${to} in an app`)
+
+/** The link of the examples: an anchor that shows its address instead of leaving the page. */
+function ExampleLink({ to, onClick, ...props }: LinkProps) {
+  return (
+    <a
+      href={to}
+      {...props}
+      onClick={(e) => {
+        onClick?.(e)
+        e.preventDefault()
+        showAddress(to)
+      }}
+    />
+  )
 }
 
 /**
@@ -108,7 +126,9 @@ export function DemoFrame({ ex, id, defaultCode = false }: { ex: ExampleRef; id?
           )}
           <FullScreenContext.Provider value={full}>
             <div className={cx('demo-canvas bg-canvas/40 p-6 sm:p-8', full && 'min-h-0 flex-1 overflow-auto')}>
-              {Component ? <Component key={current} /> : <p className="text-sm text-bad">Missing example {current}</p>}
+              <RoutingProvider link={ExampleLink} navigate={showAddress}>
+                {Component ? <Component key={current} /> : <p className="text-sm text-bad">Missing example {current}</p>}
+              </RoutingProvider>
             </div>
           </FullScreenContext.Provider>
         </div>
