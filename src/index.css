@@ -1,0 +1,4 @@
+@import "tailwindcss";
+/* The tokens as theme values for the site's own markup, and the classes the components use. theme(static) keeps
+   every token in the build, so the foundation pages can show the ones no class uses. */
+@import "drawingbook-react/tailwind.css" theme(static);

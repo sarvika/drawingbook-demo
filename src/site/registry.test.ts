@@ -1,0 +1,41 @@
+import { describe, expect, it } from 'vitest'
+import { GROUPS } from './registry'
+import { missingSections } from './docs'
+import { example } from './examples'
+import { componentSource, declarationText } from './source'
+
+const pages = GROUPS.flatMap((g) => g.pages.map((p) => ({ group: g.id, page: p })))
+
+describe('the site registry', () => {
+  it('names only doc sections that exist', () => {
+    const missing = pages.flatMap(({ page }) => {
+      const refs = page.kind === 'component' ? [...(page.usage ?? []), ...(page.style ?? []), ...(page.accessibility ?? [])] : [...(page.docs ?? [])]
+      return refs.flatMap((r) => missingSections(r).map((s) => `${page.slug}: ${r.file} › ${s}`))
+    })
+
+    expect(missing).toEqual([])
+  })
+
+  it('names only examples that exist', () => {
+    const refs = pages.flatMap(({ page }) => [...(page.kind === 'component' ? page.examples : (page.examples ?? []))].map((e) => e.ref))
+
+    expect(refs.filter((r) => !example(r).Component)).toEqual([])
+    expect(refs.filter((r) => !example(r).code.startsWith('function '))).toEqual([])
+  })
+
+  it('names only components that the files declare', () => {
+    const missing = pages.flatMap(({ page }) =>
+      page.kind === 'component' ? page.api.flatMap((a) => a.names.filter((n) => !declarationText(componentSource(a.file) ?? '', n)).map((n) => `${a.file} › ${n}`)) : [],
+    )
+
+    expect(missing).toEqual([])
+  })
+
+  it('gives every page a slug of its own within its group, and related links to pages that exist', () => {
+    const slugs = new Set(pages.map((p) => p.page.slug))
+    for (const g of GROUPS) expect(new Set(g.pages.map((p) => p.slug)).size).toBe(g.pages.length)
+    const related = pages.flatMap(({ page }) => (page.kind === 'component' ? [...(page.related ?? [])] : []))
+
+    expect(related.filter((s) => !slugs.has(s))).toEqual([])
+  })
+})

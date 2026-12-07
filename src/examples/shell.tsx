@@ -1,0 +1,86 @@
+import { useState } from 'react'
+import { Boxes, Search } from 'lucide-react'
+import { AccountMenu, Brand, Button, CommandPalette, IconButton, Kbd, RailTip, SearchButton, ShortcutsDialog, navPages, setShortcutsOpen } from 'drawingbook-react'
+import ShellFrame from '../site/ShellFrame'
+import { ACCOUNT_ITEMS, BRAND, MANY_PAGES, RECORDS, USER } from '../sample'
+
+export function SideMenu() {
+  return <ShellFrame title="Side menu" pages="many" page="/reports" />
+}
+
+export function CollapsedMenu() {
+  return <ShellFrame title="Collapsed side menu" pages="many" page="/reports" collapsed />
+}
+
+export function HeaderNavigation() {
+  return <ShellFrame title="Header navigation" pages="few" page="/inbox" height={420} />
+}
+
+export function PhoneMenu() {
+  return <ShellFrame title="Phone width" pages="many" page="/reports" width={390} height={700} />
+}
+
+export function BrandMark() {
+  return (
+    <div className="flex flex-wrap items-center gap-8">
+      <Brand {...BRAND} />
+      <Brand {...BRAND} text="lg" />
+      <Brand {...BRAND} text="never" />
+      <Brand name="Acme" logo={<span className="grid size-8 place-items-center rounded-control bg-accent text-on-primary"><Boxes className="size-4" aria-hidden /></span>} />
+    </div>
+  )
+}
+
+const pages = navPages(MANY_PAGES.flatMap((s) => s.items)).map((i) => ({ id: i.to, label: i.label, icon: i.icon, to: i.to }))
+
+export function Palette() {
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="flex flex-wrap items-center gap-4">
+      <SearchButton layout="full" onClick={() => setOpen(true)} />
+      <SearchButton layout="icon" onClick={() => setOpen(true)} />
+      <SearchButton layout="responsive" onClick={() => setOpen(true)} />
+      <span className="flex items-center gap-1 text-sm text-muted">or press <Kbd>⌘</Kbd><Kbd>K</Kbd></span>
+      <CommandPalette open={open} onOpenChange={setOpen} groups={[{ heading: 'Pages', items: pages }, ...RECORDS]} placeholder="Search pages, people and teams…" />
+    </div>
+  )
+}
+
+export function Account() {
+  return (
+    <div className="flex justify-end">
+      <AccountMenu user={USER} items={ACCOUNT_ITEMS} placement="bar" signOut={() => {}} />
+    </div>
+  )
+}
+
+export function AccountPlacements() {
+  return (
+    <div className="flex flex-wrap items-end gap-8">
+      <div className="w-60 rounded-float bg-surface p-2 shadow-card">
+        <AccountMenu user={USER} items={ACCOUNT_ITEMS} placement="sidebar" signOut={() => {}} />
+      </div>
+      <div className="rounded-float bg-surface p-2 shadow-card">
+        <AccountMenu user={USER} items={ACCOUNT_ITEMS} placement="sidebar" narrow signOut={() => {}} />
+      </div>
+      <AccountMenu user={{ name: 'Grace Hopper', email: 'grace@example.com' }} placement="bar" />
+    </div>
+  )
+}
+
+export function MenuTooltip() {
+  return (
+    <RailTip label="Search" hint="⌘K" enabled>
+      <IconButton label="Search" variant="secondary"><Search className="size-4" aria-hidden /></IconButton>
+    </RailTip>
+  )
+}
+
+export function Shortcuts() {
+  return (
+    <>
+      <Button onClick={() => setShortcutsOpen(true)}>Show keyboard shortcuts</Button>
+      <ShortcutsDialog />
+    </>
+  )
+}

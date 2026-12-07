@@ -1,0 +1,60 @@
+import { StrictMode, useCallback, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import { AppShell, ConfirmHost, LiveAnnouncer, RoutingProvider, type LinkProps } from 'drawingbook-react'
+import { ACCOUNT_ITEMS, BRAND, FEW_PAGES, GO_TO, MANY_PAGES, RECORDS, USER } from '../sample'
+import { memoryStorage, shellOptions } from './options'
+import SamplePage from './SamplePage'
+import '../index.css'
+
+/**
+ * The app shell (shell.html), shown in a frame on the site: AppShell with a sample brand, person and pages. The frame's
+ * address chooses the pages, the theme, the folded menu and the first page. Storage is kept in memory, so the frame
+ * never changes what the site remembers in this browser. Moving between pages only changes the path in memory.
+ */
+
+const options = shellOptions(window.location.search)
+
+Object.defineProperty(window, 'localStorage', {
+  value: memoryStorage({ 'drawingbook.shell.collapsed': String(options.collapsed), 'drawingbook-theme': options.theme }),
+})
+document.documentElement.dataset.theme = options.theme
+document.documentElement.style.colorScheme = options.theme
+
+const sections = options.pages === 'few' ? FEW_PAGES : MANY_PAGES
+
+function Shell() {
+  const [path, setPath] = useState(options.page)
+  const navigate = useCallback((to: string) => setPath(to), [])
+  const link = useCallback(
+    ({ to, onClick, ...props }: LinkProps) => (
+      <a
+        href={to}
+        {...props}
+        onClick={(e) => {
+          onClick?.(e)
+          e.preventDefault()
+          setPath(to)
+        }}
+      />
+    ),
+    [],
+  )
+  return (
+    <RoutingProvider link={link} navigate={navigate}>
+      <AppShell brand={BRAND} sections={sections} path={path} user={USER} accountItems={ACCOUNT_ITEMS} signOut={() => setPath('/')} commands={RECORDS} goTo={GO_TO} searchPlaceholder="Search pages, people and teams…">
+        <SamplePage sections={sections} path={path} />
+      </AppShell>
+      <LiveAnnouncer />
+      <ConfirmHost />
+    </RoutingProvider>
+  )
+}
+
+const container = document.getElementById('root')
+if (!container) throw new Error('Root element #root not found')
+
+createRoot(container).render(
+  <StrictMode>
+    <Shell />
+  </StrictMode>,
+)
