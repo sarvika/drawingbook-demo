@@ -41,11 +41,19 @@ export interface ArticlePage {
 
 export type Page = ComponentPage | ArticlePage
 
+/** A heading in the side menu over related pages of a group, by slug. */
+export interface Section {
+  label: string
+  slugs: readonly string[]
+}
+
 export interface Group {
   id: string
   label: string
   description: string
   pages: readonly Page[]
+  /** Headings over the pages in the side menu. Without them the pages are listed as given. */
+  sections?: readonly Section[]
 }
 
 export const TABS = [
@@ -675,6 +683,21 @@ const COMPONENTS: ComponentPage[] = [
 
 ]
 
+/** The component pages under headings of related components. A test checks that each page is under one heading. */
+const COMPONENT_SECTIONS: readonly Section[] = [
+  { label: 'Actions', slugs: ['button', 'link', 'menu-button', 'theme-switch'] },
+  { label: 'Form inputs', slugs: ['text-input', 'select', 'multi-select', 'checkbox', 'switch', 'segmented-switch', 'file-input', 'color-input', 'rich-text'] },
+  { label: 'Dates', slugs: ['date-picker', 'date-range', 'month-switcher', 'slide-text'] },
+  { label: 'Tables', slugs: ['table', 'data-table', 'pagination'] },
+  { label: 'Search and filter', slugs: ['search', 'filters', 'sort-and-group'] },
+  { label: 'Numbers and charts', slugs: ['figure', 'stat', 'summary-bar', 'progress-bar', 'bar-list'] },
+  { label: 'Labels and people', slugs: ['badge', 'chip', 'tag', 'kbd', 'avatar', 'person'] },
+  { label: 'Feedback', slugs: ['notice', 'toast', 'loading', 'empty-state', 'error-state'] },
+  { label: 'Dialogs and panels', slugs: ['modal', 'confirm-dialog', 'side-panel', 'command-palette', 'shortcuts-dialog'] },
+  { label: 'Navigation', slugs: ['side-menu', 'header-navigation', 'account-menu', 'breadcrumbs', 'tabs'] },
+  { label: 'Layout', slugs: ['card', 'page-header', 'collapse'] },
+]
+
 export const GROUPS: readonly Group[] = [
   {
     id: 'getting-started',
@@ -702,6 +725,7 @@ export const GROUPS: readonly Group[] = [
     label: 'Components',
     description: 'The shared components of the front end, each with its guidance, tokens, code and accessibility.',
     pages: COMPONENTS,
+    sections: COMPONENT_SECTIONS,
   },
   {
     id: 'patterns',
@@ -732,6 +756,9 @@ export const GROUPS: readonly Group[] = [
     ],
   },
 ]
+
+/** The section heading a page is under in the side menu, if its group has headings. */
+export const sectionOf = (group: Group, slug: string): Section | undefined => group.sections?.find((s) => s.slugs.includes(slug))
 
 /** The page at a group and slug. */
 export const findPage = (group: string, slug: string): { group: Group; page: Page } | null => {

@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router'
 import { ChevronDown, Menu, Search, X } from 'lucide-react'
-import { GROUPS, pagePath, type Group } from './registry'
+import { GROUPS, pagePath, type Group, type Page, type Section } from './registry'
 import { LIBRARY } from './meta'
 import { searchPages } from './search'
 import { cx, ThemeSwitch } from 'drawingbook-react'
@@ -71,7 +71,7 @@ function SiteSearch() {
               onMouseEnter={() => setActive(i)}
               className={cx('flex cursor-pointer flex-col px-3 py-2', i === active && 'bg-hover')}
             >
-              <span className="text-sm font-medium text-ink">{r.page.name} <span className="font-normal text-subtle">· {r.group.label}</span></span>
+              <span className="text-sm font-medium text-ink">{r.page.name} <span className="font-normal text-subtle">· {r.section?.label ?? r.group.label}</span></span>
               <span className="truncate text-xs text-muted">{r.page.description}</span>
             </li>
           ))}
@@ -81,11 +81,64 @@ function SiteSearch() {
   )
 }
 
+function NavLink({ group, page, path }: { group: Group; page: Page; path: string }) {
+  const to = pagePath(group.id, page.slug)
+  const active = path === to || path.startsWith(`${to}/`)
+  return (
+    <li>
+      <Link
+        to={to}
+        aria-current={active ? 'page' : undefined}
+        className={cx('ml-3 flex h-8 items-center border-l-2 pl-4 pr-2 text-sm no-underline transition-colors', active ? 'border-accent font-medium text-ink' : 'border-line text-muted hover:border-line-strong hover:text-ink')}
+      >
+        {page.name}
+      </Link>
+    </li>
+  )
+}
+
+/** A heading of the side menu. It starts folded, and opens when the current page is under it. */
+function NavSection({ group, section, pages, path }: { group: Group; section: Section; pages: ReadonlyMap<string, Page>; path: string }) {
+  const holdsPath = section.slugs.some((slug) => {
+    const to = pagePath(group.id, slug)
+    return path === to || path.startsWith(`${to}/`)
+  })
+  const [open, setOpen] = useState(holdsPath)
+  const [seenPath, setSeenPath] = useState(path)
+  if (seenPath !== path) {
+    setSeenPath(path)
+    if (holdsPath) setOpen(true)
+  }
+  const listId = useId()
+  return (
+    <div className="flex flex-col" role="group" aria-label={section.label}>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={listId}
+        onClick={() => setOpen((o) => !o)}
+        className="flex h-7 cursor-pointer items-center justify-between rounded-item px-3 text-left text-xs font-medium uppercase tracking-wide text-subtle hover:bg-hover hover:text-ink"
+      >
+        {section.label}
+        <ChevronDown className={cx('size-3.5 transition-transform', !open && '-rotate-90')} aria-hidden />
+      </button>
+      {open && (
+        <ul id={listId} className="flex flex-col">
+          {section.slugs.flatMap((slug) => {
+            const p = pages.get(slug)
+            return p ? [<NavLink key={slug} group={group} page={p} path={path} />] : []
+          })}
+        </ul>
+      )}
+    </div>
+  )
+}
+
 function NavGroup({ group, path }: { group: Group; path: string }) {
   const here = path.startsWith(`/${group.id}/`)
   const [open, setOpen] = useState(true)
-  const pages = group.id === 'components' ? [...group.pages].sort((a, b) => a.name.localeCompare(b.name)) : group.pages
   const listId = useId()
+  const bySlug = new Map(group.pages.map((p) => [p.slug, p]))
   return (
     <div className="flex flex-col">
       <button
@@ -98,24 +151,15 @@ function NavGroup({ group, path }: { group: Group; path: string }) {
         {group.label}
         <ChevronDown className={cx('size-4 text-subtle transition-transform', !open && '-rotate-90')} aria-hidden />
       </button>
-      {open && (
+      {open && !group.sections && (
         <ul id={listId} className="flex flex-col py-1">
-          {pages.map((p) => {
-            const to = pagePath(group.id, p.slug)
-            const active = path === to || path.startsWith(`${to}/`)
-            return (
-              <li key={p.slug}>
-                <Link
-                  to={to}
-                  aria-current={active ? 'page' : undefined}
-                  className={cx('ml-3 flex h-8 items-center border-l-2 pl-4 pr-2 text-sm no-underline transition-colors', active ? 'border-accent font-medium text-ink' : 'border-line text-muted hover:border-line-strong hover:text-ink')}
-                >
-                  {p.name}
-                </Link>
-              </li>
-            )
-          })}
+          {group.pages.map((p) => <NavLink key={p.slug} group={group} page={p} path={path} />)}
         </ul>
+      )}
+      {open && group.sections && (
+        <div id={listId} className="flex flex-col gap-1 py-1">
+          {group.sections.map((s) => <NavSection key={s.label} group={group} section={s} pages={bySlug} path={path} />)}
+        </div>
       )}
     </div>
   )
