@@ -1,19 +1,18 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router'
-import { ChevronLeft, ChevronRight, Code2, Maximize2, Minimize2 } from 'lucide-react'
+import { Code2, Maximize2, Minimize2 } from 'lucide-react'
 import { componentProps, componentSource, styleSource } from './source'
 import { CodeBlock, Markdown } from './markdown'
 import { slugify } from './text'
 import { resolveDocLink } from './helpers'
 import { docMarkdown, type DocRef } from './docs'
 import { example } from './examples'
-import { H2 } from './articles'
 import { ColorCode, ColorText } from './ColorCode'
 import { hasColor } from './colors'
 import { DARK, TOKENS, themeValues } from './themeTokens'
 import { tokensUsed, type TokenUse } from '../tokens'
-import type { ApiRef, ExampleRef, ExampleVariant } from './registry'
-import { RoutingProvider, cx, toast, type LinkProps } from 'drawingbook-react'
+import type { ApiRef, ExampleRef } from './registry'
+import { Button, Card, RoutingProvider, SectionHeading, Table, Tabs, Td, Tr, cx, toast, type LinkProps } from 'drawingbook-react'
 import { FullScreenContext, enterPageFullScreen, exitPageFullScreen } from './fullScreen'
 
 /** Sections of the docs, under the page's own headings. */
@@ -45,15 +44,15 @@ function ExampleLink({ to, onClick, ...props }: LinkProps) {
  * for each over the canvas; the canvas, its code and full screen show the chosen one.
  */
 export function DemoFrame({ ex, id, defaultCode = false }: { ex: ExampleRef; id?: string; defaultCode?: boolean }) {
-  const tabsId = useId()
   const [current, setCurrent] = useState(ex.ref)
   const variant = ex.variants?.find((v) => v.ref === current)
   const { Component, code } = example(current)
   const fullTitle = variant ? `${ex.title}: ${variant.label}` : ex.title
   const [showCode, setShowCode] = useState(defaultCode)
   const [full, setFull] = useState(false)
-  const enterButton = useRef<HTMLButtonElement>(null)
-  const exitButton = useRef<HTMLButtonElement>(null)
+  // The buttons are inside these, so focus can return to them
+  const enterButton = useRef<HTMLSpanElement>(null)
+  const exitButton = useRef<HTMLSpanElement>(null)
   const wasFull = useRef(false)
 
   // While full screen: the page under it does not scroll; leaving the browser's full screen (Escape) leaves it too;
@@ -81,8 +80,8 @@ export function DemoFrame({ ex, id, defaultCode = false }: { ex: ExampleRef; id?
 
   // The focus goes to the exit button on the way in and back to the full screen button on the way out
   useEffect(() => {
-    if (full) exitButton.current?.focus()
-    else if (wasFull.current) enterButton.current?.focus()
+    if (full) exitButton.current?.querySelector('button')?.focus()
+    else if (wasFull.current) enterButton.current?.querySelector('button')?.focus()
     wasFull.current = full
   }, [full])
 
@@ -101,12 +100,17 @@ export function DemoFrame({ ex, id, defaultCode = false }: { ex: ExampleRef; id?
         <h3 id={id ? `${id}-title` : undefined} className="scroll-mt-24 text-lg font-semibold text-ink">{ex.title}</h3>
       </div>
       {ex.note && <p className="-mt-1 text-sm text-muted">{ex.note}</p>}
-      {ex.variants && <VariantTabs id={tabsId} label={ex.title} variants={ex.variants} value={current} onChange={setCurrent} />}
+      {ex.variants && (
+        <div className="flex flex-wrap items-center gap-3">
+          <Tabs size="sm" label={ex.title} options={ex.variants.map((v) => ({ value: v.ref, label: v.label }))} value={current} onChange={setCurrent} />
+          {variant?.description && <span className="text-xs text-subtle">{variant.description}</span>}
+        </div>
+      )}
       <div
-        className="overflow-hidden rounded-float bg-surface shadow-card"
+        // Clip, not hidden: hidden makes this a scroll area, and a sticky table inside would stick to it, not the window
+        className="overflow-clip rounded-float bg-surface shadow-card"
         role={ex.variants ? 'tabpanel' : undefined}
-        id={ex.variants ? `${tabsId}-panel` : undefined}
-        aria-labelledby={ex.variants ? `${tabsId}-${current}` : undefined}
+        aria-label={variant ? fullTitle : undefined}
       >
         {/* The same element in both states, so the example keeps its state when it goes full screen */}
         <div
@@ -119,122 +123,36 @@ export function DemoFrame({ ex, id, defaultCode = false }: { ex: ExampleRef; id?
           {full && (
             <div className="flex flex-none items-center justify-between gap-3 border-b border-line bg-surface px-4 py-2">
               <span className="truncate text-sm font-semibold text-ink">{fullTitle}</span>
-              <button ref={exitButton} type="button" onClick={exit} className={frameButton}>
-                <Minimize2 className="size-3.5" aria-hidden />Exit full screen
-              </button>
+              <span ref={exitButton}>
+                <Button size="sm" variant="ghost" onClick={exit}><Minimize2 className="size-3.5" aria-hidden />Exit full screen</Button>
+              </span>
             </div>
           )}
           <FullScreenContext.Provider value={full}>
-            <div className={cx('demo-canvas bg-canvas/40 p-6 sm:p-8', full && 'min-h-0 flex-1 overflow-auto')}>
-              <RoutingProvider link={ExampleLink} navigate={showAddress}>
-                {Component ? <Component key={current} /> : <p className="text-sm text-bad">Missing example {current}</p>}
-              </RoutingProvider>
+            {/* In full screen the canvas is the scroll area, with no header above it. Its padding is on the inner
+                element, so sticky headings and footers stick to its edges and rows do not show past them. */}
+            <div className={cx('demo-canvas bg-canvas/40', full && 'min-h-0 flex-1 overflow-auto [--header-h:0px]')}>
+              <div className="p-6 sm:p-8">
+                <RoutingProvider link={ExampleLink} navigate={showAddress}>
+                  {Component ? <Component key={current} /> : <p className="text-sm text-bad">Missing example {current}</p>}
+                </RoutingProvider>
+              </div>
             </div>
           </FullScreenContext.Provider>
         </div>
         <div className="flex items-center justify-end gap-1 border-t border-line-soft px-3 py-1.5">
-          <button ref={enterButton} type="button" onClick={enter} className={frameButton}>
-            <Maximize2 className="size-3.5" aria-hidden />Full screen
-          </button>
-          <button type="button" aria-expanded={showCode} onClick={() => setShowCode((s) => !s)} className={frameButton}>
+          <span ref={enterButton}>
+            <Button size="sm" variant="ghost" onClick={enter}><Maximize2 className="size-3.5" aria-hidden />Full screen</Button>
+          </span>
+          <Button size="sm" variant="ghost" aria-expanded={showCode} onClick={() => setShowCode((s) => !s)}>
             <Code2 className="size-3.5" aria-hidden />{showCode ? 'Hide code' : 'Show code'}
-          </button>
+          </Button>
         </div>
         {showCode && <CodeBlock code={code} language="tsx" className="rounded-none" />}
       </div>
     </section>
   )
 }
-
-/**
- * The variants of an example as underlined tabs, like the page tabs a size smaller. The arrow keys, Home and End move
- * between them. When they do not fit, the row scrolls without a scrollbar and shows an arrow button at each end that
- * has more tabs.
- */
-function VariantTabs({ id, label, variants, value, onChange }: { id: string; label: string; variants: readonly ExampleVariant[]; value: string; onChange: (ref: string) => void }) {
-  const row = useRef<HTMLDivElement>(null)
-  const [more, setMore] = useState({ left: false, right: false })
-
-  const measure = () => {
-    const el = row.current
-    if (!el) return
-    setMore({ left: el.scrollLeft > 1, right: el.scrollLeft + el.clientWidth < el.scrollWidth - 1 })
-  }
-
-  useEffect(() => {
-    const el = row.current
-    if (!el) return
-    measure()
-    const sizes = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
-    sizes?.observe(el)
-    return () => sizes?.disconnect()
-  }, [])
-
-  // The chosen tab is kept in view
-  useEffect(() => {
-    document.getElementById(`${id}-${value}`)?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
-  }, [id, value])
-
-  const page = (dir: -1 | 1) => {
-    const el = row.current
-    if (el) el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: 'smooth' })
-  }
-
-  const onKeyDown = (e: ReactKeyboardEvent) => {
-    const i = variants.findIndex((v) => v.ref === value)
-    const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: variants.length - 1 }[e.key]
-    if (next === undefined) return
-    e.preventDefault()
-    const to = variants[(next + variants.length) % variants.length]
-    if (!to) return
-    onChange(to.ref)
-    document.getElementById(`${id}-${to.ref}`)?.focus()
-  }
-
-  const arrow = (dir: -1 | 1) => (
-    <div className={cx('pointer-events-none absolute inset-y-0 flex items-center', dir < 0 ? 'left-0 bg-gradient-to-r pr-6' : 'right-0 bg-gradient-to-l pl-6', 'from-canvas from-60% to-transparent')}>
-      <button
-        type="button"
-        tabIndex={-1}
-        aria-label={dir < 0 ? 'Earlier variants' : 'More variants'}
-        onClick={() => page(dir)}
-        className="pointer-events-auto grid size-7 cursor-pointer place-items-center rounded-full bg-surface text-muted shadow-card ring-1 ring-line hover:text-ink"
-      >
-        {dir < 0 ? <ChevronLeft className="size-4" aria-hidden /> : <ChevronRight className="size-4" aria-hidden />}
-      </button>
-    </div>
-  )
-
-  return (
-    <div className="relative border-b border-line">
-      <div ref={row} role="tablist" aria-label={label} onKeyDown={onKeyDown} onScroll={measure} className="-mb-px flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {variants.map((v) => {
-          const selected = v.ref === value
-          return (
-            <button
-              key={v.ref}
-              id={`${id}-${v.ref}`}
-              type="button"
-              role="tab"
-              aria-selected={selected}
-              aria-controls={`${id}-panel`}
-              tabIndex={selected ? 0 : -1}
-              onClick={() => onChange(v.ref)}
-              className={cx('flex flex-none cursor-pointer flex-col items-start border-b-2 px-3 pb-2 pt-1 text-left transition-colors', selected ? 'border-accent text-ink' : 'border-transparent text-muted hover:text-ink')}
-            >
-              <span className="text-sm font-medium">{v.label}</span>
-              {v.description && <span className="hidden text-xs text-subtle md:block">{v.description}</span>}
-            </button>
-          )
-        })}
-      </div>
-      {more.left && arrow(-1)}
-      {more.right && arrow(1)}
-    </div>
-  )
-}
-
-const frameButton = 'inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-item px-2 text-xs font-medium text-muted hover:bg-hover hover:text-ink'
 
 /** The props of a component as declared in its file. */
 export function PropsTable({ file, name }: { file: string; name: string }) {
@@ -247,28 +165,21 @@ export function PropsTable({ file, name }: { file: string; name: string }) {
       ) : info.props.length === 0 && info.extends.length === 0 ? (
         <p className="text-sm text-muted">No props.</p>
       ) : (
-        <div className="overflow-x-auto rounded-control bg-surface ring-1 ring-line">
-          <table className="w-full min-w-[640px] border-collapse text-left text-sm">
-            <thead className="bg-panel">
-              <tr>
-                {['Prop', 'Type', 'Default', 'Description'].map((h) => <th key={h} className="border-b border-line px-3 py-2 font-semibold text-ink">{h}</th>)}
-              </tr>
-            </thead>
-            <tbody>
-              {info.props.map((p) => (
-                <tr key={p.name} className="border-b border-line-soft last:border-0">
-                  <td className="whitespace-nowrap px-3 py-2 align-top font-mono text-ink">{p.name}{!p.optional && <span className="text-bad" title="Required">*</span>}</td>
-                  <td className="max-w-xs px-3 py-2 align-top font-mono text-xs text-accent-ink">{p.type}</td>
-                  <td className="whitespace-nowrap px-3 py-2 align-top font-mono text-xs text-muted">{p.default ?? '—'}</td>
-                  <td className="px-3 py-2 align-top text-ink-2">{p.description ?? ''}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <Card flush>
+          <Table highlight={false} columns={[{ label: 'Prop' }, { label: 'Type' }, { label: 'Default' }, { label: 'Description' }]}>
+            {info.props.map((p) => (
+              <Tr key={p.name}>
+                <Td className="whitespace-nowrap align-top font-mono text-sm text-ink">{p.name}{!p.optional && <span className="text-bad" title="Required">*</span>}</Td>
+                <Td className="max-w-xs align-top font-mono text-xs text-accent-ink">{p.type}</Td>
+                <Td className="whitespace-nowrap align-top font-mono text-xs text-muted">{p.default ?? '—'}</Td>
+                <Td className="align-top text-sm text-ink-2">{p.description ?? ''}</Td>
+              </Tr>
+            ))}
+          </Table>
           {info.extends.length > 0 && (
-            <p className="border-t border-line-soft px-3 py-2 text-xs text-muted">Also takes the props of {info.extends.map((e, i) => <span key={e}>{i > 0 && ', '}<code className="font-mono">{e}</code></span>)}.</p>
+            <p className="border-t border-line-soft px-4 py-2 text-xs text-muted">Also takes the props of {info.extends.map((e, i) => <span key={e}>{i > 0 && ', '}<code className="font-mono">{e}</code></span>)}.</p>
           )}
-        </div>
+        </Card>
       )}
     </section>
   )
@@ -282,29 +193,22 @@ export function TokensUsedTable({ api }: { api: readonly ApiRef[] }) {
   const used = tokensUsed(source, TOKENS)
   if (used.length === 0) return <p className="text-sm text-muted">The classes of this component use no tokens directly.</p>
   return (
-    <div className="overflow-x-auto rounded-control bg-surface ring-1 ring-line">
-      <table className="w-full min-w-[640px] border-collapse text-left text-sm">
-        <thead className="bg-panel">
-          <tr>
-            {['Token', 'Kind', 'Classes', 'Light', 'Dark'].map((h) => <th key={h} className="border-b border-line px-3 py-2 font-semibold text-ink">{h}</th>)}
-          </tr>
-        </thead>
-        <tbody>
-          {used.map((u) => {
-            const v = themeValues(u.token)
-            return (
-              <tr key={u.token.name} className="border-b border-line-soft last:border-0">
-                <td className="whitespace-nowrap px-3 py-2 align-top font-mono text-ink">{u.token.name}</td>
-                <td className="px-3 py-2 align-top text-muted">{KIND_LABEL[u.kind]}</td>
-                <td className="px-3 py-2 align-top font-mono text-xs text-ink-2">{u.classes.join(' ')}</td>
-                <td className="px-3 py-2 align-top"><TokenValue kind={u.kind} value={v.light} /></td>
-                <td className="px-3 py-2 align-top">{DARK.has(u.token.name) ? <TokenValue kind={u.kind} value={v.dark} /> : <span className="text-xs text-subtle">Same</span>}</td>
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
-    </div>
+    <Card flush>
+      <Table highlight={false} columns={[{ label: 'Token' }, { label: 'Kind' }, { label: 'Classes' }, { label: 'Light' }, { label: 'Dark' }]}>
+        {used.map((u) => {
+          const v = themeValues(u.token)
+          return (
+            <Tr key={u.token.name}>
+              <Td className="whitespace-nowrap align-top font-mono text-sm text-ink">{u.token.name}</Td>
+              <Td className="align-top text-sm text-muted">{KIND_LABEL[u.kind]}</Td>
+              <Td className="align-top font-mono text-xs text-ink-2">{u.classes.join(' ')}</Td>
+              <Td className="align-top"><TokenValue kind={u.kind} value={v.light} /></Td>
+              <Td className="align-top">{DARK.has(u.token.name) ? <TokenValue kind={u.kind} value={v.dark} /> : <span className="text-xs text-subtle">Same</span>}</Td>
+            </Tr>
+          )
+        })}
+      </Table>
+    </Card>
   )
 }
 
@@ -382,7 +286,7 @@ export function OnThisPage({ deps }: { deps: unknown }) {
 export function PageSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-4">
-      <H2 id={slugify(title)}>{title}</H2>
+      <SectionHeading id={slugify(title)} title={title} />
       {children}
     </section>
   )

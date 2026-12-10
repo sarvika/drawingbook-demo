@@ -2,7 +2,6 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { RouterProvider } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { memorySiteRouter } from './routes'
-import { searchPages } from './search'
 
 /** A stand-in for ResizeObserver and IntersectionObserver, which jsdom does not have. */
 class QuietObserver {
@@ -20,6 +19,9 @@ function renderSite(path: string) {
   return router
 }
 
+/** The h2 headings of the page itself, not of its demos. */
+const pageHeadings = () => screen.getAllByRole('heading', { level: 2 }).filter((h) => !h.closest('[data-demo-stage]')).map((h) => h.textContent)
+
 /** The text of every code block on the page; highlighting splits it into a span per token. */
 const codeBlocks = () => Array.from(document.querySelectorAll('pre'), (pre) => pre.textContent ?? '')
 
@@ -31,52 +33,41 @@ describe('Drawing Book', () => {
     vi.stubGlobal('scrollTo', () => {})
   })
 
-  it('lists the groups and their pages in the side menu', () => {
+  it('lists the groups and their pages in the side menu of AppShell', () => {
     renderSite('/')
 
-    const menu = screen.getByRole('navigation', { name: 'Drawing Book' })
+    const menu = screen.getByRole('navigation', { name: 'Main' })
     for (const name of ['Getting started', 'Foundations', 'Components', 'Patterns']) expect(within(menu).getByRole('button', { name })).toBeInTheDocument()
     expect(within(menu).getByRole('link', { name: 'Keyboard' })).toHaveAttribute('href', '/patterns/keyboard')
   })
 
   it('folds the headings of the side menu, except the one over the current page', () => {
     renderSite('/components/data-table')
-    const menu = screen.getByRole('navigation', { name: 'Drawing Book' })
-    const tables = within(menu).getByRole('group', { name: 'Tables' })
-    const actions = within(menu).getByRole('group', { name: 'Actions' })
+    const menu = screen.getByRole('navigation', { name: 'Main' })
 
-    expect(within(tables).getAllByRole('link').map((a) => a.textContent)).toEqual(['Table', 'Data table', 'Pagination'])
-    expect(within(actions).getByRole('button', { name: 'Actions' })).toHaveAttribute('aria-expanded', 'false')
-    expect(within(actions).queryByRole('link')).not.toBeInTheDocument()
+    expect(within(menu).getByRole('button', { name: 'Tables' })).toHaveAttribute('aria-expanded', 'true')
+    expect(within(menu).getByRole('link', { name: 'Data table' })).toHaveAttribute('aria-current', 'page')
+    expect(within(menu).getByRole('button', { name: 'Actions' })).toHaveAttribute('aria-expanded', 'false')
   })
 
   it('opens a heading of the side menu', () => {
     renderSite('/')
-    const actions = within(screen.getByRole('navigation', { name: 'Drawing Book' })).getByRole('group', { name: 'Actions' })
+    const menu = screen.getByRole('navigation', { name: 'Main' })
 
-    fireEvent.click(within(actions).getByRole('button', { name: 'Actions' }))
+    fireEvent.click(within(menu).getByRole('button', { name: 'Actions' }))
 
-    expect(within(actions).getByRole('link', { name: 'Button' })).toHaveAttribute('href', '/components/button')
+    expect(within(menu).getByRole('button', { name: 'Actions' })).toHaveAttribute('aria-expanded', 'true')
+    expect(within(menu).getByRole('link', { name: 'Button' })).toHaveAttribute('href', '/components/button')
   })
 
-  it('folds a group of the side menu', () => {
-    renderSite('/')
-    const menu = screen.getByRole('navigation', { name: 'Drawing Book' })
-
-    fireEvent.click(within(menu).getByRole('button', { name: 'Patterns' }))
-
-    expect(within(menu).getByRole('button', { name: 'Patterns' })).toHaveAttribute('aria-expanded', 'false')
-    expect(within(menu).queryByRole('link', { name: 'Keyboard' })).not.toBeInTheDocument()
-  })
-
-  it('shows a component page with its tabs, live demo and the guidance from the docs', () => {
+  it('shows a component page in the fixed order: components, when to use, code examples, do\'s and don\'ts', () => {
     renderSite('/components/button')
 
     expect(screen.getByRole('heading', { level: 1, name: 'Button' })).toBeInTheDocument()
-    const tabs = screen.getByRole('navigation', { name: 'Page tabs' })
-    expect(within(tabs).getByRole('link', { name: /Usage/ })).toHaveAttribute('aria-current', 'page')
-    expect(screen.getByRole('heading', { level: 2, name: 'Live demo' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 2, name: 'Look: raised' })).toBeInTheDocument()
+    const headings = pageHeadings()
+    expect(headings.slice(0, 4)).toEqual(['Components', 'When to use', 'Code examples', "Do's and don'ts"])
+    for (const name of ['Look: raised', 'Props', 'Tokens', 'Accessibility']) expect(headings).toContain(name)
+    expect(screen.queryByRole('heading', { level: 3, name: 'When to use' })).not.toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: 'Delete' }).length).toBeGreaterThan(0)
   })
 
@@ -97,8 +88,8 @@ describe('Drawing Book', () => {
     expect(codeBlocks().some((c) => c.includes('function ButtonVariants()'))).toBe(true)
   })
 
-  it('lists the import, the examples with code and the props on the Code tab', () => {
-    renderSite('/components/button/code')
+  it('lists the import, the examples with code and the props', () => {
+    renderSite('/components/button')
 
     expect(codeBlocks()).toContain("import { Button, IconButton } from 'drawingbook-react'")
     expect(screen.getByRole('heading', { level: 3, name: 'Button' })).toBeInTheDocument()
@@ -106,23 +97,32 @@ describe('Drawing Book', () => {
     expect(screen.getAllByText(/ButtonHTMLAttributes<HTMLButtonElement>/).length).toBeGreaterThan(0)
   })
 
-  it('lists the tokens a component uses on the Style tab', () => {
-    renderSite('/components/button/style')
+  it('lists the tokens a component uses', () => {
+    renderSite('/components/button')
 
     expect(screen.getByRole('cell', { name: '--color-primary' })).toBeInTheDocument()
     expect(screen.getByRole('cell', { name: '--radius-item' })).toBeInTheDocument()
   })
 
-  it('shows the accessibility notes of the docs', () => {
-    renderSite('/components/button/accessibility')
+  it('opens the address of a former tab at its section of the page', () => {
+    const router = renderSite('/components/button/style')
 
-    expect(screen.getByRole('heading', { level: 2, name: 'Accessibility' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/components/button')
+    expect(router.state.location.hash).toBe('#tokens')
+  })
+
+  it('starts a pattern page with the components it is built from', () => {
+    renderSite('/patterns/dashboard')
+
+    expect(pageHeadings().slice(0, 4)).toEqual(['Components', 'When to use', 'Code examples', "Do's and don'ts"])
+    const content = document.querySelector('[data-page-content]') as HTMLElement
+    expect(within(content).getByRole('link', { name: 'Card' })).toHaveAttribute('href', '/components/card')
   })
 
   it('shows the app shell in a frame on the side menu page', () => {
     renderSite('/app-shell/side-menu')
 
-    expect(screen.getByTitle('Side menu')).toHaveAttribute('src', expect.stringContaining('/shell.html?pages=many'))
+    expect(screen.getAllByTitle('Side menu')[0]).toHaveAttribute('src', expect.stringContaining('/shell.html?pages=many'))
   })
 
   it('shows the color tokens with their light and dark values', () => {
@@ -132,22 +132,22 @@ describe('Drawing Book', () => {
     expect(within(row).getAllByText(/^#/).map((c) => c.textContent)).toEqual(['#F1F1F2', '#131316'])
   })
 
-  it('finds pages by name, then by description, and opens one with Enter', () => {
-    expect(searchPages('menu').map((r) => r.page.name).slice(0, 3)).toEqual(['Side menu', 'Account menu', 'Menu button'])
+  it('finds pages by name or description in the command palette and opens one', async () => {
     const router = renderSite('/')
-    const search = screen.getByRole('combobox', { name: 'Search Drawing Book' })
 
-    fireEvent.change(search, { target: { value: 'side men' } })
-    expect(screen.getByRole('option', { name: /Side menu/ })).toHaveAttribute('aria-selected', 'true')
-    fireEvent.keyDown(search, { key: 'Enter' })
+    Element.prototype.scrollIntoView = () => {}
+    fireEvent.keyDown(window, { key: 'k', ctrlKey: true })
+    fireEvent.change(screen.getByPlaceholderText('Search components and guides'), { target: { value: 'act on in a pill' } })
+    fireEvent.click(screen.getByRole('option', { name: 'Chip' }))
 
-    expect(router.state.location.pathname).toBe('/app-shell/side-menu')
+    expect(router.state.location.pathname).toBe('/components/chip')
   })
 
   it('opens a page that moved at its new address', () => {
     const router = renderSite('/components/side-menu/code')
 
-    expect(router.state.location.pathname).toBe('/app-shell/side-menu/code')
+    expect(router.state.location.pathname).toBe('/app-shell/side-menu')
+    expect(router.state.location.hash).toBe('#code-examples')
   })
 
   it('explains an address that is not a page', () => {

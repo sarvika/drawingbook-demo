@@ -81,7 +81,7 @@ describe('DemoFrame variants', () => {
     )
     const first = screen.getByRole('tab', { name: 'Slide text' })
     expect(first).toHaveAttribute('aria-selected', 'true')
-    expect(screen.getByRole('tabpanel', { name: 'Slide text' })).toBeInTheDocument()
+    expect(screen.getByRole('tabpanel', { name: 'Pick one: Slide text' })).toBeInTheDocument()
 
     fireEvent.keyDown(first, { key: 'ArrowRight' })
     const second = screen.getByRole('tab', { name: /Buttons/ })
@@ -94,23 +94,15 @@ describe('DemoFrame variants', () => {
     expect(dialog).not.toContainElement(second)
   })
 
-  it('shows scroll arrows only at the ends that have more tabs', () => {
+  it('shows the chosen variant\'s note beside the tabs', () => {
     render(
       <MemoryRouter>
         <DemoFrame ex={ex} />
       </MemoryRouter>,
     )
-    const row = screen.getByRole('tablist', { name: 'Pick one' })
-    expect(screen.queryByRole('button', { name: 'More variants' })).not.toBeInTheDocument()
 
-    Object.defineProperties(row, { clientWidth: { value: 200, configurable: true }, scrollWidth: { value: 500, configurable: true } })
-    fireEvent.scroll(row)
-    expect(screen.getByRole('button', { name: 'More variants' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Earlier variants' })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('tab', { name: /Buttons/ }))
 
-    row.scrollLeft = 300
-    fireEvent.scroll(row)
-    expect(screen.getByRole('button', { name: 'Earlier variants' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'More variants' })).not.toBeInTheDocument()
+    expect(screen.getByText('variant="primary"')).toBeInTheDocument()
   })
 })

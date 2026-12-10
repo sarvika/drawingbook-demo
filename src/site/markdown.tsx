@@ -1,8 +1,7 @@
 import { Fragment, type ReactNode } from 'react'
 import { Highlight, type PrismTheme } from 'prism-react-renderer'
-import { Link } from 'react-router'
 import { slugify } from './text'
-import { cx } from 'drawingbook-react'
+import { Card, SectionHeading, Table as LibraryTable, Td, TextAnchor, TextLink, Tr, cx } from 'drawingbook-react'
 import { ColorText } from './ColorCode'
 
 /**
@@ -33,8 +32,8 @@ function inline(text: string, resolve?: LinkResolver): ReactNode[] {
       const href = whole.slice(whole.indexOf('](') + 2, -1)
       const target = resolve ? resolve(href) : { href }
       out.push('to' in target
-        ? <Link key={key} to={target.to} className="text-accent underline underline-offset-2">{inline(label, resolve)}</Link>
-        : <a key={key} href={target.href} target="_blank" rel="noreferrer" className="text-accent underline underline-offset-2">{inline(label, resolve)}</a>)
+        ? <TextLink key={key} to={target.to}>{inline(label, resolve)}</TextLink>
+        : <TextAnchor key={key} href={target.href} target="_blank" rel="noreferrer">{inline(label, resolve)}</TextAnchor>)
     } else {
       out.push(<em key={key}>{inline(whole.slice(1, -1), resolve)}</em>)
     }
@@ -100,20 +99,15 @@ const cells = (row: string): string[] =>
 function Table({ lines, resolve }: { lines: string[]; resolve?: LinkResolver }) {
   const [head, , ...body] = lines
   return (
-    <div className="overflow-x-auto rounded-control ring-1 ring-line">
-      <table className="w-full border-collapse text-left text-sm">
-        <thead className="bg-panel">
-          <tr>{cells(head ?? '').map((c, i) => <th key={i} className="border-b border-line px-3 py-2 font-semibold text-ink">{inline(c, resolve)}</th>)}</tr>
-        </thead>
-        <tbody>
-          {body.map((row, r) => (
-            <tr key={r} className="border-b border-line-soft last:border-0">
-              {cells(row).map((c, i) => <td key={i} className="px-3 py-2 align-top text-ink-2">{inline(c, resolve)}</td>)}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <Card flush>
+      <LibraryTable highlight={false} minWidth={0} columns={cells(head ?? '').map((c) => ({ label: inline(c, resolve) }))}>
+        {body.map((row, r) => (
+          <Tr key={r}>
+            {cells(row).map((c, i) => <Td key={i} className="h-auto py-2.5 align-top text-sm text-ink-2">{inline(c, resolve)}</Td>)}
+          </Tr>
+        ))}
+      </LibraryTable>
+    </Card>
   )
 }
 
@@ -122,6 +116,11 @@ const HEADING: Record<number, { tag: 'h2' | 'h3' | 'h4'; className: string }> = 
   2: { tag: 'h2', className: 'mt-6 scroll-mt-24 text-xl font-semibold text-ink first:mt-0' },
   3: { tag: 'h3', className: 'mt-4 scroll-mt-24 text-lg font-semibold text-ink first:mt-0' },
   4: { tag: 'h4', className: 'mt-3 text-base font-semibold text-ink' },
+}
+
+/** One line of Markdown, without a paragraph around it. */
+export function InlineMarkdown({ text, resolve }: { text: string; resolve?: LinkResolver }) {
+  return <>{inline(text, resolve)}</>
 }
 
 export function Markdown({ source, resolve, className }: { source: string; resolve?: LinkResolver; className?: string }) {
@@ -142,7 +141,10 @@ export function Markdown({ source, resolve, className }: { source: string; resol
       const h = HEADING[level] ?? HEADING[4]
       if (h) {
         const Tag = h.tag
-        blocks.push(<Tag key={key()} id={slugify(text)} className={h.className}>{inline(text, resolve)}</Tag>)
+        // A section heading of the page is the library's; the smaller ones are the doc's own
+        blocks.push(level === 2
+          ? <div key={key()} className="mt-6 first:mt-0"><SectionHeading id={slugify(text)} title={inline(text, resolve)} /></div>
+          : <Tag key={key()} id={slugify(text)} className={h.className}>{inline(text, resolve)}</Tag>)
       }
       i++
       continue

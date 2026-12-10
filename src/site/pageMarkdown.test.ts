@@ -5,27 +5,30 @@ import { GROUPS, pagePath } from './registry'
 const files = markdownFiles()
 
 describe('the Markdown version of the site', () => {
-  it('has a file for the home page, llms.txt, every page and every tab of a component page', () => {
+  it('has a file for the home page, llms.txt and every page', () => {
     expect(files.has('/index.md')).toBe(true)
     expect(files.has('/llms.txt')).toBe(true)
     for (const path of pagePaths()) expect(files.has(`${path}.md`), path).toBe(true)
-    expect(pagePaths()).toContain('/components/select/code')
+    expect(pagePaths()).toContain('/components/select')
   })
 
-  it('puts every tab of a component page in its file', () => {
+  it('writes a component page in the order of the site', () => {
     const select = files.get('/components/select.md') ?? ''
 
     expect(select.startsWith('# Select\n')).toBe(true)
-    for (const heading of ['## Usage', '## Style', '## Code', '## Accessibility', '### Props', '### `Select`']) expect(select).toContain(`\n${heading}\n`)
+    const order = ['## Components', '## When to use', '## Code examples', "## Do's and don'ts", '| Guidance | Practice |', '## Props', '### `Select`', '## Tokens']
+    const at = order.map((h) => select.indexOf(`\n${h}\n`))
+    expect(at.every((i) => i > 0), order.filter((_, i) => (at[i] ?? -1) < 0).join(', ')).toBe(true)
+    expect([...at].sort((a, b) => a - b)).toEqual(at)
     expect(select).toContain("from 'drawingbook-react'")
   })
 
   it('lists the props of a component whose props are a union', () => {
-    expect(files.get('/components/chip/code.md')).toMatch(/\| `onRemove` \| `\(\) => void` \| No \|/)
+    expect(files.get('/components/chip.md')).toMatch(/\| `onRemove` \| `\(\) => void` \| No \|/)
   })
 
   it('fences inline code that holds a backtick with two', () => {
-    expect(files.get('/components/data-table/code.md')).toContain("`` (n) => `${n} ${n === 1 ? 'row' : 'rows'}` ``")
+    expect(files.get('/components/data-table.md')).toContain("`` (n) => `${n} ${n === 1 ? 'row' : 'rows'}` ``")
   })
 
   it('links only to Markdown files the site has', () => {
