@@ -1,9 +1,9 @@
 # drawingbook-demo
 
-The Drawing Book site: every component of `drawingbook-react` with a live demo, its code, props, design tokens and the
+The Drawing Book site: every component of `@sarvika/drawingbook` with a live demo, its code, props, design tokens and the
 guidance from the design docs.
 
-The site uses `drawingbook-react` from the folder next to it (`file:../drawingbook-react`), and reads the component
+The site uses `@sarvika/drawingbook` from the folder next to it (`file:../drawingbook-react`), and reads the component
 sources and docs from its `dist/meta.json`. Build the library first:
 
 ```sh

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Clock, Search } from 'lucide-react'
-import { Card, ChipGroup, ConfirmInline, FieldList, OptionGroup } from 'drawingbook-react'
+import { Card, ChipGroup, ConfirmInline, FieldList, OptionGroup } from '@sarvika/drawingbook'
 
 const SEARCHES = [
   { value: 'unpaid', label: 'Unpaid orders', icon: Search },

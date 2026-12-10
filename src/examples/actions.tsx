@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react'
 import { ArrowRight, Copy, Download, Pencil, Plus, RefreshCw, Settings, Trash2, Upload } from 'lucide-react'
-import { ArrowLink, Button, ButtonAnchor, ButtonLink, IconButton, Kbd, MenuButton, TextAnchor, TextLink, confirmThen, toast } from 'drawingbook-react'
+import { ArrowLink, Button, ButtonAnchor, ButtonLink, IconButton, Kbd, MenuButton, TextAnchor, TextLink, confirmThen, toast } from '@sarvika/drawingbook'
 
 export function ButtonVariants() {
   return (

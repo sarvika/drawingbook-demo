@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ArrowUpRight, Paperclip, Sparkles } from 'lucide-react'
-import { Button, ChipGroup, CopyButton, Dots, Entry, FollowScroll, IconButton, Markdown, StatCells, SubmitField } from 'drawingbook-react'
+import { Button, ChipGroup, CopyButton, Dots, Entry, FollowScroll, IconButton, Markdown, StatCells, SubmitField } from '@sarvika/drawingbook'
 
 const COMMENTS = [
   { id: 1, name: 'Grace Hopper', time: 'Mon 9:12 AM', text: 'The customer asked to split the delivery into two shipments.' },

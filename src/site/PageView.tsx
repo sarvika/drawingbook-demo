@@ -7,7 +7,7 @@ import { importLines, markdownUrl, resolveDocLink } from './helpers'
 import { guideParts, practices, type DocRef } from './docs'
 import { slugify } from './text'
 import { MOVED, OLD_TABS, componentBySlug, componentPath, findPage, pagePath, sectionOf, type ApiRef, type ArticlePage, type ComponentPage, type ExampleRef } from './registry'
-import { Badge, Button, Card, LinkList, PageHeader, Table, Td, TextAnchor, TextLink, Tr } from 'drawingbook-react'
+import { Badge, Button, Card, LinkList, PageHeader, Table, Td, TextAnchor, TextLink, Tr } from '@sarvika/drawingbook'
 
 /** Links to component pages, each with its description. */
 function PageLinks({ title, slugs }: { title: string; slugs: readonly string[] }) {
@@ -59,7 +59,7 @@ function CodeExamples({ examples, api = [] }: { examples: readonly ExampleRef[];
     <PageSection title="Code examples">
       {api.length > 0 && (
         <>
-          <p className="text-sm text-muted">From the package, after <code className="font-mono">npm install drawingbook-react</code>. Import the styles once, too: see About.</p>
+          <p className="text-sm text-muted">From the package, after <code className="font-mono">npm install @sarvika/drawingbook</code>. Import the styles once, too: see About.</p>
           <CodeBlock code={importLines(api)} language="tsx" />
         </>
       )}

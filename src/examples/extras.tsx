@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { ThemeSwitch } from 'drawingbook-react'
-import { RichEditor, RichView, toBody } from 'drawingbook-react/rich-text'
+import { ThemeSwitch } from '@sarvika/drawingbook'
+import { RichEditor, RichView, toBody } from '@sarvika/drawingbook/rich-text'
 
 const NOTE = JSON.stringify({
   type: 'doc',

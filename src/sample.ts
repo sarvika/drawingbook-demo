@@ -1,6 +1,6 @@
 // Sample data for the demos: an app with a brand, a signed-in person, its pages and some records. Nothing is fetched.
 import { BarChart3, Contact, Inbox, LayoutDashboard, ListChecks, Package, Settings, ShoppingCart, Undo2, UserRound, Users } from 'lucide-react'
-import { PRESET_COLORS, type AccountItem, type AccountUser, type BrandProps, type CommandGroup, type GoToTarget, type NavSection } from 'drawingbook-react'
+import { PRESET_COLORS, type AccountItem, type AccountUser, type BrandProps, type CommandGroup, type GoToTarget, type NavSection } from '@sarvika/drawingbook'
 
 export const BRAND: BrandProps = { name: 'Acme', detail: 'Example Co.' }
 

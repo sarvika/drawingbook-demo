@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Boxes, Search } from 'lucide-react'
-import { AccountMenu, Brand, Button, CommandPalette, IconButton, Kbd, RailTip, SearchButton, ShortcutsDialog, navPages, setShortcutsOpen, useCommandSearch, type CommandGroup } from 'drawingbook-react'
+import { AccountMenu, Brand, Button, CommandPalette, IconButton, Kbd, RailTip, SearchButton, ShortcutsDialog, navPages, setShortcutsOpen, useCommandSearch, type CommandGroup } from '@sarvika/drawingbook'
 import ShellFrame from '../site/ShellFrame'
 import { ACCOUNT_ITEMS, BRAND, MANY_PAGES, RECORDS, USER } from '../sample'
 

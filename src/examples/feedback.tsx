@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { AlertTriangle, ArrowRight, CalendarPlus, CircleCheck, CircleX, Lock, Plus, SearchX, Star, Tag } from 'lucide-react'
-import { Avatar, Badge, Button, Chip, Dot, Empty, ErrorState, ErrorText, Field, Input, Modal, Notice, PageSkeleton, SaveLine, Skeleton, SkeletonShape, Spinner, TextLink, toast } from 'drawingbook-react'
+import { Avatar, Badge, Button, Chip, Dot, Empty, ErrorState, ErrorText, Field, Input, Modal, Notice, PageSkeleton, SaveLine, Skeleton, SkeletonShape, Spinner, TextLink, toast } from '@sarvika/drawingbook'
 
 export function Badges() {
   return (

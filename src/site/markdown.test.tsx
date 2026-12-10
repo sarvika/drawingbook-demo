@@ -6,14 +6,14 @@ import { docMarkdown, splitDoc } from './docs'
 
 describe('CodeBlock', () => {
   it('highlights React code by its fence language and keeps the text as written', () => {
-    const source = ['```tsx', "import { Button } from 'drawingbook-react'", '<Button variant="primary">Save</Button>', '```'].join('\n')
+    const source = ['```tsx', "import { Button } from '@sarvika/drawingbook'", '<Button variant="primary">Save</Button>', '```'].join('\n')
     const { container } = render(<Markdown source={source} />)
 
     const block = container.querySelector('pre')!
     expect(block).toHaveAttribute('data-language', 'tsx')
-    expect(block.textContent).toBe("import { Button } from 'drawingbook-react'\n" + '<Button variant="primary">Save</Button>')
+    expect(block.textContent).toBe("import { Button } from '@sarvika/drawingbook'\n" + '<Button variant="primary">Save</Button>')
     expect(block.querySelector('.token.keyword')).toHaveTextContent('import')
-    expect(block.querySelector('.token.string')).toHaveTextContent("'drawingbook-react'")
+    expect(block.querySelector('.token.string')).toHaveTextContent("'@sarvika/drawingbook'")
     expect(block.querySelector('.token.attr-name')).toHaveTextContent('variant')
   })
 

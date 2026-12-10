@@ -1,7 +1,7 @@
 import { Fragment, type ReactNode } from 'react'
 import { Highlight, type PrismTheme } from 'prism-react-renderer'
 import { slugify } from './text'
-import { Card, SectionHeading, Table as LibraryTable, Td, TextAnchor, TextLink, Tr, cx } from 'drawingbook-react'
+import { Card, SectionHeading, Table as LibraryTable, Td, TextAnchor, TextLink, Tr, cx } from '@sarvika/drawingbook'
 import { ColorText } from './ColorCode'
 
 /**

@@ -2,7 +2,7 @@
   "name": "drawingbook-demo",
   "private": true,
   "version": "0.1.0",
-  "description": "The documentation site of Drawing Book: live demos, guidance, props and tokens of drawingbook-react.",
+  "description": "The documentation site of Drawing Book: live demos, guidance, props and tokens of @sarvika/drawingbook.",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -22,7 +22,7 @@
     "@tiptap/react": "^3.32.1",
     "@tiptap/starter-kit": "^3.32.1",
     "date-fns": "^4.4.0",
-    "drawingbook-react": "file:../drawingbook-react",
+    "@sarvika/drawingbook": "file:../drawingbook-react",
     "lucide-react": "^1.87.0",
     "prism-react-renderer": "^2.4.1",
     "react": "^19.3.1",

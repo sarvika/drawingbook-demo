@@ -1,5 +1,5 @@
-// Every page of the site: what it shows, where its guidance comes from (the docs of drawingbook-react) and which
-// components' props it lists (the sources of drawingbook-react). A test checks that every doc section, example and component named here exists.
+// Every page of the site: what it shows, where its guidance comes from (the docs of @sarvika/drawingbook) and which
+// components' props it lists (the sources of @sarvika/drawingbook). A test checks that every doc section, example and component named here exists.
 import type { DocRef } from './docs'
 import { slugify } from './text'
 
@@ -21,7 +21,7 @@ export interface ExampleRef {
   variants?: readonly ExampleVariant[]
 }
 
-/** Components whose props a page lists: their file under drawingbook-react's src/ and their exported names. */
+/** Components whose props a page lists: their file under @sarvika/drawingbook's src/ and their exported names. */
 export interface ApiRef {
   file: string
   names: readonly string[]

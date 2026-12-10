@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Ellipsis } from 'lucide-react'
-import { DragHandle, LIST, MenuButton, ResizeHandle, SORTABLE_GROUP, SORTABLE_ITEM, TILE, TILE_PLACEHOLDER, applyMove, cx, moveItem, useSortable, useTileGrid, type MenuItem, type Tile } from 'drawingbook-react'
+import { DragHandle, LIST, MenuButton, ResizeHandle, SORTABLE_GROUP, SORTABLE_ITEM, TILE, TILE_PLACEHOLDER, applyMove, cx, moveItem, useSortable, useTileGrid, type MenuItem, type Tile } from '@sarvika/drawingbook'
 
 const STEPS: Record<string, string> = {
   price: 'Confirm the price list',

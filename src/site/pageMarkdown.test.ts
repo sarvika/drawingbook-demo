@@ -20,7 +20,7 @@ describe('the Markdown version of the site', () => {
     const at = order.map((h) => select.indexOf(`\n${h}\n`))
     expect(at.every((i) => i > 0), order.filter((_, i) => (at[i] ?? -1) < 0).join(', ')).toBe(true)
     expect([...at].sort((a, b) => a - b)).toEqual(at)
-    expect(select).toContain("from 'drawingbook-react'")
+    expect(select).toContain("from '@sarvika/drawingbook'")
   })
 
   it('lists the props of a component whose props are a union', () => {

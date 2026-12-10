@@ -3,7 +3,7 @@ import { LIBRARY } from './meta'
 
 const css = LIBRARY.sources['styles/tokens.css'] ?? ''
 
-/** The tokens of drawingbook-react (styles/tokens.css), and the values the dark theme gives them. */
+/** The tokens of @sarvika/drawingbook (styles/tokens.css), and the values the dark theme gives them. */
 export const TOKENS = parseTokens(css)
 export const DARK = parseDarkValues(css)
 

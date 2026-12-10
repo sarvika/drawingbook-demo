@@ -4,7 +4,7 @@ import {
   Activity, AppWindow, BarChart3, Bell, BookOpen, Bot, Calendar, ChartColumn, CircleDashed, Compass, Filter, Info, KeyRound, Keyboard, LayoutDashboard, LayoutGrid, LayoutTemplate, ListChecks, ListOrdered,
   MessageSquareText, MessagesSquare, MousePointerClick, Palette, PanelRight, PanelsTopLeft, Puzzle, Search, Square, SunMoon, Table2, Tags, TextCursorInput, Type, Workflow, type LucideIcon,
 } from 'lucide-react'
-import { AppShell, TextAnchor, TextLink, ThemeSwitch, type NavItem, type NavSection } from 'drawingbook-react'
+import { AppShell, TextAnchor, TextLink, ThemeSwitch, type NavItem, type NavSection } from '@sarvika/drawingbook'
 import { GROUPS, pagePath, type Group, type Page } from './registry'
 import { LIBRARY } from './meta'
 import { GitHubLink, REPO_URL } from './GitHubLink'
@@ -80,7 +80,7 @@ export default function SiteLayout() {
   }, [location.pathname, location.hash])
   return (
     <AppShell
-      brand={{ name: 'Drawing Book', detail: 'drawingbook-react' }}
+      brand={{ name: 'Drawing Book', detail: '@sarvika/drawingbook' }}
       sections={NAV}
       path={location.pathname}
       layout="header-side"
@@ -94,7 +94,7 @@ export default function SiteLayout() {
         <Outlet />
       </div>
       <footer className="flex w-full flex-wrap items-center justify-between gap-4 border-t border-line pt-6 text-sm text-muted">
-        <span>Built from the sources and docs of <code className="font-mono text-xs">drawingbook-react</code> {LIBRARY.version}.</span>
+        <span>Built from the sources and docs of <code className="font-mono text-xs">@sarvika/drawingbook</code> {LIBRARY.version}.</span>
         <span className="flex gap-4">
           <TextLink to={pagePath('getting-started', 'about')}>About</TextLink>
           <TextLink to={pagePath('getting-started', 'this-site')}>Using this site</TextLink>

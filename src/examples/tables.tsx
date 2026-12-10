@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Download, Pencil, UserPlus, UserX } from 'lucide-react'
-import { Avatar, Badge, Button, Empty, LazyFooter, PINNED_CLASS, STICKY_FOOT_CELLS, STICKY_HEAD_CELLS, Segmented, SideScrollArea, Table, Td, Tr, DataTable, cx, useLazyRows, type DataColumn, toast } from 'drawingbook-react'
+import { Avatar, Badge, Button, Empty, LazyFooter, PINNED_CLASS, STICKY_FOOT_CELLS, STICKY_HEAD_CELLS, Segmented, SideScrollArea, Table, Td, Tr, DataTable, cx, useLazyRows, type DataColumn, toast } from '@sarvika/drawingbook'
 
 interface Row {
   id: number

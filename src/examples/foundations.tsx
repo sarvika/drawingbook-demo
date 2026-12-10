@@ -1,4 +1,4 @@
-import { Badge, Button } from 'drawingbook-react'
+import { Badge, Button } from '@sarvika/drawingbook'
 
 export function ColorTokens() {
   return (

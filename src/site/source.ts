@@ -2,7 +2,7 @@
 // classes use. Plain text scanning, enough for the way the components are written.
 import { LIBRARY } from './meta'
 
-/** The source of a drawingbook-react file by its path under src/, such as "components/ui.tsx". */
+/** The source of a @sarvika/drawingbook file by its path under src/, such as "components/ui.tsx". */
 export const componentSource = (path: string): string | undefined => LIBRARY.sources[path]
 
 const OPEN: Record<string, string> = { '(': ')', '{': '}', '[': ']', '<': '>' }

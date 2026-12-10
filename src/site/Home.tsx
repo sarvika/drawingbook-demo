@@ -4,7 +4,7 @@ import { DocSections } from './parts'
 import { GROUPS, pagePath } from './registry'
 import { ButtonVariants } from '../examples/actions'
 import { Stats } from '../examples/data'
-import { ArrowLink, ButtonLink, Card, PageHeader, SectionHeading } from 'drawingbook-react'
+import { ArrowLink, ButtonLink, Card, PageHeader, SectionHeading } from '@sarvika/drawingbook'
 
 const ICONS: Record<string, LucideIcon> = { 'getting-started': Compass, foundations: Palette, 'app-shell': PanelsTopLeft, components: Blocks, patterns: LayoutTemplate, agents: Bot }
 
@@ -13,7 +13,7 @@ export default function Home() {
     <div className="flex flex-col gap-14">
       <PageHeader
         title="Drawing Book"
-        description="The tokens, components and patterns of drawingbook-react, shown with live demos, their code and the guidance from the design docs."
+        description="The tokens, components and patterns of @sarvika/drawingbook, shown with live demos, their code and the guidance from the design docs."
         actions={<>
           <ButtonLink to={pagePath('components', 'button')}>Browse components</ButtonLink>
           <ButtonLink to={pagePath('foundations', 'color')} variant="primary">Start with foundations<ArrowRight className="size-4" aria-hidden /></ButtonLink>

@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { Check, Copy } from 'lucide-react'
-import { announce, cx, toast } from 'drawingbook-react'
+import { announce, cx, toast } from '@sarvika/drawingbook'
 import { splitColors } from './colors'
 
 /** A checkerboard under the color, so the alpha of a translucent color shows. */

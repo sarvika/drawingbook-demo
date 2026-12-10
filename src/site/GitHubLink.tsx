@@ -1,4 +1,4 @@
-import { ButtonAnchor } from 'drawingbook-react'
+import { ButtonAnchor } from '@sarvika/drawingbook'
 import { useEffect, useState } from 'react'
 import { Star } from 'lucide-react'
 

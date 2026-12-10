@@ -2,7 +2,7 @@
 // (pageMarkdown.ts) both read it from here.
 
 export const COLOR_INTRO =
-  'Colors are named by job, not by hue. Use them as Tailwind classes (`bg-surface`, `text-muted`, `ring-accent/40`) or as `var(--color-…)` in CSS. Each group below is the comment written above it in `tokens.css` of drawingbook-react; the dark value is the one the dark theme sets.'
+  'Colors are named by job, not by hue. Use them as Tailwind classes (`bg-surface`, `text-muted`, `ring-accent/40`) or as `var(--color-…)` in CSS. Each group below is the comment written above it in `tokens.css` of @sarvika/drawingbook; the dark value is the one the dark theme sets.'
 
 export const TYPE_SCALE_NOTE = 'Use the class, never a pixel size. Nothing is smaller than 12px.'
 
@@ -10,7 +10,7 @@ export const CORNERS_NOTE = 'Chip for badges and checkboxes, control for inputs 
 
 export const ELEVATION_NOTE = 'Cards use shadow-card and no border line, menus shadow-menu, dialogs shadow-dialog. In the dark theme shadows turn into a faint light edge.'
 
-export const MOTION_NOTE = 'Defined in the base styles of drawingbook-react. All of them stop under reduced motion.'
+export const MOTION_NOTE = 'Defined in the base styles of @sarvika/drawingbook. All of them stop under reduced motion.'
 
 /** The animation classes of the base styles and what each is for. */
 export const MOTION = [
@@ -30,17 +30,17 @@ export const MOTION = [
 export const SOURCES = `Nothing on this site is written twice. Each part comes from the place it is kept:
 
 - Every page has the same order: **Components** (a live demo, or the components a pattern is built from), **When to use**, **Code examples**, **Do's and don'ts**, then the rest of the guidance, **Props**, **Tokens** and **Accessibility**.
-- **When to use**, **Do's and don'ts**, the guidance and **Accessibility** are sections of the design docs of drawingbook-react (\`docs/\`). When to use, Do and Don't are the \`### When to use\`, \`### Do\` and \`### Don't\` subsections of the doc section a page names as its \`guide\`.
-- **Live demos** are the components of drawingbook-react, rendered with sample data.
+- **When to use**, **Do's and don'ts**, the guidance and **Accessibility** are sections of the design docs of @sarvika/drawingbook (\`docs/\`). When to use, Do and Don't are the \`### When to use\`, \`### Do\` and \`### Don't\` subsections of the doc section a page names as its \`guide\`.
+- **Live demos** are the components of @sarvika/drawingbook, rendered with sample data.
 - **Code examples** show each example as it is written in \`src/examples\` of this site. **Props** are read from the declarations in the component file.
 - **Tokens** lists the tokens the classes of the component use, with their light and dark values from \`tokens.css\`.
 - The [App shell and navigation](/app-shell/overview) pages show AppShell in a frame, with a sample brand, person and pages.
-- The sources and docs come from \`drawingbook-react/meta.json\`, which the package build writes.
+- The sources and docs come from \`@sarvika/drawingbook/meta.json\`, which the package build writes.
 - Every page is also served as Markdown: add \`.md\` to its address, such as \`/components/select.md\`. \`/llms.txt\` lists them all.`
 
 export const ADDING_NOTE = 'Write the doc section with its When to use, Do and Don\'t subsections and an example, then list the page in the registry. A test fails when a page names a doc section, example or component that does not exist, or when its guide section lacks one of the three subsections.'
 
-export const ADDING = `// 1. The component in drawingbook-react: src/components, exported from src/index.ts, with a doc section in docs/
+export const ADDING = `// 1. The component in @sarvika/drawingbook: src/components, exported from src/index.ts, with a doc section in docs/
 //    that ends with ### When to use, ### Do and ### Don't
 // 2. An example in drawingbook-demo: src/examples/<family>.tsx
 export function Ratings() {
