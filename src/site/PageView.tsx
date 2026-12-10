@@ -27,7 +27,7 @@ function withGuide(guide: DocRef | undefined, refs: readonly DocRef[] = []): Doc
 
 function WhenToUse({ guide }: { guide: DocRef }) {
   const text = guideParts(guide)['When to use']
-  return text ? <PageSection title="When to use"><div className="max-w-3xl"><Markdown source={text} resolve={resolveDocLink} /></div></PageSection> : null
+  return text ? <PageSection title="When to use"><Markdown source={text} resolve={resolveDocLink} /></PageSection> : null
 }
 
 /** The Do and Don't items of the docs, as one table with a label on each row. */
@@ -93,7 +93,7 @@ function ComponentBody({ page }: { page: ComponentPage }) {
         </PageSection>
       )}
       <PageSection title="Tokens">
-        <p className="max-w-3xl text-sm text-muted">The design tokens behind the classes in the source of {names.map((n, i) => <span key={n}>{i > 0 && ', '}<code className="font-mono">{n}</code></span>)}, read from the component files. Values are those of tokens.css in each theme.</p>
+        <p className="text-sm text-muted">The design tokens behind the classes in the source of {names.map((n, i) => <span key={n}>{i > 0 && ', '}<code className="font-mono">{n}</code></span>)}, read from the component files. Values are those of tokens.css in each theme.</p>
         {page.api.length > 0 ? <TokensUsedTable api={page.api} /> : <p className="text-sm text-muted">This component comes from a library and is styled through options.</p>}
       </PageSection>
       {page.style && page.style.length > 0 && <DocSections refs={page.style} />}
@@ -101,7 +101,7 @@ function ComponentBody({ page }: { page: ComponentPage }) {
         <DocSections refs={page.accessibility} />
       ) : (
         <PageSection title="Accessibility">
-          <p className="max-w-3xl text-base text-ink-2">
+          <p className="text-base text-ink-2">
             The design docs have no notes for this component yet. It follows the rules every component follows: see <TextLink to={pagePath('patterns', 'keyboard')}>Keyboard</TextLink>.
           </p>
         </PageSection>

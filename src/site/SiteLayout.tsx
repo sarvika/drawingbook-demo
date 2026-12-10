@@ -85,14 +85,15 @@ export default function SiteLayout() {
       path={location.pathname}
       layout="header-side"
       background="plain"
+      width="fixed"
       searchPlaceholder="Search components and guides"
       storageKey="drawingbook.site"
       actions={<><ThemeSwitch /><GitHubLink /></>}
     >
-      <div className="mx-auto w-full max-w-[1400px] flex-1">
+      <div className="w-full flex-1">
         <Outlet />
       </div>
-      <footer className="mx-auto flex w-full max-w-[1400px] flex-wrap items-center justify-between gap-4 border-t border-line pt-6 text-sm text-muted">
+      <footer className="flex w-full flex-wrap items-center justify-between gap-4 border-t border-line pt-6 text-sm text-muted">
         <span>Built from the sources and docs of <code className="font-mono text-xs">drawingbook-react</code> {LIBRARY.version}.</span>
         <span className="flex gap-4">
           <TextLink to={pagePath('getting-started', 'about')}>About</TextLink>

@@ -99,7 +99,7 @@ const cells = (row: string): string[] =>
 function Table({ lines, resolve }: { lines: string[]; resolve?: LinkResolver }) {
   const [head, , ...body] = lines
   return (
-    <Card flush>
+    <Card flush className="w-full">
       <LibraryTable highlight={false} minWidth={0} columns={cells(head ?? '').map((c) => ({ label: inline(c, resolve) }))}>
         {body.map((row, r) => (
           <Tr key={r}>
@@ -192,7 +192,8 @@ export function Markdown({ source, resolve, className }: { source: string; resol
     while (i < lines.length && (lines[i] ?? '').trim() && !/^(#{1,4}\s|\s*```|\s*\||>)/.test(lines[i] ?? '') && !LIST_ITEM.test(lines[i] ?? '')) para.push((lines[i++] ?? '').trim())
     blocks.push(<p key={key()}>{inline(para.join(' '), resolve)}</p>)
   }
-  return <div className={cx('flex max-w-3xl flex-col gap-3 text-base text-ink-2', className)}>{blocks.map((b, n) => <Fragment key={n}>{b}</Fragment>)}</div>
+  // Every block takes the page's full width, so text, tables and code line up; the shell's width mode sets that width.
+  return <div className={cx('flex flex-col gap-3 text-base text-ink-2', className)}>{blocks.map((b, n) => <Fragment key={n}>{b}</Fragment>)}</div>
 }
 
 /**

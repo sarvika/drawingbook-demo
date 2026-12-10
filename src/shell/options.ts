@@ -1,7 +1,8 @@
-import type { ShellBackground, ShellLayout } from 'drawingbook-react'
+import type { ShellBackground, ShellLayout, ShellWidth } from 'drawingbook-react'
 
 const LAYOUTS: readonly ShellLayout[] = ['auto', 'side', 'side-docked', 'header', 'header-full', 'header-side', 'header-search']
 const BACKGROUNDS: readonly ShellBackground[] = ['glow', 'plain', 'wash', 'dots', 'grid']
+const WIDTHS: readonly ShellWidth[] = ['fluid', 'fixed', 'narrow']
 
 /** What a frame of the app shell shows, read from its address (see ShellFrame). */
 export interface ShellOptions {
@@ -11,6 +12,10 @@ export interface ShellOptions {
   layout: ShellLayout
   /** AppShell's page background. */
   background: ShellBackground
+  /** AppShell's page width. */
+  pageWidth: ShellWidth
+  /** The sample page: a dashboard, or an article of text, a table and code. */
+  content: 'dashboard' | 'article'
   theme: 'light' | 'dark'
   collapsed: boolean
   /** The page the frame opens at, such as /reports. */
@@ -23,6 +28,8 @@ export function shellOptions(search: string): ShellOptions {
     pages: q.get('pages') === 'few' ? 'few' : q.get('pages') === 'some' ? 'some' : 'many',
     layout: LAYOUTS.find((l) => l === q.get('layout')) ?? 'auto',
     background: BACKGROUNDS.find((b) => b === q.get('background')) ?? 'glow',
+    pageWidth: WIDTHS.find((w) => w === q.get('width')) ?? 'fluid',
+    content: q.get('content') === 'article' ? 'article' : 'dashboard',
     theme: q.get('theme') === 'dark' ? 'dark' : 'light',
     collapsed: q.get('collapsed') === '1',
     page: q.get('page') ?? '/',
@@ -35,6 +42,8 @@ export function shellUrl(o: Partial<ShellOptions>): string {
   if (o.pages) q.set('pages', o.pages)
   if (o.layout && o.layout !== 'auto') q.set('layout', o.layout)
   if (o.background && o.background !== 'glow') q.set('background', o.background)
+  if (o.pageWidth && o.pageWidth !== 'fluid') q.set('width', o.pageWidth)
+  if (o.content === 'article') q.set('content', 'article')
   if (o.theme) q.set('theme', o.theme)
   if (o.collapsed) q.set('collapsed', '1')
   if (o.page) q.set('page', o.page)

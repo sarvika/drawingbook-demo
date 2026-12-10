@@ -93,6 +93,18 @@ const BACKGROUND_EXAMPLE: ExampleRef = {
   ],
 }
 
+/** AppShell's page widths, on the Layout page of App shell and navigation. */
+const WIDTH_EXAMPLE: ExampleRef = {
+  ref: 'shell:FluidWidth',
+  title: 'Page width',
+  note: 'AppShell\'s width, in a window 1920px wide. Text, the table and the code block share the page\'s edges in each mode.',
+  variants: [
+    { ref: 'shell:FluidWidth', label: 'Fluid', description: '"fluid"' },
+    { ref: 'shell:FixedWidth', label: 'Fixed', description: '"fixed": at most 1280px' },
+    { ref: 'shell:NarrowWidth', label: 'Narrow', description: '"narrow": at most 960px' },
+  ],
+}
+
 /** AppShell's layouts, on the Layout page of App shell and navigation. */
 const LAYOUT_EXAMPLE: ExampleRef = {
   ref: 'shell:SideMenu',
@@ -1030,7 +1042,7 @@ export const GROUPS: readonly Group[] = [
     description: 'The frame around every page: its layouts and background, the side menu and header bar, the account menu, search and keys.',
     pages: [
       { kind: 'article', slug: 'overview', name: 'Overview', description: 'What AppShell draws, its props and the menu items, and the reasons behind its design.', guide: doc('app-shell', 'Usage'), components: ['side-menu', 'header-navigation', 'breadcrumbs', 'account-menu', 'command-palette', 'shortcuts-dialog'], docs: [{ file: 'app-shell.md', sections: ['intro', 'Usage', 'Why this design', 'Sources'] }], examples: [{ ref: 'shell:SideMenu', title: 'App shell', note: 'The sample app in a frame. ⌘B or Ctrl+B in the frame folds the menu.' }] },
-      { kind: 'article', slug: 'layout', name: 'Layout', description: 'The six layouts of the frame: side menus, header bars and a header over a side menu.', guide: doc('app-shell', 'Layout'), components: ['side-menu', 'header-navigation'], docs: [{ file: 'app-shell.md', sections: ['Layout'] }], examples: [LAYOUT_EXAMPLE] },
+      { kind: 'article', slug: 'layout', name: 'Layout', description: 'The six layouts of the frame: side menus, header bars and a header over a side menu.', guide: doc('app-shell', 'Layout'), components: ['side-menu', 'header-navigation'], docs: [{ file: 'app-shell.md', sections: ['Layout', 'Page width'] }], examples: [LAYOUT_EXAMPLE, WIDTH_EXAMPLE] },
       { kind: 'article', slug: 'background', name: 'Background', description: 'What is drawn on the canvas behind the frame: a glow, plain, a wash, dots or a grid.', guide: doc('app-shell', 'Background'), components: ['side-menu', 'header-navigation'], docs: [{ file: 'app-shell.md', sections: ['Background'] }], examples: [BACKGROUND_EXAMPLE] },
       ...SHELL_SLUGS.map(shellComponent),
     ],
