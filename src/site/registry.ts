@@ -872,6 +872,23 @@ const COMPONENTS: ComponentPage[] = [
   },
   {
     kind: 'component',
+    slug: 'drag-and-drop',
+    name: 'Drag and drop',
+    description: 'Reorder a list, move items between the groups of a board, and arrange the tiles of a grid, by pointer or keyboard.',
+    examples: [
+      { ref: 'drag:SortableList', title: 'A list', note: 'Drag by the grip, or focus it and press Space, then the arrow keys. The menu moves a step without dragging.' },
+      { ref: 'drag:TaskBoard', title: 'A board', note: 'Doing takes at most two tasks; it refuses a third.' },
+      { ref: 'drag:TileLayout', title: 'A tile grid', note: 'Move a tile by its grip and resize it from its corner. The other tiles make room.' },
+    ],
+    api: [file('DragHandle.tsx', 'DragHandle', 'ResizeHandle')],
+    guide: doc('drag-drop', 'Usage'),
+    usage: [doc('drag-drop', 'Usage', 'Anatomy', 'Lists', 'Boards', 'Tile grid', 'States', 'Pointer', 'Known gaps')],
+    style: [doc('drag-drop', 'Motion')],
+    accessibility: [doc('drag-drop', 'Keyboard', 'Accessibility')],
+    related: ['menu-button', 'data-table'],
+  },
+  {
+    kind: 'component',
     slug: 'chip-group',
     name: 'Chip group',
     description: 'A row of pills to pick from, with one Tab stop: suggestions, quick filters, saved searches.',
@@ -982,6 +999,7 @@ const COMPONENT_SECTIONS: readonly Section[] = [
   { label: 'Dialogs and panels', slugs: ['modal', 'confirm-dialog', 'inline-confirmation', 'side-panel'] },
   { label: 'Steps and tabs', slugs: ['tabs', 'stepper'] },
   { label: 'Layout', slugs: ['card', 'page-header', 'collapse', 'disclosure', 'field-list', 'link-list'] },
+  { label: 'Arranging', slugs: ['drag-and-drop'] },
 ]
 
 export const GROUPS: readonly Group[] = [
