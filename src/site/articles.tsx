@@ -17,7 +17,7 @@ export function ColorPage() {
         return (
           <section key={i} className="flex flex-col gap-3">
             <SectionHeading id={`colors-${i}`} title={title} />
-            {group.note && <p className="max-w-3xl text-sm text-muted">{group.note}</p>}
+            {group.note && <p className="text-sm text-muted">{group.note}</p>}
             {/* Fixed column widths, so the columns line up from one group's table to the next. The minimum width fits the
                 longest token name (--color-accent-soft-active) and value (rgb(255 255 255 / 0.08)). */}
             <Card flush>
@@ -48,7 +48,7 @@ export function TypographyPage() {
     <div className="flex flex-col gap-8">
       <section className="flex flex-col gap-3">
         <SectionHeading id="type-scale" title="Type scale" />
-        <p className="max-w-3xl text-sm text-muted">{TYPE_SCALE_NOTE}</p>
+        <p className="text-sm text-muted">{TYPE_SCALE_NOTE}</p>
         <Card bodyClassName="flex flex-col divide-y divide-line-soft px-5">
           {TOKENS.text.map((t) => (
             <div key={t.name} className="flex flex-wrap items-baseline gap-x-6 gap-y-1 py-4">
@@ -81,7 +81,7 @@ export function ShapePage() {
     <div className="flex flex-col gap-8">
       <section className="flex flex-col gap-3">
         <SectionHeading id="corners" title="Corners" />
-        <p className="max-w-3xl text-sm text-muted">{CORNERS_NOTE}</p>
+        <p className="text-sm text-muted">{CORNERS_NOTE}</p>
         <Card bodyClassName="flex flex-wrap gap-6 p-5">
           {TOKENS.radius.map((t) => (
             <div key={t.name} className="flex flex-col items-center gap-2">
@@ -93,7 +93,7 @@ export function ShapePage() {
       </section>
       <section className="flex flex-col gap-3">
         <SectionHeading id="elevation" title="Elevation" />
-        <p className="max-w-3xl text-sm text-muted">{ELEVATION_NOTE}</p>
+        <p className="text-sm text-muted">{ELEVATION_NOTE}</p>
         <div className="grid grid-cols-2 gap-6 rounded-control bg-canvas p-6 ring-1 ring-line sm:grid-cols-3 lg:grid-cols-4">
           {TOKENS.shadow.map((t) => (
             <div key={t.name} className="flex h-24 flex-col justify-end rounded-control bg-surface p-3" style={{ boxShadow: `var(${t.name})` }}>
@@ -111,7 +111,7 @@ export function MotionPage() {
   return (
     <section className="flex flex-col gap-3">
       <SectionHeading id="classes" title="Animation classes" />
-      <p className="max-w-3xl text-sm text-muted">{MOTION_NOTE}</p>
+      <p className="text-sm text-muted">{MOTION_NOTE}</p>
       <div><Button size="sm" onClick={() => setRun((n) => n + 1)}>Play again</Button></div>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-3">
         {MOTION.map((m) => (
@@ -130,7 +130,7 @@ const sitePath: LinkResolver = (href) => (href.startsWith('/') ? { to: href } : 
 
 export function ThisSitePage() {
   return (
-    <div className="flex max-w-3xl flex-col gap-6 text-base text-ink-2">
+    <div className="flex flex-col gap-6 text-base text-ink-2">
       <section className="flex flex-col gap-3">
         <SectionHeading id="sources" title="Where the content comes from" />
         <Markdown source={SOURCES} resolve={sitePath} />

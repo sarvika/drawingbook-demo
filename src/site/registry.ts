@@ -93,6 +93,18 @@ const BACKGROUND_EXAMPLE: ExampleRef = {
   ],
 }
 
+/** AppShell's page widths, on the Layout page of App shell and navigation. */
+const WIDTH_EXAMPLE: ExampleRef = {
+  ref: 'shell:FluidWidth',
+  title: 'Page width',
+  note: 'AppShell\'s width, in a window 1920px wide. Text, the table and the code block share the page\'s edges in each mode.',
+  variants: [
+    { ref: 'shell:FluidWidth', label: 'Fluid', description: '"fluid"' },
+    { ref: 'shell:FixedWidth', label: 'Fixed', description: '"fixed": at most 1280px' },
+    { ref: 'shell:NarrowWidth', label: 'Narrow', description: '"narrow": at most 960px' },
+  ],
+}
+
 /** AppShell's layouts, on the Layout page of App shell and navigation. */
 const LAYOUT_EXAMPLE: ExampleRef = {
   ref: 'shell:SideMenu',
@@ -872,6 +884,23 @@ const COMPONENTS: ComponentPage[] = [
   },
   {
     kind: 'component',
+    slug: 'drag-and-drop',
+    name: 'Drag and drop',
+    description: 'Reorder a list, move items between the groups of a board, and arrange the tiles of a grid, by pointer or keyboard.',
+    examples: [
+      { ref: 'drag:SortableList', title: 'A list', note: 'Drag by the grip, or focus it and press Space, then the arrow keys. The menu moves a step without dragging.' },
+      { ref: 'drag:TaskBoard', title: 'A board', note: 'Doing takes at most two tasks; it refuses a third.' },
+      { ref: 'drag:TileLayout', title: 'A tile grid', note: 'Move a tile by its grip and resize it from its corner. The other tiles make room.' },
+    ],
+    api: [file('DragHandle.tsx', 'DragHandle', 'ResizeHandle')],
+    guide: doc('drag-drop', 'Usage'),
+    usage: [doc('drag-drop', 'Usage', 'Anatomy', 'Lists', 'Boards', 'Tile grid', 'States', 'Pointer', 'Known gaps')],
+    style: [doc('drag-drop', 'Motion')],
+    accessibility: [doc('drag-drop', 'Keyboard', 'Accessibility')],
+    related: ['menu-button', 'data-table'],
+  },
+  {
+    kind: 'component',
     slug: 'chip-group',
     name: 'Chip group',
     description: 'A row of pills to pick from, with one Tab stop: suggestions, quick filters, saved searches.',
@@ -982,6 +1011,7 @@ const COMPONENT_SECTIONS: readonly Section[] = [
   { label: 'Dialogs and panels', slugs: ['modal', 'confirm-dialog', 'inline-confirmation', 'side-panel'] },
   { label: 'Steps and tabs', slugs: ['tabs', 'stepper'] },
   { label: 'Layout', slugs: ['card', 'page-header', 'collapse', 'disclosure', 'field-list', 'link-list'] },
+  { label: 'Arranging', slugs: ['drag-and-drop'] },
 ]
 
 export const GROUPS: readonly Group[] = [
@@ -1012,7 +1042,7 @@ export const GROUPS: readonly Group[] = [
     description: 'The frame around every page: its layouts and background, the side menu and header bar, the account menu, search and keys.',
     pages: [
       { kind: 'article', slug: 'overview', name: 'Overview', description: 'What AppShell draws, its props and the menu items, and the reasons behind its design.', guide: doc('app-shell', 'Usage'), components: ['side-menu', 'header-navigation', 'breadcrumbs', 'account-menu', 'command-palette', 'shortcuts-dialog'], docs: [{ file: 'app-shell.md', sections: ['intro', 'Usage', 'Why this design', 'Sources'] }], examples: [{ ref: 'shell:SideMenu', title: 'App shell', note: 'The sample app in a frame. ⌘B or Ctrl+B in the frame folds the menu.' }] },
-      { kind: 'article', slug: 'layout', name: 'Layout', description: 'The six layouts of the frame: side menus, header bars and a header over a side menu.', guide: doc('app-shell', 'Layout'), components: ['side-menu', 'header-navigation'], docs: [{ file: 'app-shell.md', sections: ['Layout'] }], examples: [LAYOUT_EXAMPLE] },
+      { kind: 'article', slug: 'layout', name: 'Layout', description: 'The six layouts of the frame: side menus, header bars and a header over a side menu.', guide: doc('app-shell', 'Layout'), components: ['side-menu', 'header-navigation'], docs: [{ file: 'app-shell.md', sections: ['Layout', 'Page width'] }], examples: [LAYOUT_EXAMPLE, WIDTH_EXAMPLE] },
       { kind: 'article', slug: 'background', name: 'Background', description: 'What is drawn on the canvas behind the frame: a glow, plain, a wash, dots or a grid.', guide: doc('app-shell', 'Background'), components: ['side-menu', 'header-navigation'], docs: [{ file: 'app-shell.md', sections: ['Background'] }], examples: [BACKGROUND_EXAMPLE] },
       ...SHELL_SLUGS.map(shellComponent),
     ],

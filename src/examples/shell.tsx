@@ -52,6 +52,18 @@ export function GridBackground() {
   return <ShellFrame title="Grid background" layout="side" pages="many" page="/reports" background="grid" />
 }
 
+export function FluidWidth() {
+  return <ShellFrame title="Fluid page width" layout="side" pages="many" page="/reports" content="article" pageWidth="fluid" desktopWidth={1920} />
+}
+
+export function FixedWidth() {
+  return <ShellFrame title="Fixed page width" layout="side" pages="many" page="/reports" content="article" pageWidth="fixed" desktopWidth={1920} />
+}
+
+export function NarrowWidth() {
+  return <ShellFrame title="Narrow page width" layout="side" pages="many" page="/reports" content="article" pageWidth="narrow" desktopWidth={1920} />
+}
+
 export function PhoneMenu() {
   return <ShellFrame title="Phone width" layout="side" pages="many" page="/reports" width={390} height={700} />
 }
