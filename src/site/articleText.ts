@@ -29,17 +29,19 @@ export const MOTION = [
 /** "Where the content comes from" on Using this site. Links to pages of the site are root paths. */
 export const SOURCES = `Nothing on this site is written twice. Each part comes from the place it is kept:
 
-- **Usage and Accessibility** show sections of the design docs of drawingbook-react (\`docs/\`).
+- Every page has the same order: **Components** (a live demo, or the components a pattern is built from), **When to use**, **Code examples**, **Do's and don'ts**, then the rest of the guidance, **Props**, **Tokens** and **Accessibility**.
+- **When to use**, **Do's and don'ts**, the guidance and **Accessibility** are sections of the design docs of drawingbook-react (\`docs/\`). When to use, Do and Don't are the \`### When to use\`, \`### Do\` and \`### Don't\` subsections of the doc section a page names as its \`guide\`.
 - **Live demos** are the components of drawingbook-react, rendered with sample data.
-- **Code** shows each example as it is written in \`src/examples\` of this site, and the props as they are declared in the component file.
-- **Style** lists the tokens the classes of the component use, with their light and dark values from \`tokens.css\`.
-- The [navigation](/components/side-menu) pages show AppShell in a frame, with a sample brand, person and pages.
+- **Code examples** show each example as it is written in \`src/examples\` of this site. **Props** are read from the declarations in the component file.
+- **Tokens** lists the tokens the classes of the component use, with their light and dark values from \`tokens.css\`.
+- The [App shell and navigation](/app-shell/overview) pages show AppShell in a frame, with a sample brand, person and pages.
 - The sources and docs come from \`drawingbook-react/meta.json\`, which the package build writes.
 - Every page is also served as Markdown: add \`.md\` to its address, such as \`/components/select.md\`. \`/llms.txt\` lists them all.`
 
-export const ADDING_NOTE = 'Write an example, then list the page in the registry. A test fails when a page names a doc section, example or component that does not exist.'
+export const ADDING_NOTE = 'Write the doc section with its When to use, Do and Don\'t subsections and an example, then list the page in the registry. A test fails when a page names a doc section, example or component that does not exist, or when its guide section lacks one of the three subsections.'
 
 export const ADDING = `// 1. The component in drawingbook-react: src/components, exported from src/index.ts, with a doc section in docs/
+//    that ends with ### When to use, ### Do and ### Don't
 // 2. An example in drawingbook-demo: src/examples/<family>.tsx
 export function Ratings() {
   const [value, setValue] = useState(3)
@@ -54,7 +56,7 @@ export function Ratings() {
   description: 'One line on what it is for.',
   examples: [{ ref: 'inputs:Ratings', title: 'Rating' }],
   api: [ui('Rating')],
-  usage: [doc('controls', 'Rating')],          // a ## section of docs/controls.md
+  guide: doc('controls', 'Rating'),            // a ## section of docs/controls.md
   accessibility: [doc('controls', 'Accessibility')],
 }
 

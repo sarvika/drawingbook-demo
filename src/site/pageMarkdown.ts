@@ -2,10 +2,10 @@
 // served as /components/select.md, the home page as /index.md, and /llms.txt lists them all. The Vite config serves
 // these files in development and writes them into the build. This module imports no React, so it can be loaded on its
 // own at build time.
-import { docMarkdown, type DocRef } from './docs'
+import { docMarkdown, guideParts, practices, type DocRef } from './docs'
 import { importLines, markdownUrl, resolveDocLink } from './helpers'
 import { LIBRARY } from './meta'
-import { GROUPS, TABS, componentBySlug, pagePath, sectionOf, type ArticlePage, type ComponentPage, type ExampleRef, type Group, type Page, type TabId } from './registry'
+import { GROUPS, componentBySlug, componentPath, pagePath, sectionOf, type ApiRef, type ArticlePage, type ComponentPage, type ExampleRef, type Group, type Page } from './registry'
 import { componentProps, componentSource, exampleCode, styleSource } from './source'
 import { DARK, TOKENS, themeValues } from './themeTokens'
 import { tokensUsed, type TokenUse } from '../tokens'
@@ -17,9 +17,6 @@ const EXAMPLE_SOURCES = import.meta.glob('../examples/*.tsx', { eager: true, que
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, '')
 
 export { markdownUrl }
-
-/** The Markdown tabs of a component page besides Usage, which is the page's own address. */
-const TAB_FILES: readonly TabId[] = ['style', 'code', 'accessibility']
 
 const code = (text: string, language = 'tsx') => `\`\`\`${language}\n${text}\n\`\`\``
 
@@ -57,7 +54,12 @@ const linksToMarkdown = (md: string) =>
       // A root path without a file extension is a page; one with an extension is already a file, such as a .md
       if (href.startsWith('/') && !href.startsWith('//')) return /\.\w+$/.test(href.split('#')[0] ?? '') ? whole : `](${markdownUrl(href)})`
       const target = resolveDocLink(href)
-      return 'to' in target ? `](${markdownUrl(target.to)})` : whole
+      if (!('to' in target)) {
+        return whole
+      }
+
+      const [path = '', hash] = target.to.split('#')
+      return `](${markdownUrl(path)}${hash ? `#${hash}` : ''})`
     }),
   )
 
@@ -73,8 +75,12 @@ function exampleBlock(ex: ExampleRef, level: number): string {
     const [file = '', name = ''] = ref.split(':')
     return exampleCode(EXAMPLE_SOURCES[`../examples/${file}.tsx`] ?? '', name)
   }
+
   const parts = [`${h} ${ex.title}`]
-  if (ex.note) parts.push(ex.note)
+  if (ex.note) {
+    parts.push(ex.note)
+  }
+
   if (ex.variants) {
     for (const v of ex.variants) parts.push(`${h}# ${v.label}${v.description ? ` (${v.description})` : ''}`, code(source(v.ref)))
   } else {
@@ -86,12 +92,22 @@ function exampleBlock(ex: ExampleRef, level: number): string {
 function propsBlock(file: string, name: string): string {
   const info = componentProps(componentSource(file) ?? '', name)
   const parts = [`### \`${name}\``]
-  if (!info) return [...parts, `The props could not be read; see \`${file}\`.`].join('\n\n')
-  if (info.props.length === 0 && info.extends.length === 0) return [...parts, 'No props.'].join('\n\n')
+  if (!info) {
+    return [...parts, `The props could not be read; see \`${file}\`.`].join('\n\n')
+  }
+
+  if (info.props.length === 0 && info.extends.length === 0) {
+    return [...parts, 'No props.'].join('\n\n')
+  }
+
   if (info.props.length > 0) {
     parts.push(table(['Prop', 'Type', 'Required', 'Default', 'Description'], info.props.map((p) => [ic(p.name), ic(p.type), p.optional ? 'No' : 'Yes', p.default ? ic(p.default) : '', p.description ?? ''])))
   }
-  if (info.extends.length > 0) parts.push(`Also takes the props of ${info.extends.map((e) => `\`${e}\``).join(', ')}.`)
+
+  if (info.extends.length > 0) {
+    parts.push(`Also takes the props of ${info.extends.map((e) => `\`${e}\``).join(', ')}.`)
+  }
+
   return parts.join('\n\n')
 }
 
@@ -100,10 +116,17 @@ const KIND_LABEL: Record<TokenUse['kind'], string> = { color: 'Color', text: 'Ty
 function tokensBlock(page: ComponentPage): string {
   const names = page.api.flatMap((a) => a.names).map((n) => `\`${n}\``).join(', ')
   const intro = `The design tokens behind the classes in the source of ${names}, read from the component files. Values are those of tokens.css in each theme.`
-  if (page.api.length === 0) return `${intro}\n\nThis component comes from a library and is styled through options; see Usage.`
+  if (page.api.length === 0) {
+    return `${intro}\n\nThis component comes from a library and is styled through options; see Usage.`
+  }
+
   const source = page.api.flatMap((a) => a.names.map((n) => styleSource(componentSource(a.file) ?? '', n))).join('\n')
   const used = tokensUsed(source, TOKENS)
-  if (used.length === 0) return `${intro}\n\nThe classes of this component use no tokens directly.`
+
+  if (used.length === 0) {
+    return `${intro}\n\nThe classes of this component use no tokens directly.`
+  }
+
   return `${intro}\n\n${table(
     ['Token', 'Kind', 'Classes', 'Light', 'Dark'],
     used.map((u) => {
@@ -113,26 +136,47 @@ function tokensBlock(page: ComponentPage): string {
   )}`
 }
 
-/** One tab of a component page, under a ## heading. */
-function componentTab(page: ComponentPage, tab: TabId): string {
-  const label = TABS.find((t) => t.id === tab)?.label ?? tab
-  const parts = [`## ${label}`]
-  if (tab === 'usage') {
-    parts.push(docs(page.usage, 1))
-    const rest = page.examples.slice(1)
-    if (rest.length > 0) parts.push('### Examples', 'The code of every example is under Code.', rest.map((ex) => `- **${ex.title}**${ex.note ? `: ${ex.note}` : ''}`).join('\n'))
-    const related = (page.related ?? []).map(componentBySlug).filter((p): p is ComponentPage => !!p)
-    if (related.length > 0) parts.push('### Related', related.map((p) => `- [${p.name}](${markdownUrl(pagePath('components', p.slug))}): ${p.description}`).join('\n'))
+/** The guide section first, unless the other refs already show it. */
+function withGuide(guide: DocRef | undefined, refs: readonly DocRef[] = []): DocRef[] {
+  const name = guide?.sections?.[0]
+  if (!guide || !name) {
+    return [...refs]
   }
-  if (tab === 'style') parts.push('### Tokens', tokensBlock(page), docs(page.style, 1))
-  if (tab === 'code') {
-    if (page.api.length > 0) parts.push('### Import', 'From the package, after `npm install drawingbook-react`. Import the styles once, too: see About.', code(importLines(page.api)))
-    parts.push('### Examples', page.examples.map((ex) => exampleBlock(ex, 4)).join('\n\n'))
-    if (page.api.length > 0) parts.push('### Props', 'Read from the declarations in the component files.', page.api.flatMap((a) => a.names.map((n) => propsBlock(a.file, n))).join('\n\n'))
+
+  return refs.some((r) => r.file === guide.file && (!r.sections || r.sections.includes(name))) ? [...refs] : [guide, ...refs]
+}
+
+const whenToUse = (guide: DocRef) => ['## When to use', guideParts(guide)['When to use']].join('\n\n')
+
+const dosAndDonts = (guide: DocRef) =>
+  ["## Do's and don'ts", table(['Guidance', 'Practice'], practices(guide).map((p) => [p.kind === 'do' ? 'Do' : "Don't", p.text]))].join('\n\n')
+
+function codeExamples(examples: readonly ExampleRef[], api: readonly ApiRef[] = []): string {
+  if (examples.length === 0) {
+    return ''
   }
-  if (tab === 'accessibility') {
-    parts.push(page.accessibility?.length ? docs(page.accessibility, 1) : `The design docs have no notes for this component yet. It follows the rules every component follows: see [Keyboard](${markdownUrl(pagePath('patterns', 'keyboard'))}).`)
+
+  const parts = ['## Code examples']
+  if (api.length > 0) {
+    parts.push('From the package, after `npm install drawingbook-react`. Import the styles once, too: see About.', code(importLines(api)))
   }
+
+  parts.push(examples.map((ex) => exampleBlock(ex, 3)).join('\n\n'))
+  return parts.join('\n\n')
+}
+
+const componentLinks = (slugs: readonly string[]) =>
+  slugs.map(componentBySlug).filter((p): p is ComponentPage => !!p).map((p) => `- [${p.name}](${markdownUrl(componentPath(p.slug))}): ${p.description}`).join('\n')
+
+/** A component page in the order of the site: components, when to use, code examples, do's and don'ts, then the rest. */
+function componentContent(page: ComponentPage): string {
+  const names = page.api.flatMap((a) => a.names)
+  const parts = ['## Components', names.length > 0 ? names.map((n) => `\`${n}\``).join(', ') : '', whenToUse(page.guide), codeExamples(page.examples, page.api), dosAndDonts(page.guide), docs(withGuide(page.guide, page.usage), 0)]
+  if (page.api.length > 0) parts.push('## Props', 'Read from the declarations in the component files.', page.api.flatMap((a) => a.names.map((n) => propsBlock(a.file, n))).join('\n\n'))
+  parts.push('## Tokens', tokensBlock(page), docs(page.style, 0))
+  parts.push(page.accessibility?.length ? docs(page.accessibility, 0) : `## Accessibility\n\nThe design docs have no notes for this component yet. It follows the rules every component follows: see [Keyboard](${markdownUrl(pagePath('patterns', 'keyboard'))}).`)
+  const related = componentLinks(page.related ?? [])
+  if (related) parts.push('## Related', related)
   return parts.filter(Boolean).join('\n\n')
 }
 
@@ -147,9 +191,15 @@ function articleBody(key: string): string {
             const v = themeValues(t)
             return [`\`${t.name}\``, `\`bg-${t.name.replace('--color-', '')}\``, `\`${v.light}\``, `\`${v.dark}\``]
           })
-          return [`## ${groupTitle(g.note, i)}`, g.note, table(['Token', 'Class', 'Light', 'Dark'], rows)].filter(Boolean).join('\n\n')
+
+          return [
+            `## ${groupTitle(g.note, i)}`,
+            g.note,
+            table(['Token', 'Class', 'Light', 'Dark'], rows)
+          ].filter(Boolean).join('\n\n')
         }),
       ].join('\n\n')
+
     case 'typography':
       return [
         '## Type scale',
@@ -159,6 +209,7 @@ function articleBody(key: string): string {
         'Weights: regular 400, medium 500, semibold 600.',
         table(['Token', 'Value'], TOKENS.font.map((t) => [`\`${t.name}\``, `\`${t.value}\``])),
       ].join('\n\n')
+
     case 'shape':
       return [
         '## Corners',
@@ -171,19 +222,45 @@ function articleBody(key: string): string {
           return [`\`shadow-${t.name.replace('--shadow-', '')}\``, `\`${t.name}\``, `\`${v.light}\``, `\`${v.dark}\``]
         })),
       ].join('\n\n')
+
     case 'motion':
-      return ['## Animation classes', MOTION_NOTE, table(['Class', 'Use'], MOTION.map((m) => [`\`.${m.cls}\``, m.use]))].join('\n\n')
+      return [
+        '## Animation classes',
+        MOTION_NOTE,
+        table(['Class', 'Use'], MOTION.map((m) => [`\`.${m.cls}\``, m.use]))
+      ].join('\n\n')
+
     case 'this-site':
-      return ['## Where the content comes from', SOURCES, '## Adding a component', ADDING_NOTE, code(ADDING)].join('\n\n')
+      return [
+        '## Where the content comes from',
+        SOURCES,
+        '## Adding a component',
+        ADDING_NOTE,
+        code(ADDING)
+      ].join('\n\n')
+
     default:
       return ''
   }
 }
 
 function articleContent(page: ArticlePage): string {
-  const parts = [docs(page.docs, 0), page.body ? articleBody(page.body) : '']
-  if (page.examples?.length) parts.push('## Examples', page.examples.map((ex) => exampleBlock(ex, 3)).join('\n\n'))
-  return parts.filter(Boolean).join('\n\n')
+  const body = page.body ? articleBody(page.body) : ''
+  const examples = page.examples ?? []
+  if (!page.guide) {
+    const parts = [docs(page.docs, 0), body]
+    if (examples.length) parts.push('## Examples', examples.map((ex) => exampleBlock(ex, 3)).join('\n\n'))
+    return parts.filter(Boolean).join('\n\n')
+  }
+  const components = componentLinks(page.components ?? [])
+  return [
+    components ? `## Components\n\n${components}` : body,
+    whenToUse(page.guide),
+    codeExamples(examples),
+    dosAndDonts(page.guide),
+    docs(withGuide(page.guide, page.docs), 0),
+    components ? body : '',
+  ].filter(Boolean).join('\n\n')
 }
 
 /** The title block of a page: its name, description, where it sits and its other addresses. */
@@ -205,7 +282,7 @@ function homeMarkdown(): string {
     [
       '# Drawing Book',
       `> The tokens, components and patterns of drawingbook-react ${LIBRARY.version}, with their code and the guidance from the design docs.`,
-      'Every page of this site is also served as Markdown at its address with `.md` added. A component page in Markdown holds all four of its tabs: Usage, Style, Code and Accessibility.',
+      'Every page of this site is also served as Markdown at its address with `.md` added. Each page starts with its components, when to use them, code examples and do\'s and don\'ts.',
       ...groups,
       demote(docMarkdown({ file: 'README.md', sections: ['Principles'] }), 0),
     ].join('\n\n'),
@@ -222,25 +299,13 @@ function llmsTxt(): string {
   ].join('\n\n') + '\n'
 }
 
-/**
- * Every Markdown file of the site by its path from the site's root (without the base path): /index.md, /llms.txt, a
- * file per page, and one per tab of a component page besides Usage. A component page's own file holds all its tabs.
- */
+/** Every Markdown file of the site by its path from the site's root (without the base path): /index.md, /llms.txt and a file per page. */
 export function markdownFiles(): Map<string, string> {
   const files = new Map<string, string>([['/index.md', homeMarkdown()], ['/llms.txt', llmsTxt()]])
   for (const group of GROUPS) {
     for (const page of group.pages) {
       const path = pagePath(group.id, page.slug)
-      if (page.kind === 'article') {
-        files.set(`${path}.md`, finish([header(group, page, page.name, path), articleContent(page)].join('\n\n')))
-        continue
-      }
-      files.set(`${path}.md`, finish([header(group, page, page.name, path), ...TABS.map((t) => componentTab(page, t.id))].join('\n\n')))
-      for (const tab of TAB_FILES) {
-        const tabPath = pagePath(group.id, page.slug, tab)
-        const label = TABS.find((t) => t.id === tab)?.label ?? tab
-        files.set(`${tabPath}.md`, finish([header(group, page, `${page.name}: ${label}`, tabPath), componentTab(page, tab)].join('\n\n')))
-      }
+      files.set(`${path}.md`, finish([header(group, page, page.name, path), page.kind === 'article' ? articleContent(page) : componentContent(page)].join('\n\n')))
     }
   }
   return files
@@ -248,5 +313,5 @@ export function markdownFiles(): Map<string, string> {
 
 /** The address of every page of the site (without the base path), for the HTML copies of the build. */
 export function pagePaths(): string[] {
-  return GROUPS.flatMap((g) => g.pages.flatMap((p) => [pagePath(g.id, p.slug), ...(p.kind === 'component' ? TAB_FILES.map((t) => pagePath(g.id, p.slug, t)) : [])]))
+  return GROUPS.flatMap((g) => g.pages.map((p) => pagePath(g.id, p.slug)))
 }

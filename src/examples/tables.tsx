@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Download, Pencil, UserPlus, UserX } from 'lucide-react'
-import { Avatar, Badge, Button, Empty, Segmented, Table, Td, Tr, DataTable, type DataColumn, toast } from 'drawingbook-react'
+import { Avatar, Badge, Button, Empty, LazyFooter, PINNED_CLASS, STICKY_FOOT_CELLS, STICKY_HEAD_CELLS, Segmented, SideScrollArea, Table, Td, Tr, DataTable, cx, useLazyRows, type DataColumn, toast } from 'drawingbook-react'
 
 interface Row {
   id: number
@@ -57,6 +57,41 @@ export function TableVariants() {
         </Tr>
       ))}
     </Table>
+  )
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const monthly = (r: Row, m: number) => (r.orders * (m + 3)) % 41
+
+export function StickyTable() {
+  const rows = ROWS.slice(0, 40)
+  const { count, more, sentinel } = useLazyRows(rows.length, 15)
+  const pinned = cx(PINNED_CLASS, 'relative z-10 bg-surface text-left group-data-[scrolled]/side:shadow-[inset_-1px_0_0_var(--color-line)]')
+  return (
+    <SideScrollArea className="rounded-float bg-surface shadow-card" footer={<LazyFooter shown={count} total={rows.length} step={15} more={more} sentinel={sentinel} />}>
+      <table className="w-full min-w-[1100px] border-collapse text-sm">
+        <thead className={cx(STICKY_HEAD_CELLS, '[&>tr>th]:bg-panel')}>
+          <tr className="text-xs text-muted">
+            <th className={cx(pinned, 'z-30 w-56 px-4 py-2.5 font-medium')}>Person</th>
+            {MONTHS.map((m) => <th key={m} className="px-3 py-2.5 text-right font-medium">{m}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.slice(0, count).map((r) => (
+            <tr key={r.id} className="border-b border-line-soft">
+              <th scope="row" className={cx(pinned, 'px-4 py-2 font-medium')}>{r.name}</th>
+              {MONTHS.map((m, i) => <td key={m} className="px-3 py-2 text-right tabular">{monthly(r, i)}</td>)}
+            </tr>
+          ))}
+        </tbody>
+        <tfoot className={cx(STICKY_FOOT_CELLS, '[&>tr>td]:bg-panel')}>
+          <tr className="font-medium">
+            <td className={cx(pinned, 'px-4 py-2.5')}>Total</td>
+            {MONTHS.map((m, i) => <td key={m} className="px-3 py-2.5 text-right tabular">{rows.reduce((n, r) => n + monthly(r, i), 0)}</td>)}
+          </tr>
+        </tfoot>
+      </table>
+    </SideScrollArea>
   )
 }
 

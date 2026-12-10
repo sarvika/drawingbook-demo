@@ -1,6 +1,7 @@
 // Every page of the site: what it shows, where its guidance comes from (the docs of drawingbook-react) and which
 // components' props it lists (the sources of drawingbook-react). A test checks that every doc section, example and component named here exists.
 import type { DocRef } from './docs'
+import { slugify } from './text'
 
 /** One of the variants of an example, shown as a tab over it. */
 export interface ExampleVariant {
@@ -33,6 +34,8 @@ export interface ComponentPage {
   description: string
   examples: readonly ExampleRef[]
   api: readonly ApiRef[]
+  /** The ## section whose When to use, Do and Don't subsections the page shows after its demo. */
+  guide: DocRef
   usage?: readonly DocRef[]
   style?: readonly DocRef[]
   accessibility?: readonly DocRef[]
@@ -46,6 +49,10 @@ export interface ArticlePage {
   description: string
   /** A page of its own (Color, Typography), by its key in site/articles.tsx. */
   body?: string
+  /** The ## section whose When to use, Do and Don't subsections the page shows. Only Getting started has none. */
+  guide?: DocRef
+  /** The component pages the pattern is built from, by slug, shown first. */
+  components?: readonly string[]
   docs?: readonly DocRef[]
   examples?: readonly ExampleRef[]
 }
@@ -67,21 +74,12 @@ export interface Group {
   sections?: readonly Section[]
 }
 
-export const TABS = [
-  { id: 'usage', label: 'Usage', description: 'When and how to use it' },
-  { id: 'style', label: 'Style', description: 'Tokens, sizes and motion' },
-  { id: 'code', label: 'Code', description: 'Import, examples and props' },
-  { id: 'accessibility', label: 'Accessibility', description: 'Keyboard and screen readers' },
-] as const
-
-export type TabId = (typeof TABS)[number]['id']
-
 const ui = (...names: string[]): ApiRef => ({ file: 'components/ui.tsx', names })
 const file = (path: string, ...names: string[]): ApiRef => ({ file: `components/${path}`, names })
 const doc = (name: string, ...sections: string[]): DocRef => ({ file: `${name}.md`, sections })
 const keys = (...sections: string[]): DocRef => ({ file: 'keyboard.md', sections })
 
-/** AppShell's page backgrounds, on the Side menu and App shell pages. */
+/** AppShell's page backgrounds, on the Side menu and Background pages. */
 const BACKGROUND_EXAMPLE: ExampleRef = {
   ref: 'shell:GlowBackground',
   title: 'Background',
@@ -95,6 +93,21 @@ const BACKGROUND_EXAMPLE: ExampleRef = {
   ],
 }
 
+/** AppShell's layouts, on the Layout page of App shell and navigation. */
+const LAYOUT_EXAMPLE: ExampleRef = {
+  ref: 'shell:SideMenu',
+  title: 'Layout',
+  note: 'AppShell\'s layout.',
+  variants: [
+    { ref: 'shell:SideMenu', label: 'Side menu', description: '"side"' },
+    { ref: 'shell:DockedMenu', label: 'Docked menu', description: '"side-docked"' },
+    { ref: 'shell:HeaderNavigation', label: 'Floating header', description: '"header"' },
+    { ref: 'shell:FullHeader', label: 'Full-width header', description: '"header-full"' },
+    { ref: 'shell:HeaderWithSidebar', label: 'Header and menu', description: '"header-side"' },
+    { ref: 'shell:HeaderWithSearch', label: 'Header and search', description: '"header-search"' },
+  ],
+}
+
 const COMPONENTS: ComponentPage[] = [
   {
     kind: 'component',
@@ -103,6 +116,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'Who is signed in, with a menu: My profile, the setup pages and Sign out.',
     examples: [{ ref: 'shell:Account', title: 'Account menu' }, { ref: 'shell:AccountPlacements', title: 'Side menu, folded side menu, and without rows', note: 'The last has no extra rows and no Sign out.' }],
     api: [file('ShellParts.tsx', 'AccountMenu')],
+    guide: doc('app-shell', 'Account menu'),
     usage: [doc('app-shell', 'Account menu')],
     related: ['side-menu', 'header-navigation'],
   },
@@ -113,6 +127,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'A person as initials on a stable color, with their photo over them when there is one; several overlap in a stack.',
     examples: [{ ref: 'data:Avatars', title: 'Sizes and status' }, { ref: 'data:AvatarVariants', title: 'Initials, photo and seed' }, { ref: 'data:Stacks', title: 'Avatar stack', note: 'Sizes, a limit with +N, and photos with hover text.' }],
     api: [ui('Avatar', 'AvatarStack')],
+    guide: doc('people', 'Avatar'),
     usage: [doc('people', 'Avatar', 'Avatar stack')],
     style: [doc('people', 'Motion', 'Loading')],
     accessibility: [doc('people', 'Accessibility')],
@@ -130,6 +145,7 @@ const COMPONENTS: ComponentPage[] = [
       { ref: 'feedback:BadgeSizes', title: 'Sizes and shapes' },
     ],
     api: [ui('Badge')],
+    guide: doc('status', 'Badge'),
     usage: [doc('status', 'Rule', 'Badge, chip or tag', 'Badge')],
     style: [doc('status', 'Motion')],
     accessibility: [doc('status', 'Accessibility')],
@@ -142,6 +158,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'A ranked list: each name with its value and share, and a bar under it.',
     examples: [{ ref: 'data:RankedBars', title: 'Bar list' }],
     api: [ui('BarList')],
+    guide: doc('data', 'Bar list'),
     usage: [doc('data', 'Bar list', 'Colors')],
     style: [doc('data', 'Motion')],
     accessibility: [doc('data', 'Accessibility')],
@@ -154,6 +171,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'The way back and the path to the current page, for a page reached from another one.',
     examples: [{ ref: 'navigation:Trail', title: 'Breadcrumbs' }, { ref: 'navigation:TrailVariants', title: 'One level, and a crumb that acts', note: 'The second trail goes back without a link.' }],
     api: [file('Breadcrumbs.tsx', 'Breadcrumbs')],
+    guide: doc('containers', 'Breadcrumbs'),
     usage: [doc('containers', 'Page header')],
     related: ['page-header'],
   },
@@ -172,6 +190,7 @@ const COMPONENTS: ComponentPage[] = [
       { ref: 'actions:IconButtonSizesAndStates', title: 'Icon button sizes and states', note: 'Small, medium, large, disabled and loading.' },
     ],
     api: [ui('Button', 'IconButton')],
+    guide: doc('buttons', 'Button'),
     usage: [doc('buttons', 'Look: raised', 'Rules', 'States', 'Loading and done')],
     style: [doc('buttons', 'Motion')],
     accessibility: [doc('buttons', 'Accessibility')],
@@ -184,6 +203,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'A raised surface for one piece of content, with a title, actions and its own loading, refresh and error states.',
     examples: [{ ref: 'data:CardVariants', title: 'Variants' }, { ref: 'data:CardStates', title: 'States in motion', note: 'Press Load, Refresh or Fail.' }],
     api: [ui('Card')],
+    guide: doc('containers', 'Card'),
     usage: [doc('containers', 'Card')],
     style: [doc('containers', 'Motion')],
     accessibility: [doc('containers', 'Accessibility')],
@@ -196,6 +216,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'One choice that is on or off; a parent box shows a mixed state when some of its rows are ticked.',
     examples: [{ ref: 'inputs:CheckBoxStates', title: 'Off, on and mixed' }, { ref: 'inputs:CheckBoxes', title: 'Checkbox with a mixed parent' }],
     api: [file('data-table/parts.tsx', 'CheckBox')],
+    guide: doc('controls', 'Checkbox'),
     usage: [doc('tables', 'The data table kit')],
     related: ['switch', 'data-table'],
   },
@@ -211,6 +232,7 @@ const COMPONENTS: ComponentPage[] = [
       { ref: 'feedback:ChipSizes', title: 'Sizes' },
     ],
     api: [ui('Chip')],
+    guide: doc('status', 'Chip'),
     usage: [doc('status', 'Badge, chip or tag', 'Chip')],
     accessibility: [doc('status', 'Accessibility')],
     related: ['filters', 'badge', 'tag'],
@@ -222,6 +244,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'Content that opens and closes with a height animation.',
     examples: [{ ref: 'data:Folding', title: 'Collapse' }],
     api: [ui('Collapse')],
+    guide: doc('containers', 'Folding groups and rows'),
     usage: [doc('containers', 'Folding groups and rows')],
     related: ['card'],
   },
@@ -232,6 +255,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'Picks a color for an item: one of the presets or any color.',
     examples: [{ ref: 'inputs:ColorField', title: 'Color input' }],
     api: [ui('ColorInput')],
+    guide: doc('controls', 'Color input'),
     usage: [doc('data', 'Colors')],
     related: ['tag'],
   },
@@ -240,8 +264,12 @@ const COMPONENTS: ComponentPage[] = [
     slug: 'command-palette',
     name: 'Command palette',
     description: 'Jump to any page or record from the keyboard (⌘K or Ctrl+K).',
-    examples: [{ ref: 'shell:Palette', title: 'Search button and palette', note: 'Full, icon and responsive buttons. The palette also opens with ⌘K or Ctrl+K on this page.' }],
+    examples: [
+      { ref: 'shell:Palette', title: 'Search button and palette', note: 'Full, icon and responsive buttons. The palette also opens with ⌘K or Ctrl+K on this page.' },
+      { ref: 'shell:LoadedPalette', title: 'Loaded results', note: 'Orders come from a simulated server as you type, through useCommandSearch.' },
+    ],
     api: [file('CommandPalette.tsx', 'CommandPalette'), file('ShellParts.tsx', 'SearchButton')],
+    guide: doc('app-shell', 'Command palette'),
     usage: [doc('app-shell', 'Command palette')],
     accessibility: [keys('App-wide keys', 'Dialogs, menus and pickers')],
     related: ['side-menu', 'shortcuts-dialog'],
@@ -253,6 +281,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'Asks before something that cannot be undone. One dialog for the whole app, opened from anywhere.',
     examples: [{ ref: 'actions:ConfirmDialog', title: 'Destructive and plain' }],
     api: [file('Confirm.tsx', 'confirmDialog')],
+    guide: doc('containers', 'Confirm dialog'),
     usage: [doc('motion-loading', 'Dialogs, menus and panels')],
     accessibility: [keys('Dialogs, menus and pickers')],
     related: ['modal', 'button'],
@@ -270,9 +299,10 @@ const COMPONENTS: ComponentPage[] = [
       { ref: 'tables:DataTableExpandable', title: 'Rows with rows under them', note: 'The first and third rows open.' },
     ],
     api: [file('data-table/DataTable.tsx', 'DataTable')],
+    guide: doc('tables', 'The data table kit'),
     usage: [doc('tables', 'What makes a table look current', 'The rules', 'Anatomy of a list table', 'Narrowing and arranging', 'The data table kit')],
     accessibility: [doc('tables', 'Accessibility'), keys('Lists and tables')],
-    related: ['table', 'filters', 'sort-and-group', 'pagination'],
+    related: ['table', 'sticky-table', 'filters', 'sort-and-group', 'pagination'],
   },
   {
     kind: 'component',
@@ -281,6 +311,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'A date field with a calendar, and a month and year picker.',
     examples: [{ ref: 'inputs:DateField', title: 'Date field' }, { ref: 'inputs:DateFieldStates', title: 'Empty, limited and formatted' }, { ref: 'inputs:MonthField', title: 'Month picker', note: 'The second one allows June to December only.' }],
     api: [file('DatePicker.tsx', 'DateInput', 'MonthPicker')],
+    guide: doc('controls', 'Date field'),
     usage: [doc('controls', 'Date field', 'Month picker')],
     accessibility: [keys('Dialogs, menus and pickers')],
     related: ['date-range', 'month-switcher'],
@@ -292,6 +323,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'A start and an end date as one field that opens a two-month range calendar.',
     examples: [{ ref: 'inputs:DateRange', title: 'Date range' }, { ref: 'inputs:DateRangeStates', title: 'Empty, open end, locked start and disabled' }],
     api: [file('DateRangeControl.tsx', 'DateRangeField')],
+    guide: doc('controls', 'Date range'),
     usage: [doc('controls', 'Date range')],
     accessibility: [keys('Dialogs, menus and pickers')],
     related: ['date-picker'],
@@ -304,6 +336,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'What is missing and what to do next: first use, no matches, all done, or no access.',
     examples: [{ ref: 'feedback:EmptyStates', title: 'Four reasons' }, { ref: 'feedback:EmptyTones', title: 'Tones', note: 'Compact, in each of the five tones.' }, { ref: 'feedback:EmptyAfterFilter', title: 'After a filter', note: 'With live, the message is announced once.' }],
     api: [ui('Empty')],
+    guide: doc('states', 'Empty'),
     usage: [doc('states', 'Order', 'Empty')],
     accessibility: [doc('states', 'Accessibility')],
     related: ['error-state', 'loading'],
@@ -315,6 +348,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'What failed, what is safe and how to try again; a compact line for errors inside forms.',
     examples: [{ ref: 'feedback:ErrorStates', title: 'Compact' }, { ref: 'feedback:ErrorStateFull', title: 'Full size', note: 'A retry with its own label, details, a code and an icon of its own.' }, { ref: 'feedback:InlineErrors', title: 'Inline errors' }],
     api: [ui('ErrorState', 'ErrorText')],
+    guide: doc('states', 'Error'),
     usage: [doc('states', 'Error')],
     accessibility: [doc('states', 'Accessibility')],
     related: ['empty-state', 'notice'],
@@ -326,6 +360,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'A number with its unit, in three sizes, with equal-width digits.',
     examples: [{ ref: 'data:Figures', title: 'Sizes' }],
     api: [ui('Figure')],
+    guide: doc('numbers', 'Figure'),
     usage: [doc('numbers', 'Figure')],
     related: ['stat', 'progress-bar'],
   },
@@ -336,6 +371,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'Choose a file or drop it on the field, with the accepted types listed.',
     examples: [{ ref: 'inputs:FileField', title: 'File input' }, { ref: 'inputs:FileFieldStates', title: 'File chosen and disabled' }],
     api: [ui('FileInput')],
+    guide: doc('controls', 'File input'),
     related: ['text-input'],
   },
   {
@@ -350,6 +386,7 @@ const COMPONENTS: ComponentPage[] = [
       { ref: 'navigation:AppliedFilterChips', title: 'Applied filters and summary' },
     ],
     api: [file('FiltersMenu.tsx', 'FiltersMenu', 'FilterChips'), file('Filters.tsx', 'PillRow', 'AppliedFilters', 'FilterSummary')],
+    guide: doc('controls', 'Filters'),
     usage: [doc('controls', 'Filters', 'Toolbar popover', 'Loading after a switch')],
     accessibility: [doc('controls', 'Accessibility')],
     related: ['sort-and-group', 'search', 'chip'],
@@ -367,6 +404,7 @@ const COMPONENTS: ComponentPage[] = [
       { ref: 'shell:BrandMark', title: 'Brand', note: 'Text always, from the lg breakpoint, never, and a logo of its own.' },
     ],
     api: [file('AppShell.tsx', 'AppShell'), file('TopNav.tsx', 'TopNav'), file('ShellParts.tsx', 'Brand')],
+    guide: doc('app-shell', 'Header navigation'),
     usage: [doc('app-shell', 'Layout')],
     accessibility: [doc('app-shell', 'Accessibility')],
     related: ['side-menu', 'account-menu'],
@@ -379,6 +417,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'A key or a key combination in running text.',
     examples: [{ ref: 'actions:KeyHints', title: 'Keys' }],
     api: [ui('Kbd')],
+    guide: doc('keyboard', 'Key hints'),
     accessibility: [keys('Listing a page\'s keys')],
     related: ['shortcuts-dialog'],
   },
@@ -389,6 +428,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'Goes somewhere: in a sentence, on its own line with an arrow, or shaped like a button.',
     examples: [{ ref: 'actions:Links', title: 'Links' }, { ref: 'actions:ButtonLinkVariants', title: 'Button links: variants and sizes' }],
     api: [ui('TextLink', 'TextAnchor', 'ArrowLink', 'ButtonLink', 'ButtonAnchor')],
+    guide: doc('buttons', 'Link'),
     usage: [doc('buttons', 'Parts', 'Rules')],
     accessibility: [doc('buttons', 'Accessibility')],
     related: ['button'],
@@ -405,6 +445,7 @@ const COMPONENTS: ComponentPage[] = [
       { ref: 'feedback:Saving', title: 'Saving line in use' },
     ],
     api: [ui('Skeleton', 'SkeletonShape', 'Spinner', 'PageSkeleton', 'SaveLine')],
+    guide: doc('states', 'Loading'),
     usage: [doc('states', 'Loading'), doc('motion-loading', 'Skeletons', 'Saving')],
     accessibility: [doc('states', 'Accessibility')],
     related: ['empty-state', 'card'],
@@ -417,6 +458,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'A button that opens a list of actions or of choices.',
     examples: [{ ref: 'actions:MenuButtons', title: 'Actions, choices and icon only' }, { ref: 'actions:MenuButtonVariants', title: 'Variants and sizes' }, { ref: 'actions:MenuItemKinds', title: 'Every item kind', note: 'Headings, actions, choices, links and a download.' }],
     api: [ui('MenuButton')],
+    guide: doc('buttons', 'Menu button'),
     usage: [doc('motion-loading', 'Dialogs, menus and panels')],
     accessibility: [keys('Dialogs, menus and pickers')],
     related: ['button', 'select'],
@@ -428,6 +470,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'A dialog over the page for a short task. Escape and a click outside close it; the focus stays inside.',
     examples: [{ ref: 'feedback:Dialog', title: 'Modal' }, { ref: 'feedback:DialogVariants', title: 'Wide, not dismissable and without a footer' }],
     api: [ui('Modal')],
+    guide: doc('containers', 'Dialog'),
     usage: [doc('containers', 'Dialog'), doc('motion-loading', 'Dialogs, menus and panels')],
     accessibility: [keys('Dialogs, menus and pickers')],
     related: ['confirm-dialog', 'side-panel'],
@@ -439,6 +482,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'Previous and next month around the month name, which opens a month grid; This month brings you back.',
     examples: [{ ref: 'navigation:MonthSwitcher', title: 'Month switcher' }],
     api: [file('MonthTabs.tsx', 'MonthTabs')],
+    guide: doc('controls', 'Month picker'),
     usage: [doc('controls', 'Month picker')],
     related: ['date-picker', 'slide-text'],
   },
@@ -449,6 +493,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'A dropdown with a search box and checkboxes; an empty choice means all.',
     examples: [{ ref: 'inputs:MultiSelectField', title: 'People and departments' }, { ref: 'inputs:MultiSelectCompact', title: 'Compact', note: 'No visible label, a set width and codes.' }],
     api: [file('MultiSelect.tsx', 'MultiSelect')],
+    guide: doc('controls', 'Multi-select'),
     usage: [doc('controls', 'Dropdown (Select and MultiSelect)')],
     accessibility: [keys('Dialogs, menus and pickers')],
     related: ['select', 'filters'],
@@ -460,6 +505,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'A message in the page about the page: a warning, an error, a success or information.',
     examples: [{ ref: 'feedback:Notices', title: 'Tones' }, { ref: 'feedback:NoticeVariants', title: 'Variants', note: 'Card, outline, soft and solid, in every tone.' }, { ref: 'feedback:NoticeVariantParts', title: 'Variants with their parts', note: 'Action, dismiss and the compact form in each fill.' }, { ref: 'feedback:NoticeCompact', title: 'Compact, in every tone' }, { ref: 'feedback:NoticeParts', title: 'Parts', note: 'Title, line, action, dismiss and an icon of its own.' }, { ref: 'feedback:NoticeAfterLoad', title: 'After an action', note: 'It appears with a delay and is announced once.' }],
     api: [ui('Notice')],
+    guide: doc('status', 'Notice'),
     usage: [doc('status', 'Rule', 'Notice')],
     style: [doc('status', 'Motion')],
     accessibility: [doc('status', 'Accessibility')],
@@ -472,6 +518,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'The title of a page with its count, description, scope controls and actions; section headings inside the page.',
     examples: [{ ref: 'data:Header', title: 'Page header' }, { ref: 'data:HeaderVariants', title: 'From a title alone to every part', note: 'Title; count and description; breadcrumbs, scope controls and actions.' }, { ref: 'data:Heading', title: 'Section heading', note: 'With a link, with a note, and alone.' }],
     api: [ui('PageHeader', 'SectionHeading')],
+    guide: doc('containers', 'Page header'),
     usage: [doc('containers', 'Page header', 'Section heading')],
     accessibility: [doc('containers', 'Accessibility')],
     related: ['breadcrumbs', 'card'],
@@ -483,6 +530,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'Pages of a long table with the row count and a page size.',
     examples: [{ ref: 'navigation:Pages', title: 'Pagination' }, { ref: 'navigation:PagesShort', title: 'Without a page size, and on one page' }],
     api: [ui('Pagination')],
+    guide: doc('tables', 'Pagination'),
     usage: [doc('tables', 'Pagination')],
     related: ['table', 'data-table'],
   },
@@ -493,6 +541,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'A person with their avatar, name and a second line; a compact tag; a list of names.',
     examples: [{ ref: 'data:People', title: 'Person row, tag and list' }, { ref: 'data:PersonVariants', title: 'Sizes, photo, code and a linked name; empty lists' }],
     api: [ui('Person', 'PersonTag', 'PersonList')],
+    guide: doc('people', 'Person row'),
     usage: [doc('people', 'Person row')],
     accessibility: [doc('people', 'Accessibility')],
     related: ['avatar'],
@@ -504,6 +553,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'Progress toward a target on a pale track, with a mark where it should be today and the status in words.',
     examples: [{ ref: 'data:ProgressBar', title: 'Progress with a mark', note: 'Press the buttons to change the count.' }, { ref: 'data:ProgressStates', title: 'Every state', note: 'No state, warn, ok and bad; without a mark; a color of its own and a taller bar.' }],
     api: [ui('Progress', 'ProgressNote')],
+    guide: doc('numbers', 'Progress bar'),
     usage: [doc('numbers', 'Progress bar')],
     accessibility: [doc('numbers', 'Accessibility')],
     related: ['figure', 'stat'],
@@ -520,6 +570,7 @@ const COMPONENTS: ComponentPage[] = [
       { ref: 'data:Dots', title: 'Color dots', note: 'The presets, and sizes 6 to 16.' },
     ],
     api: [ui('Tag', 'Dot')],
+    guide: doc('data', 'Tags and dots'),
     usage: [doc('data', 'Tags and dots'), doc('status', 'Badge, chip or tag')],
     related: ['color-input', 'badge', 'chip'],
   },
@@ -530,6 +581,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'A text box with bold, italic, lists and links, and the view of what was written.',
     examples: [{ ref: 'extras:RichText', title: 'Editor and view' }],
     api: [file('RichText.tsx', 'RichEditor', 'RichView')],
+    guide: doc('text', 'Rich text'),
     related: ['text-input'],
   },
   {
@@ -539,6 +591,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'The search field of a list: it grows when used, names what it searches and counts the matches. / focuses it.',
     examples: [{ ref: 'inputs:Search', title: 'Search field' }, { ref: 'inputs:SearchVariants', title: 'Growing right and left', note: 'One placeholder; with a count of the matches.' }],
     api: [ui('SearchInput')],
+    guide: doc('controls', 'Search bar'),
     usage: [doc('controls', 'Search bar')],
     accessibility: [keys('App-wide keys')],
     related: ['filters', 'command-palette'],
@@ -550,6 +603,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'A few choices that filter or group one view, with a thumb that slides to the chosen one.',
     examples: [{ ref: 'navigation:SegmentedSwitch', title: 'With icons' }, { ref: 'navigation:SegmentedCounts', title: 'Counts, disabled and small' }],
     api: [ui('Segmented')],
+    guide: doc('controls', 'Segmented switch'),
     usage: [doc('controls', 'Segmented switch', 'Two meanings, two roles')],
     style: [doc('controls', 'Motion')],
     accessibility: [doc('controls', 'Keyboard', 'Accessibility')],
@@ -562,6 +616,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'One choice from a list. It takes option elements and draws its own list, with a search box for long lists.',
     examples: [{ ref: 'inputs:SelectField', title: 'Select' }, { ref: 'inputs:SelectGrouped', title: 'Grouped and searchable' }, { ref: 'inputs:SelectStates', title: 'Placeholder, custom value, people, error and disabled' }],
     api: [ui('Select')],
+    guide: doc('controls', 'Select'),
     usage: [doc('controls', 'Dropdown (Select and MultiSelect)')],
     accessibility: [keys('Dialogs, menus and pickers')],
     related: ['multi-select', 'menu-button'],
@@ -573,6 +628,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'The list of keyboard shortcuts: the keys of the page and the app-wide ones. Shift+K or ? opens it.',
     examples: [{ ref: 'shell:Shortcuts', title: 'Shortcuts dialog' }],
     api: [file('ShortcutsDialog.tsx', 'ShortcutsDialog')],
+    guide: doc('keyboard', 'Listing a page\'s keys'),
     usage: [keys('App-wide keys', 'Listing a page\'s keys')],
     accessibility: [keys('Rules for every key handler')],
     related: ['kbd', 'command-palette'],
@@ -593,6 +649,7 @@ const COMPONENTS: ComponentPage[] = [
       { ref: 'shell:MenuTooltip', title: 'Rail tooltip', note: 'The name and key of an item while the menu is folded.' },
     ],
     api: [file('AppShell.tsx', 'AppShell'), file('ShellParts.tsx', 'RailTip')],
+    guide: doc('app-shell', 'Side menu'),
     usage: [doc('app-shell', 'Layout', 'Background', 'Side menu anatomy', 'Item states', 'Collapsed menu', 'Phone')],
     style: [doc('app-shell', 'Tokens')],
     accessibility: [doc('app-shell', 'Accessibility'), keys('App-wide keys')],
@@ -605,6 +662,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'The details of a list item beside the list, or a sheet from the right on a narrow screen.',
     examples: [{ ref: 'data:DetailsPanel', title: 'Inline panel' }, { ref: 'data:PanelVariants', title: 'Flush with a footer, and a sheet' }],
     api: [file('SidePanel.tsx', 'SidePanel')],
+    guide: doc('containers', 'Side panel'),
     usage: [doc('containers', 'Side panel'), doc('page-layout', 'List with a details pane')],
     accessibility: [keys('Dialogs, menus and pickers')],
     related: ['modal', 'data-table'],
@@ -616,6 +674,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'Text that slides toward the side you moved when its value changes, for steppers.',
     examples: [{ ref: 'navigation:SlidingText', title: 'Slide text' }],
     api: [file('SlideText.tsx', 'SlideText')],
+    guide: doc('controls', 'Slide text'),
     usage: [doc('controls', 'Motion')],
     related: ['month-switcher'],
   },
@@ -626,6 +685,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'The Sort & group button of a list and its panel: sort chips, a direction switch, group tiles and Reset.',
     examples: [{ ref: 'navigation:SortAndGroup', title: 'Sort and group' }, { ref: 'navigation:SortOnly', title: 'Sort only, with section folding' }],
     api: [file('SortGroup.tsx', 'SortGroup')],
+    guide: doc('controls', 'Sort and group panel'),
     usage: [doc('controls', 'Sort and group panel', 'Toolbar popover')],
     accessibility: [doc('controls', 'Accessibility'), keys('Sections and trees')],
     related: ['filters', 'data-table'],
@@ -637,6 +697,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'A figure with its label and note, a status, an icon chip, a change and a small graph; or a strip of cells.',
     examples: [{ ref: 'data:Stats', title: 'Stat blocks with graphs' }, { ref: 'data:StatStates', title: 'Progress, active, opens, link, loading and compact' }, { ref: 'data:GraphTones', title: 'Graph tones', note: 'accent, good, warn and bad.' }, { ref: 'data:Cells', title: 'Cell strip' }, { ref: 'data:CellColumns', title: 'Two and four columns' }],
     api: [ui('Stat', 'StatCells', 'StatArea', 'StatColumns', 'StatSegments', 'StatDots')],
+    guide: doc('numbers', 'Stat block'),
     usage: [doc('numbers', 'Parts', 'Stat block', 'Cell strip')],
     accessibility: [doc('numbers', 'Accessibility')],
     related: ['summary-bar', 'figure'],
@@ -648,6 +709,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'The numbers at the top of a list in one bordered bar; each one filters the list.',
     examples: [{ ref: 'data:Summary', title: 'Summary bar' }],
     api: [file('SummaryBar.tsx', 'SummaryBar')],
+    guide: doc('numbers', 'Summary bar'),
     usage: [doc('numbers', 'Summary bar')],
     related: ['stat', 'filters'],
   },
@@ -658,6 +720,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'A setting that takes effect at once: on or off.',
     examples: [{ ref: 'inputs:Switches', title: 'Every state' }],
     api: [file('data-table/parts.tsx', 'Switch')],
+    guide: doc('controls', 'Switch'),
     related: ['checkbox'],
   },
   {
@@ -667,9 +730,22 @@ const COMPONENTS: ComponentPage[] = [
     description: 'The plain table: hairline rows, sortable headings and one highlight that glides to the row under the pointer.',
     examples: [{ ref: 'tables:SimpleTable', title: 'Sortable table' }, { ref: 'tables:TableVariants', title: 'Fixed columns and lazy loading', note: '60 rows, 10 at a time.' }],
     api: [ui('Table', 'Tr', 'Td', 'SortableTh')],
+    guide: doc('tables', 'Table'),
     usage: [doc('tables', 'The rules')],
     accessibility: [doc('tables', 'Accessibility'), keys('Lists and tables')],
-    related: ['data-table', 'pagination'],
+    related: ['data-table', 'sticky-table', 'pagination'],
+  },
+  {
+    kind: 'component',
+    slug: 'sticky-table',
+    name: 'Sticky table',
+    description: 'The parts for a grid written by hand: headings and totals that stick, a pinned first column and rows drawn in steps.',
+    examples: [{ ref: 'tables:StickyTable', title: 'Monthly grid', note: 'Scroll the page and the table sideways; 40 rows, 15 at a time.' }],
+    api: [file('SideScrollArea.tsx', 'SideScrollArea'), file('SideScrollBar.tsx', 'SideScrollBar'), ui('LazyFooter')],
+    guide: doc('tables', 'Hand-built sticky tables'),
+    usage: [doc('tables', 'Hand-built sticky tables')],
+    accessibility: [doc('tables', 'Accessibility')],
+    related: ['table', 'data-table'],
   },
   {
     kind: 'component',
@@ -684,6 +760,7 @@ const COMPONENTS: ComponentPage[] = [
       { ref: 'navigation:StepsNarrow', title: 'Narrow', note: 'With Previous and Next, which skip the disabled step; and the label alone.' },
     ],
     api: [file('Stepper.tsx', 'Stepper', 'Step')],
+    guide: doc('stepper', 'Usage'),
     usage: [doc('stepper', 'Usage', 'Parts', 'Layouts', 'States', 'Narrow widths')],
     style: [doc('stepper', 'Motion')],
     accessibility: [doc('stepper', 'Accessibility')],
@@ -696,6 +773,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'The sections of a page; the chosen tab changes what the page shows.',
     examples: [{ ref: 'navigation:PageTabs', title: 'Tabs' }, { ref: 'navigation:TabVariants', title: 'Icons, disabled and small' }],
     api: [ui('Tabs')],
+    guide: doc('controls', 'Tabs'),
     usage: [doc('controls', 'Two meanings, two roles')],
     accessibility: [doc('controls', 'Keyboard'), keys('App-wide keys')],
     related: ['segmented-switch'],
@@ -707,6 +785,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'Text fields with their label, hint, error and optional mark.',
     examples: [{ ref: 'inputs:TextInput', title: 'Text field' }, { ref: 'inputs:FieldStates', title: 'Every state' }, { ref: 'inputs:TextareaField', title: 'Text area: hint, error and disabled' }],
     api: [ui('Field', 'Input', 'Textarea')],
+    guide: doc('controls', 'Text input'),
     related: ['select'],
   },
   {
@@ -716,6 +795,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'Light or dark: a sun that turns into a moon.',
     examples: [{ ref: 'extras:Theme', title: 'Theme switch' }],
     api: [file('ThemeSwitch.tsx', 'ThemeSwitch')],
+    guide: doc('dark-mode', 'The switch control'),
     usage: [doc('dark-mode', 'The switch control', 'The switch', 'Choices')],
     accessibility: [doc('dark-mode', 'Accessibility')],
     related: ['themes'],
@@ -728,6 +808,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'A short message after an action, at the bottom right, that goes away by itself.',
     examples: [{ ref: 'feedback:Toasts', title: 'Toasts', note: 'Success, error, warning, info, plain, with a description and with an action.' }],
     api: [],
+    guide: doc('status', 'Toast'),
     usage: [doc('status', 'Toast')],
     style: [doc('status', 'Motion')],
     accessibility: [doc('status', 'Accessibility')],
@@ -746,6 +827,7 @@ const COMPONENTS: ComponentPage[] = [
       { ref: 'feeds:WorkingDots', title: 'Dots', note: 'Read out only, and with the label shown.' },
     ],
     api: [file('Feed.tsx', 'FollowScroll', 'Entry', 'Dots')],
+    guide: doc('feeds', 'Feed'),
     usage: [doc('feeds', 'Follow scroll', 'Entry', 'Dots')],
     style: [doc('feeds', 'Motion')],
     accessibility: [doc('feeds', 'Accessibility')],
@@ -758,6 +840,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'A text field with a send button that grows with its text: a comment box, a note, a question to ask.',
     examples: [{ ref: 'feeds:SubmitFieldStates', title: 'Note and question', note: 'The note sends on ⌘Enter or Ctrl+Enter. Send the question to see Stop.' }],
     api: [file('SubmitField.tsx', 'SubmitField')],
+    guide: doc('feeds', 'Submit field'),
     usage: [doc('feeds', 'Submit field')],
     accessibility: [doc('feeds', 'Accessibility')],
     related: ['feed', 'text-input'],
@@ -769,6 +852,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'Text written in Markdown, shown in the app\'s type, also while it is still arriving.',
     examples: [{ ref: 'text:MarkdownText', title: 'Every element' }, { ref: 'text:StreamingText', title: 'Text that is still arriving', note: 'A caret follows the text until it is complete.' }],
     api: [file('Markdown.tsx', 'Markdown')],
+    guide: doc('text', 'Markdown'),
     usage: [doc('text', 'Markdown', 'Safety', 'Text that is still arriving')],
     accessibility: [doc('text', 'Accessibility')],
     related: ['feed', 'rich-text'],
@@ -780,6 +864,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'The steps of work that runs on its own, each with its status: an import, a checklist, a task in progress.',
     examples: [{ ref: 'details:ImportSteps', title: 'An import', note: 'Steps with content open to show more.' }, { ref: 'details:RunningSteps', title: 'Steps in progress' }],
     api: [file('StepList.tsx', 'StepList')],
+    guide: doc('step-list', 'Usage'),
     usage: [doc('step-list', 'Usage', 'States')],
     style: [doc('step-list', 'Motion')],
     accessibility: [doc('step-list', 'Accessibility')],
@@ -792,6 +877,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'A row of pills to pick from, with one Tab stop: suggestions, quick filters, saved searches.',
     examples: [{ ref: 'choices:ChipGroups', title: 'Actions and toggles' }],
     api: [file('Choices.tsx', 'ChipGroup')],
+    guide: doc('choices', 'Chip group'),
     usage: [doc('choices', 'Chip group')],
     accessibility: [doc('choices', 'Keyboard', 'Accessibility')],
     related: ['chip', 'option-group'],
@@ -803,6 +889,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'A question with a few explained answers, as radio or checkbox boxes; it can be asked once and lock.',
     examples: [{ ref: 'choices:OptionGroups', title: 'One answer and several' }, { ref: 'choices:AskedOnce', title: 'Asked once', note: 'Submit: the group shows the answer and locks.' }],
     api: [file('Choices.tsx', 'OptionGroup')],
+    guide: doc('choices', 'Option group'),
     usage: [doc('choices', 'Option group')],
     accessibility: [doc('choices', 'Keyboard', 'Accessibility')],
     related: ['segmented-switch', 'inline-confirmation'],
@@ -814,6 +901,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'A confirmation in the page rather than a dialog, for an action that was proposed rather than started.',
     examples: [{ ref: 'choices:InlineConfirmations', title: 'Danger and default', note: 'Delete waits for its promise; Send shows what it covers.' }],
     api: [file('Confirm.tsx', 'ConfirmInline')],
+    guide: doc('choices', 'Inline confirmation'),
     usage: [doc('choices', 'Inline confirmation')],
     accessibility: [doc('choices', 'Accessibility')],
     related: ['confirm-dialog'],
@@ -825,6 +913,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'The facts of one record as label and value pairs; in a card it is a record card.',
     examples: [{ ref: 'details:RecordCard', title: 'Record card' }],
     api: [file('Details.tsx', 'FieldList')],
+    guide: doc('details', 'Field list'),
     usage: [doc('details', 'Field list')],
     accessibility: [doc('details', 'Accessibility')],
     related: ['card', 'side-panel'],
@@ -836,6 +925,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'Links with where each one goes: related records, attachments, the sources of a summary.',
     examples: [{ ref: 'details:Links', title: 'Numbered sources and records' }],
     api: [file('Details.tsx', 'LinkList')],
+    guide: doc('details', 'Link list'),
     usage: [doc('details', 'Link list')],
     accessibility: [doc('details', 'Accessibility')],
     related: ['link', 'field-list'],
@@ -847,6 +937,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'Content behind a labeled toggle: advanced settings, raw data, the working behind an answer.',
     examples: [{ ref: 'details:Disclosures', title: 'Closed and open' }],
     api: [file('Details.tsx', 'Disclosure')],
+    guide: doc('details', 'Disclosure'),
     usage: [doc('details', 'Disclosure')],
     accessibility: [doc('details', 'Accessibility')],
     related: ['collapse'],
@@ -858,11 +949,23 @@ const COMPONENTS: ComponentPage[] = [
     description: 'Copies an id, a link or a text, and says it did.',
     examples: [{ ref: 'details:CopyButtons', title: 'Icon and labeled' }],
     api: [file('Details.tsx', 'CopyButton')],
+    guide: doc('details', 'Copy button'),
     usage: [doc('details', 'Copy button')],
     accessibility: [doc('details', 'Accessibility')],
     related: ['button'],
   },
 
+]
+
+/** The components of the frame, listed under App shell and navigation instead of Components. */
+const SHELL_SLUGS: readonly string[] = ['side-menu', 'header-navigation', 'breadcrumbs', 'account-menu', 'command-palette', 'shortcuts-dialog']
+const shellComponent = (slug: string): ComponentPage => COMPONENTS.find((c) => c.slug === slug)!
+
+/** The pages of App shell and navigation under their headings. */
+const SHELL_SECTIONS: readonly Section[] = [
+  { label: 'The frame', slugs: ['overview', 'layout', 'background'] },
+  { label: 'Navigation', slugs: ['side-menu', 'header-navigation', 'breadcrumbs'] },
+  { label: 'Account, search and keys', slugs: ['account-menu', 'command-palette', 'shortcuts-dialog'] },
 ]
 
 /** The component pages under headings of related components. A test checks that each page is under one heading. */
@@ -871,13 +974,13 @@ const COMPONENT_SECTIONS: readonly Section[] = [
   { label: 'Form inputs', slugs: ['text-input', 'select', 'multi-select', 'checkbox', 'switch', 'segmented-switch', 'file-input', 'color-input', 'rich-text', 'chip-group', 'option-group'] },
   { label: 'Feeds and text', slugs: ['feed', 'submit-field', 'markdown'] },
   { label: 'Dates', slugs: ['date-picker', 'date-range', 'month-switcher', 'slide-text'] },
-  { label: 'Tables', slugs: ['table', 'data-table', 'pagination'] },
+  { label: 'Tables', slugs: ['table', 'data-table', 'sticky-table', 'pagination'] },
   { label: 'Search and filter', slugs: ['search', 'filters', 'sort-and-group'] },
   { label: 'Numbers and charts', slugs: ['figure', 'stat', 'summary-bar', 'progress-bar', 'bar-list'] },
   { label: 'Labels and people', slugs: ['badge', 'chip', 'tag', 'kbd', 'avatar', 'person'] },
   { label: 'Feedback', slugs: ['notice', 'toast', 'loading', 'empty-state', 'error-state', 'step-list'] },
-  { label: 'Dialogs and panels', slugs: ['modal', 'confirm-dialog', 'inline-confirmation', 'side-panel', 'command-palette', 'shortcuts-dialog'] },
-  { label: 'Navigation', slugs: ['side-menu', 'header-navigation', 'account-menu', 'breadcrumbs', 'tabs', 'stepper'] },
+  { label: 'Dialogs and panels', slugs: ['modal', 'confirm-dialog', 'inline-confirmation', 'side-panel'] },
+  { label: 'Steps and tabs', slugs: ['tabs', 'stepper'] },
   { label: 'Layout', slugs: ['card', 'page-header', 'collapse', 'disclosure', 'field-list', 'link-list'] },
 ]
 
@@ -896,18 +999,30 @@ export const GROUPS: readonly Group[] = [
     label: 'Foundations',
     description: 'The tokens every component is built from: color, type, shape, elevation and motion.',
     pages: [
-      { kind: 'article', slug: 'color', name: 'Color', description: 'Every color token, its role, and its value in the light and dark themes.', body: 'color' },
-      { kind: 'article', slug: 'typography', name: 'Typography', description: 'Eight sizes and two families; weights 400, 500 and 600.', body: 'typography' },
-      { kind: 'article', slug: 'shape-and-elevation', name: 'Shape and elevation', description: 'Corner radii and shadows.', body: 'shape' },
-      { kind: 'article', slug: 'motion', name: 'Motion', description: 'How things move, and the animation classes of the base styles.', body: 'motion', docs: [{ file: 'motion-loading.md', sections: ['Principles', 'Page change', 'Month, tab and filter changes', 'Figures and charts', 'Table rows'] }] },
-      { kind: 'article', slug: 'themes', name: 'Themes', description: 'The light and dark themes and the rules that keep both readable.', docs: [{ file: 'dark-mode.md', sections: ['How it works', 'Colors', 'Background glow', 'Tokens for the cases a theme would otherwise break', 'Colors that come from data', 'Charts', 'Checks', 'Known gaps'] }] },
+      { kind: 'article', slug: 'color', name: 'Color', description: 'Every color token, its role, and its value in the light and dark themes.', guide: doc('foundations', 'Color'), body: 'color', examples: [{ ref: 'foundations:ColorTokens', title: 'Color tokens on a card' }] },
+      { kind: 'article', slug: 'typography', name: 'Typography', description: 'Eight sizes and two families; weights 400, 500 and 600.', guide: doc('foundations', 'Typography'), body: 'typography', examples: [{ ref: 'foundations:TypeScale', title: 'Type in a record header' }] },
+      { kind: 'article', slug: 'shape-and-elevation', name: 'Shape and elevation', description: 'Corner radii and shadows.', guide: doc('foundations', 'Shape and elevation'), body: 'shape', examples: [{ ref: 'foundations:Elevation', title: 'Corners and shadows' }] },
+      { kind: 'article', slug: 'motion', name: 'Motion', description: 'How things move, and the animation classes of the base styles.', guide: doc('motion-loading', 'Usage'), examples: [{ ref: 'navigation:SlidingText', title: 'Slide text' }, { ref: 'feedback:Skeletons', title: 'Skeletons' }], body: 'motion', docs: [{ file: 'motion-loading.md', sections: ['Principles', 'Page change', 'Month, tab and filter changes', 'Figures and charts', 'Table rows'] }] },
+      { kind: 'article', slug: 'themes', name: 'Themes', description: 'The light and dark themes and the rules that keep both readable.', guide: doc('dark-mode', 'Usage'), components: ['theme-switch'], examples: [{ ref: 'extras:Theme', title: 'Theme switch' }], docs: [{ file: 'dark-mode.md', sections: ['How it works', 'Colors', 'Background glow', 'Tokens for the cases a theme would otherwise break', 'Colors that come from data', 'Charts', 'Checks', 'Known gaps'] }] },
     ],
+  },
+  {
+    id: 'app-shell',
+    label: 'App shell and navigation',
+    description: 'The frame around every page: its layouts and background, the side menu and header bar, the account menu, search and keys.',
+    pages: [
+      { kind: 'article', slug: 'overview', name: 'Overview', description: 'What AppShell draws, its props and the menu items, and the reasons behind its design.', guide: doc('app-shell', 'Usage'), components: ['side-menu', 'header-navigation', 'breadcrumbs', 'account-menu', 'command-palette', 'shortcuts-dialog'], docs: [{ file: 'app-shell.md', sections: ['intro', 'Usage', 'Why this design', 'Sources'] }], examples: [{ ref: 'shell:SideMenu', title: 'App shell', note: 'The sample app in a frame. ⌘B or Ctrl+B in the frame folds the menu.' }] },
+      { kind: 'article', slug: 'layout', name: 'Layout', description: 'The six layouts of the frame: side menus, header bars and a header over a side menu.', guide: doc('app-shell', 'Layout'), components: ['side-menu', 'header-navigation'], docs: [{ file: 'app-shell.md', sections: ['Layout'] }], examples: [LAYOUT_EXAMPLE] },
+      { kind: 'article', slug: 'background', name: 'Background', description: 'What is drawn on the canvas behind the frame: a glow, plain, a wash, dots or a grid.', guide: doc('app-shell', 'Background'), components: ['side-menu', 'header-navigation'], docs: [{ file: 'app-shell.md', sections: ['Background'] }], examples: [BACKGROUND_EXAMPLE] },
+      ...SHELL_SLUGS.map(shellComponent),
+    ],
+    sections: SHELL_SECTIONS,
   },
   {
     id: 'components',
     label: 'Components',
     description: 'The shared components of the front end, each with its guidance, tokens, code and accessibility.',
-    pages: COMPONENTS,
+    pages: COMPONENTS.filter((c) => !SHELL_SLUGS.includes(c.slug)),
     sections: COMPONENT_SECTIONS,
   },
   {
@@ -915,36 +1030,13 @@ export const GROUPS: readonly Group[] = [
     label: 'Patterns',
     description: 'How components come together on a page.',
     pages: [
-      {
-        kind: 'article',
-        slug: 'app-shell',
-        name: 'App shell and navigation',
-        description: 'The six layouts of the frame: side menus, header bars and a header over a side menu; the account menu, search, the page area and the background behind it.',
-        docs: [{ file: 'app-shell.md', sections: ['intro', 'Layout', 'Background', 'Why this design'] }],
-        examples: [
-          {
-            ref: 'shell:SideMenu',
-            title: 'Layout',
-            note: 'AppShell\'s layout.',
-            variants: [
-              { ref: 'shell:SideMenu', label: 'Side menu', description: '"side"' },
-              { ref: 'shell:DockedMenu', label: 'Docked menu', description: '"side-docked"' },
-              { ref: 'shell:HeaderNavigation', label: 'Floating header', description: '"header"' },
-              { ref: 'shell:FullHeader', label: 'Full-width header', description: '"header-full"' },
-              { ref: 'shell:HeaderWithSidebar', label: 'Header and menu', description: '"header-side"' },
-              { ref: 'shell:HeaderWithSearch', label: 'Header and search', description: '"header-search"' },
-            ],
-          },
-          BACKGROUND_EXAMPLE,
-        ],
-      },
-      { kind: 'article', slug: 'page-layout', name: 'Page layout', description: 'Where each control sits on a page.', docs: [{ file: 'page-layout.md' }] },
-      { kind: 'article', slug: 'states', name: 'Empty, error and loading', description: 'What a page shows while it has nothing, fails or waits.', docs: [{ file: 'states.md', sections: ['intro', 'Order', 'Empty', 'Error', 'Loading', 'Why this design'] }], examples: [{ ref: 'feedback:EmptyStates', title: 'Empty states' }, { ref: 'feedback:ErrorStates', title: 'Error states' }] },
-      { kind: 'article', slug: 'filtering', name: 'Search, filter and sort', description: 'The toolbar of a list: search, Filters, Sort & group and the chips of what is on.', docs: [{ file: 'controls.md', sections: ['Search bar', 'Filters', 'Sort and group panel', 'Toolbar popover', 'Loading after a switch'] }], examples: [{ ref: 'navigation:Filters', title: 'Filters' }, { ref: 'navigation:SortAndGroup', title: 'Sort and group' }] },
-      { kind: 'article', slug: 'keyboard', name: 'Keyboard', description: 'The app-wide keys and the rules every key handler follows.', docs: [{ file: 'keyboard.md' }] },
-      { kind: 'article', slug: 'dashboard', name: 'Dashboard', description: 'A home page put together from cards, stats, progress and bar lists.', docs: [{ file: 'dashboard.md' }] },
-      { kind: 'article', slug: 'conversation', name: 'Conversation', description: 'A conversation made of the feed parts: entries, Markdown replies, suggestions and the submit field.', docs: [{ file: 'feeds.md', sections: ['In a conversation'] }], examples: [{ ref: 'feeds:Conversation', title: 'Conversation', note: 'Pick a question: the reply arrives a few characters at a time.' }] },
-      { kind: 'article', slug: 'data-visualization', name: 'Data visualization', description: 'Chart colors, donut, bars, bar list and the calendar.', docs: [{ file: 'data.md' }] },
+      { kind: 'article', slug: 'page-layout', name: 'Page layout', description: 'Where each control sits on a page.', guide: doc('page-layout', 'Usage'), components: ['page-header', 'search', 'filters', 'sort-and-group', 'data-table', 'side-panel'], examples: [{ ref: 'data:Header', title: 'Page header' }, { ref: 'tables:FullDataTable', title: 'List with its toolbar' }], docs: [{ file: 'page-layout.md' }] },
+      { kind: 'article', slug: 'states', name: 'Empty, error and loading', description: 'What a page shows while it has nothing, fails or waits.', guide: doc('states', 'Usage'), components: ['empty-state', 'error-state', 'loading'], docs: [{ file: 'states.md', sections: ['intro', 'Order', 'Empty', 'Error', 'Loading', 'Why this design'] }], examples: [{ ref: 'feedback:EmptyStates', title: 'Empty states' }, { ref: 'feedback:ErrorStates', title: 'Error states' }] },
+      { kind: 'article', slug: 'filtering', name: 'Search, filter and sort', description: 'The toolbar of a list: search, Filters, Sort & group and the chips of what is on.', guide: doc('controls', 'Search, filter and sort'), components: ['search', 'filters', 'sort-and-group', 'chip'], docs: [{ file: 'controls.md', sections: ['Search bar', 'Filters', 'Sort and group panel', 'Toolbar popover', 'Loading after a switch'] }], examples: [{ ref: 'navigation:Filters', title: 'Filters' }, { ref: 'navigation:SortAndGroup', title: 'Sort and group' }] },
+      { kind: 'article', slug: 'keyboard', name: 'Keyboard', description: 'The app-wide keys and the rules every key handler follows.', guide: doc('keyboard', 'Usage'), components: ['kbd', 'shortcuts-dialog', 'command-palette'], examples: [{ ref: 'shell:Shortcuts', title: 'Shortcuts dialog' }, { ref: 'actions:KeyHints', title: 'Key hints' }], docs: [{ file: 'keyboard.md' }] },
+      { kind: 'article', slug: 'dashboard', name: 'Dashboard', description: 'A home page put together from cards, stats, progress and bar lists.', guide: doc('dashboard', 'Usage'), components: ['card', 'stat', 'figure', 'progress-bar', 'bar-list'], examples: [{ ref: 'data:Stats', title: 'Stats' }, { ref: 'data:CardStates', title: 'Card states' }, { ref: 'data:ProgressBar', title: 'Progress' }, { ref: 'data:RankedBars', title: 'Bar list' }], docs: [{ file: 'dashboard.md' }] },
+      { kind: 'article', slug: 'conversation', name: 'Conversation', description: 'A conversation made of the feed parts: entries, Markdown replies, suggestions and the submit field.', guide: doc('feeds', 'In a conversation'), components: ['feed', 'markdown', 'submit-field', 'chip-group'], docs: [{ file: 'feeds.md', sections: ['In a conversation'] }], examples: [{ ref: 'feeds:Conversation', title: 'Conversation', note: 'Pick a question: the reply arrives a few characters at a time.' }] },
+      { kind: 'article', slug: 'data-visualization', name: 'Data visualization', description: 'Chart colors, donut, bars, bar list, tags and dots.', guide: doc('data', 'Usage'), components: ['bar-list', 'tag', 'progress-bar', 'stat'], examples: [{ ref: 'data:RankedBars', title: 'Bar list' }, { ref: 'data:GraphTones', title: 'Graph tones' }, { ref: 'data:Dots', title: 'Dots' }], docs: [{ file: 'data.md' }] },
     ],
   },
   {
@@ -952,8 +1044,8 @@ export const GROUPS: readonly Group[] = [
     label: 'Agents',
     description: 'Connecting an agent that speaks AG-UI, and the components it can show in its replies.',
     pages: [
-      { kind: 'article', slug: 'ag-ui', name: 'AG-UI', description: 'An agent that speaks AG-UI, drawn with these components: replies, tool calls, plans and questions.', docs: [{ file: 'agents.md', sections: ['intro', 'Setup', 'How a reply is drawn', 'Accessibility', 'Why this design', 'Sources'] }], examples: [{ ref: 'agent:AgentConversation', title: 'A scripted agent', note: 'A local agent answers from a script, as a stream of AG-UI events. Try each question; the replies offer more.' }] },
-      { kind: 'article', slug: 'catalog', name: 'Component catalog', description: 'The components an agent can show, as AG-UI tools, and how to add an app\'s own.', docs: [{ file: 'agents.md', sections: ['Catalog'] }], examples: [
+      { kind: 'article', slug: 'ag-ui', name: 'AG-UI', description: 'An agent that speaks AG-UI, drawn with these components: replies, tool calls, plans and questions.', guide: doc('agents', 'Usage'), components: ['feed', 'markdown', 'submit-field', 'step-list', 'option-group'], docs: [{ file: 'agents.md', sections: ['intro', 'Setup', 'How a reply is drawn', 'Accessibility', 'Why this design', 'Sources'] }], examples: [{ ref: 'agent:AgentConversation', title: 'A scripted agent', note: 'A local agent answers from a script, as a stream of AG-UI events. Try each question; the replies offer more.' }] },
+      { kind: 'article', slug: 'catalog', name: 'Component catalog', description: 'The components an agent can show, as AG-UI tools, and how to add an app\'s own.', guide: doc('agents', 'Catalog'), components: ['stat', 'table', 'field-list', 'notice', 'option-group'], docs: [{ file: 'agents.md', sections: ['Catalog'] }], examples: [
         {
           ref: 'agent:FigureTools',
           title: 'Every tool',
@@ -967,8 +1059,8 @@ export const GROUPS: readonly Group[] = [
         },
         { ref: 'agent:OwnTool', title: 'An app\'s own tool', note: 'show_order is added to the default catalog and draws the app\'s own record card.' },
       ] },
-      { kind: 'article', slug: 'activities', name: 'Activities', description: 'Plans and searches the agent sends as progress, and how each type is drawn.', docs: [{ file: 'agents.md', sections: ['Activities'] }], examples: [{ ref: 'agent:OwnActivity', title: 'An app\'s own activity type', note: 'IMPORT is drawn as a progress bar that follows the agent\'s deltas.' }] },
-      { kind: 'article', slug: 'custom-layout', name: 'Building another layout', description: 'The hook, the reducer and the parts, for a conversation laid out another way.', docs: [{ file: 'agents.md', sections: ['Building another layout', 'Layouts'] }], examples: [
+      { kind: 'article', slug: 'activities', name: 'Activities', description: 'Plans and searches the agent sends as progress, and how each type is drawn.', guide: doc('agents', 'Activities'), components: ['step-list', 'progress-bar'], docs: [{ file: 'agents.md', sections: ['Activities'] }], examples: [{ ref: 'agent:OwnActivity', title: 'An app\'s own activity type', note: 'IMPORT is drawn as a progress bar that follows the agent\'s deltas.' }] },
+      { kind: 'article', slug: 'custom-layout', name: 'Building another layout', description: 'The hook, the reducer and the parts, for a conversation laid out another way.', guide: doc('agents', 'Building another layout'), components: ['side-panel', 'modal', 'submit-field', 'feed'], docs: [{ file: 'agents.md', sections: ['Building another layout', 'Layouts'] }], examples: [
         { ref: 'agent:AssistantPanel', title: 'Beside a list', note: 'AgentChat in an inline SidePanel next to the page\'s content. Close it and open it again from the card.' },
         { ref: 'agent:AssistantSheet', title: 'In a sheet', note: 'Opened from a button, over the page, for narrow screens or pages without room.' },
         { ref: 'agent:AskBox', title: 'One answer in a card', note: 'useAgent with a SubmitField and the latest answer only, for a dashboard. The working (plans, reasoning) is left out.' },
@@ -997,14 +1089,37 @@ export const findPage = (group: string, slug: string): { group: Group; page: Pag
   return g && page ? { group: g, page } : null
 }
 
-/** The address of a page, and of a tab of a component page. */
-export const pagePath = (group: string, slug: string, tab?: TabId): string => `/${group}/${slug}${tab && tab !== 'usage' ? `/${tab}` : ''}`
+/** The address of a page. */
+export const pagePath = (group: string, slug: string): string => `/${group}/${slug}`
+
+/** The sections that the tabs of a component page (removed) became, so their old addresses open the page there. */
+export const OLD_TABS: Readonly<Record<string, string>> = { usage: '', style: 'tokens', code: 'code-examples', accessibility: 'accessibility' }
 
 /** Where a component page lives, by slug, for "Related" links. */
 export const componentBySlug = (slug: string): ComponentPage | undefined => COMPONENTS.find((c) => c.slug === slug)
 
-/** The page that shows a doc, for links between docs. */
-export function pageForDoc(path: string): string | null {
+/** The address of a component page, in whichever group lists it. */
+export const componentPath = (slug: string): string => pagePath(SHELL_SLUGS.includes(slug) ? 'app-shell' : 'components', slug)
+
+/** Pages that moved to App shell and navigation, by their old group and slug, so old links still open them. */
+export const MOVED: Readonly<Record<string, string>> = {
+  'patterns/app-shell': pagePath('app-shell', 'overview'),
+  ...Object.fromEntries(SHELL_SLUGS.map((slug) => [`components/${slug}`, pagePath('app-shell', slug)])),
+}
+
+/** The page that shows a doc, for links between docs; with an anchor, the page that shows that section of it. */
+export function pageForDoc(path: string, anchor?: string): string | null {
+  if (anchor) {
+    const names = (p: Page): DocRef[] => (p.kind === 'component' ? [p.guide, ...(p.usage ?? [])] : [...(p.guide ? [p.guide] : []), ...(p.docs ?? [])])
+    // The page whose guide is the section, then any page that shows it
+    for (const pick of [(p: Page) => (p.guide ? [p.guide] : []), names]) {
+      for (const g of GROUPS) {
+        for (const p of g.pages) {
+          if (pick(p).some((r) => r.file === path && r.sections?.some((s) => slugify(s) === anchor))) return pagePath(g.id, p.slug)
+        }
+      }
+    }
+  }
   for (const g of GROUPS) {
     for (const p of g.pages) {
       const refs = p.kind === 'component' ? [...(p.usage ?? [])] : [...(p.docs ?? [])]

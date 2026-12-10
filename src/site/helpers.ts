@@ -5,8 +5,9 @@ import { pageForDoc, type ApiRef } from './registry'
 export const resolveDocLink: LinkResolver = (href) => {
   const md = /^(?:\.\.?\/)*(?:docs\/)?([\w-]+\.md)(#.*)?$/.exec(href)
   if (md) {
-    const to = pageForDoc(md[1] ?? '')
-    if (to) return { to }
+    const anchor = md[2]?.slice(1)
+    const to = pageForDoc(md[1] ?? '', anchor)
+    if (to) return { to: anchor ? `${to}#${anchor}` : to }
   }
   return { href }
 }

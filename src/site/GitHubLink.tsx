@@ -1,3 +1,4 @@
+import { ButtonAnchor } from 'drawingbook-react'
 import { useEffect, useState } from 'react'
 import { Star } from 'lucide-react'
 
@@ -47,7 +48,7 @@ export function GitHubLink() {
   const stars = useStars()
   const label = stars === null ? 'Drawing Book on GitHub' : `Drawing Book on GitHub, ${stars} ${stars === 1 ? 'star' : 'stars'}`
   return (
-    <a href={REPO_URL} target="_blank" rel="noreferrer" aria-label={label} title={label} className="flex h-9 flex-none items-center gap-2 rounded-item px-2 text-sm text-ink-2 no-underline hover:bg-hover hover:text-ink">
+    <ButtonAnchor variant="ghost" href={REPO_URL} target="_blank" rel="noreferrer" aria-label={label} title={label}>
       <GitHubMark className="size-5" />
       {stars !== null && (
         <span className="flex items-center gap-1 tabular-nums" aria-hidden>
@@ -55,6 +56,6 @@ export function GitHubLink() {
           {compact.format(stars)}
         </span>
       )}
-    </a>
+    </ButtonAnchor>
   )
 }

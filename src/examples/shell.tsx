@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Boxes, Search } from 'lucide-react'
-import { AccountMenu, Brand, Button, CommandPalette, IconButton, Kbd, RailTip, SearchButton, ShortcutsDialog, navPages, setShortcutsOpen } from 'drawingbook-react'
+import { AccountMenu, Brand, Button, CommandPalette, IconButton, Kbd, RailTip, SearchButton, ShortcutsDialog, navPages, setShortcutsOpen, useCommandSearch, type CommandGroup } from 'drawingbook-react'
 import ShellFrame from '../site/ShellFrame'
 import { ACCOUNT_ITEMS, BRAND, MANY_PAGES, RECORDS, USER } from '../sample'
 
@@ -83,6 +83,34 @@ export function Palette() {
       <span className="flex items-center gap-1 text-sm text-muted">or press <Kbd>⌘</Kbd><Kbd>K</Kbd></span>
       <CommandPalette open={open} onOpenChange={setOpen} groups={[{ heading: 'Pages', items: pages }, ...RECORDS]} placeholder="Search pages, people and teams…" />
     </div>
+  )
+}
+
+// A stand-in for a server: 2,000 orders, searched after a short wait
+const ORDERS = Array.from({ length: 2000 }, (_, i) => ({ id: String(10001 + i), amount: ((i * 7919) % 90000) / 100 + 10 }))
+async function searchOrders(text: string, signal: AbortSignal): Promise<CommandGroup[]> {
+  await new Promise((resolve) => setTimeout(resolve, 600))
+  if (signal.aborted) return []
+  const matches = ORDERS.filter((o) => o.id.includes(text)).slice(0, 8)
+  return [{ heading: 'Orders', items: matches.map((o) => ({ id: o.id, label: `Order ${o.id}`, hint: `$${o.amount.toFixed(2)}`, to: `/orders/${o.id}` })) }]
+}
+
+export function LoadedPalette() {
+  const [open, setOpen] = useState(false)
+  const search = useCommandSearch(searchOrders)
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Search orders</Button>
+      <CommandPalette
+        open={open}
+        onOpenChange={setOpen}
+        groups={[{ heading: 'Pages', items: pages }, ...search.groups]}
+        onSearchChange={search.onSearchChange}
+        loading={search.loading}
+        placeholder="Search pages, or an order number such as 1042…"
+        hotkey={false}
+      />
+    </>
   )
 }
 
