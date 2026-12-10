@@ -1,6 +1,6 @@
 import { StrictMode, useCallback, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { AppShell, ConfirmHost, LiveAnnouncer, RoutingProvider, type LinkProps } from 'drawingbook-react'
+import { AppShell, ConfirmHost, LiveAnnouncer, RoutingProvider, type LinkProps } from '@sarvika/drawingbook'
 import { ACCOUNT_ITEMS, BRAND, FEW_PAGES, GO_TO, MANY_PAGES, RECORDS, SOME_PAGES, USER } from '../sample'
 import { memoryStorage, shellOptions } from './options'
 import SamplePage from './SamplePage'

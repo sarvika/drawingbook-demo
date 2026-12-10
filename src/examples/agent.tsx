@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Plus, Sparkles } from 'lucide-react'
-import { Badge, Button, Card, Disclosure, Dots, FieldList, IconButton, Markdown, Progress, Select, SidePanel, SubmitField, Table, Tabs, Td, Tr } from 'drawingbook-react'
-import { AgentChat, ToolCallView, defaultActivities, defaultCatalog, defineTool, useAgent, type ActivityRenderer } from 'drawingbook-react/ag-ui'
+import { Badge, Button, Card, Disclosure, Dots, FieldList, IconButton, Markdown, Progress, Select, SidePanel, SubmitField, Table, Tabs, Td, Tr } from '@sarvika/drawingbook'
+import { AgentChat, ToolCallView, defaultActivities, defaultCatalog, defineTool, useAgent, type ActivityRenderer } from '@sarvika/drawingbook/ag-ui'
 import type { Message } from '@ag-ui/client'
 import { ORDER_RECORDS, PAST_CONVERSATIONS, ScriptedAgent } from '../sampleAgent'
 

@@ -1,4 +1,4 @@
-// The design docs of drawingbook-react (its docs/*.md), so the site shows the same guidance the package holds.
+// The design docs of @sarvika/drawingbook (its docs/*.md), so the site shows the same guidance the package holds.
 import { LIBRARY } from './meta'
 
 /** The docs by their file name, such as "buttons.md" or "keyboard.md". */

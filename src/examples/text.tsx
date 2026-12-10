@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Button, Markdown } from 'drawingbook-react'
+import { Button, Markdown } from '@sarvika/drawingbook'
 
 const NOTES = `## Release notes
 

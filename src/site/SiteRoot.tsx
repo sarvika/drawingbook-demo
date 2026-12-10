@@ -1,5 +1,5 @@
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router'
-import { ConfirmHost, LiveAnnouncer, RoutingProvider, Toaster } from 'drawingbook-react'
+import { ConfirmHost, LiveAnnouncer, RoutingProvider, Toaster } from '@sarvika/drawingbook'
 import SiteLayout from './SiteLayout'
 import { NotFound } from './PageView'
 

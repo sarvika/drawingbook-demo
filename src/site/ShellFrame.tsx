@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { cx, useTheme } from 'drawingbook-react'
+import { cx, useTheme } from '@sarvika/drawingbook'
 import { shellUrl, type ShellOptions } from '../shell/options'
 import { useFullScreen } from './fullScreen'
 

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { TOKENS } from './themeTokens'
 import { CodeBlock, Markdown, type LinkResolver } from './markdown'
 import { themeValues } from './themeTokens'
-import { Button, Card, SectionHeading, Table, Td, Tr, cx } from 'drawingbook-react'
+import { Button, Card, SectionHeading, Table, Td, Tr, cx } from '@sarvika/drawingbook'
 import { ColorCode } from './ColorCode'
 import { ADDING, ADDING_NOTE, COLOR_INTRO, CORNERS_NOTE, ELEVATION_NOTE, MOTION, MOTION_NOTE, SOURCES, TYPE_SCALE_NOTE, groupTitle } from './articleText'
 

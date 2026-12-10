@@ -12,7 +12,7 @@ import { hasColor } from './colors'
 import { DARK, TOKENS, themeValues } from './themeTokens'
 import { tokensUsed, type TokenUse } from '../tokens'
 import type { ApiRef, ExampleRef } from './registry'
-import { Button, Card, RoutingProvider, SectionHeading, Table, Tabs, Td, Tr, cx, toast, type LinkProps } from 'drawingbook-react'
+import { Button, Card, RoutingProvider, SectionHeading, Table, Tabs, Td, Tr, cx, toast, type LinkProps } from '@sarvika/drawingbook'
 import { FullScreenContext, enterPageFullScreen, exitPageFullScreen } from './fullScreen'
 
 /** Sections of the docs, under the page's own headings. */

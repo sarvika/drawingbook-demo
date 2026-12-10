@@ -158,7 +158,7 @@ function codeExamples(examples: readonly ExampleRef[], api: readonly ApiRef[] = 
 
   const parts = ['## Code examples']
   if (api.length > 0) {
-    parts.push('From the package, after `npm install drawingbook-react`. Import the styles once, too: see About.', code(importLines(api)))
+    parts.push('From the package, after `npm install @sarvika/drawingbook`. Import the styles once, too: see About.', code(importLines(api)))
   }
 
   parts.push(examples.map((ex) => exampleBlock(ex, 3)).join('\n\n'))
@@ -281,7 +281,7 @@ function homeMarkdown(): string {
   return finish(
     [
       '# Drawing Book',
-      `> The tokens, components and patterns of drawingbook-react ${LIBRARY.version}, with their code and the guidance from the design docs.`,
+      `> The tokens, components and patterns of @sarvika/drawingbook ${LIBRARY.version}, with their code and the guidance from the design docs.`,
       'Every page of this site is also served as Markdown at its address with `.md` added. Each page starts with its components, when to use them, code examples and do\'s and don\'ts.',
       ...groups,
       demote(docMarkdown({ file: 'README.md', sections: ['Principles'] }), 0),
@@ -293,8 +293,8 @@ function homeMarkdown(): string {
 function llmsTxt(): string {
   return [
     '# Drawing Book',
-    `> Drawing Book is drawingbook-react ${LIBRARY.version}, a React design system for work apps: design tokens, components and patterns. Each page below is the Markdown version of a page of the documentation site, with its guidance, example code, props and tokens.`,
-    `Install with \`npm install drawingbook-react\`. Start with [About](${markdownUrl(pagePath('getting-started', 'about'))}) for the principles and setup.`,
+    `> Drawing Book is @sarvika/drawingbook ${LIBRARY.version}, a React design system for work apps: design tokens, components and patterns. Each page below is the Markdown version of a page of the documentation site, with its guidance, example code, props and tokens.`,
+    `Install with \`npm install @sarvika/drawingbook\`. Start with [About](${markdownUrl(pagePath('getting-started', 'about'))}) for the principles and setup.`,
     ...GROUPS.map((g) => [`## ${g.label}`, g.pages.map((p) => `- [${p.name}](${markdownUrl(pagePath(g.id, p.slug))}): ${p.description}`).join('\n')].join('\n\n')),
   ].join('\n\n') + '\n'
 }

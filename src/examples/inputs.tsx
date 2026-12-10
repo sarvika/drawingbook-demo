@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ColorInput, Field, FileInput, Input, PRESET_COLORS, SearchInput, Select, Textarea, DateInput, MonthPicker, DateRangeField, MultiSelect, CheckBox, Switch, monthLabel } from 'drawingbook-react'
+import { ColorInput, Field, FileInput, Input, PRESET_COLORS, SearchInput, Select, Textarea, DateInput, MonthPicker, DateRangeField, MultiSelect, CheckBox, Switch, monthLabel } from '@sarvika/drawingbook'
 
 export function TextInput() {
   const [name, setName] = useState('Website relaunch')

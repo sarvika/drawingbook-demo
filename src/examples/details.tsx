@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Code2 } from 'lucide-react'
-import { Badge, Button, Card, CopyButton, Disclosure, FieldList, LinkList, StepList, type StepListItem } from 'drawingbook-react'
+import { Badge, Button, Card, CopyButton, Disclosure, FieldList, LinkList, StepList, type StepListItem } from '@sarvika/drawingbook'
 
 export function RecordCard() {
   return (

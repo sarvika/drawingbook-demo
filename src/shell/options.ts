@@ -1,4 +1,4 @@
-import type { ShellBackground, ShellLayout, ShellWidth } from 'drawingbook-react'
+import type { ShellBackground, ShellLayout, ShellWidth } from '@sarvika/drawingbook'
 
 const LAYOUTS: readonly ShellLayout[] = ['auto', 'side', 'side-docked', 'header', 'header-full', 'header-side', 'header-search']
 const BACKGROUNDS: readonly ShellBackground[] = ['glow', 'plain', 'wash', 'dots', 'grid']

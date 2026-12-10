@@ -91,7 +91,7 @@ describe('Drawing Book', () => {
   it('lists the import, the examples with code and the props', () => {
     renderSite('/components/button')
 
-    expect(codeBlocks()).toContain("import { Button, IconButton } from 'drawingbook-react'")
+    expect(codeBlocks()).toContain("import { Button, IconButton } from '@sarvika/drawingbook'")
     expect(screen.getByRole('heading', { level: 3, name: 'Button' })).toBeInTheDocument()
     expect(screen.getAllByRole('cell', { name: 'variant' }).length).toBeGreaterThan(0)
     expect(screen.getAllByText(/ButtonHTMLAttributes<HTMLButtonElement>/).length).toBeGreaterThan(0)

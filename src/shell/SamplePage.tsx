@@ -1,5 +1,5 @@
 import { CircleDollarSign, Inbox, Users } from 'lucide-react'
-import { Card, PageHeader, SkeletonShape, Stat, Table, Td, Tr, isActiveItem, navPages, type NavSection, type ShellWidth } from 'drawingbook-react'
+import { Card, PageHeader, SkeletonShape, Stat, Table, Td, Tr, isActiveItem, navPages, type NavSection, type ShellWidth } from '@sarvika/drawingbook'
 
 const ROWS = [
   { team: 'North', orders: '412', revenue: '$18,400' },

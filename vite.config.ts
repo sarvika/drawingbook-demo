@@ -60,7 +60,7 @@ function pageFiles(): Plugin {
   }
 }
 
-// Two pages: the site (index.html) and the app shell preview it shows in frames (shell.html). drawingbook-react is
+// Two pages: the site (index.html) and the app shell preview it shows in frames (shell.html). @sarvika/drawingbook is
 // linked from ../drawingbook-react, which has its own node_modules; dedupe keeps one copy of React and the libraries
 // the components share with the site. Pages have real paths (/components/select), so the base is absolute: BASE_PATH
 // sets it for a site served under a path, such as a GitHub Pages project site (/drawingbook-demo/).

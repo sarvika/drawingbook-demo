@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { CalendarDays, FolderKanban, LayoutList, Users } from 'lucide-react'
-import { Pagination, Segmented, Tabs, MonthTabs, Breadcrumbs, SortGroup, FiltersMenu, FilterChips, type FilterField, AppliedFilters, FilterSummary, PillRow, SlideText, toast, Stepper, Step, Button, Field, Input, Badge } from 'drawingbook-react'
+import { Pagination, Segmented, Tabs, MonthTabs, Breadcrumbs, SortGroup, FiltersMenu, FilterChips, type FilterField, AppliedFilters, FilterSummary, PillRow, SlideText, toast, Stepper, Step, Button, Field, Input, Badge } from '@sarvika/drawingbook'
 
 export function SegmentedSwitch() {
   const [group, setGroup] = useState('teams')

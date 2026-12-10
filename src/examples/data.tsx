@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { AlertTriangle, CircleDollarSign, Download, Inbox, Plus } from 'lucide-react'
-import { Avatar, AvatarStack, BarList, Breadcrumbs, Button, Card, Collapse, Dot, Figure, PRESET_COLORS, PageHeader, Person, PersonList, PersonTag, Progress, ProgressNote, SectionHeading, Segmented, SidePanel, Skeleton, Stat, StatArea, StatCells, StatColumns, StatDots, StatSegments, SummaryBar, Tag, TextLink, toast } from 'drawingbook-react'
+import { Avatar, AvatarStack, BarList, Breadcrumbs, Button, Card, Collapse, Dot, Figure, PRESET_COLORS, PageHeader, Person, PersonList, PersonTag, Progress, ProgressNote, SectionHeading, Segmented, SidePanel, Skeleton, Stat, StatArea, StatCells, StatColumns, StatDots, StatSegments, SummaryBar, Tag, TextLink, toast } from '@sarvika/drawingbook'
 import { PEOPLE, TEAMS } from '../sample'
 
 const NAMES = PEOPLE.map((p) => p.name).concat(['Barbara Liskov', 'Donald Knuth'])

@@ -1,4 +1,4 @@
-# Builds the site and publishes it to GitHub Pages. The site depends on drawingbook-react through
+# Builds the site and publishes it to GitHub Pages. The site depends on @sarvika/drawingbook through
 # file:../drawingbook-react, so the library repository is checked out next to it and built first. The library
 # repository is private: DRAWINGBOOK_DEPLOY_KEY holds the private half of a read-only deploy key added to
 # sarvika/drawingbook.
