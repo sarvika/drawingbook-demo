@@ -10,7 +10,7 @@ import { useFullScreen } from './fullScreen'
  * fixed width, the app is drawn `desktopWidth` (1200px) wide and scaled down to the width of the page, so it shows its desktop layout.
  * In a full-screen example it fills the screen; on a screen at least `desktopWidth` wide it is drawn at its real size.
  */
-export default function ShellFrame({ pages = 'many', layout = 'auto', background = 'glow', pageWidth = 'fluid', content = 'dashboard', collapsed = false, page = '/reports', width, desktopWidth = 1200, height = 560, title }: Partial<Omit<ShellOptions, 'theme'>> & {
+export default function ShellFrame({ pages = 'many', layout = 'auto', background = 'glow', pageWidth = 'fluid', content = 'dashboard', bare = false, collapsed = false, page = '/reports', width, desktopWidth = 1200, height = 560, title }: Partial<Omit<ShellOptions, 'theme'>> & {
   /** A fixed width in pixels, for a phone; the full width, scaled, without it. */
   width?: number
   /** The width the app is drawn at without `width`, before it is scaled to the page: 1200px, or wider to show the page width modes. */
@@ -41,7 +41,7 @@ export default function ShellFrame({ pages = 'many', layout = 'auto', background
     >
       <iframe
         key={theme}
-        src={shellUrl({ pages, layout, background, pageWidth, content, collapsed, page, theme })}
+        src={shellUrl({ pages, layout, background, pageWidth, content, bare, collapsed, page, theme })}
         title={title}
         className="block origin-top-left border-0"
         style={{ width: inner, height: shown / scale, transform: scale < 1 ? `scale(${scale})` : undefined }}

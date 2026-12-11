@@ -32,6 +32,46 @@ export function HeaderWithSearch() {
   return <ShellFrame title="Header with search" layout="header-search" pages="some" page="/orders" height={460} />
 }
 
+export function SignIn() {
+  return <ShellFrame title="Sign-in page" content="sign-in" height={600} />
+}
+
+export function SignInPhone() {
+  return <ShellFrame title="Sign-in page at phone width" content="sign-in" width={390} height={700} />
+}
+
+export function SplitSignIn() {
+  return <ShellFrame title="Sign-in beside a panel" content="split" height={600} />
+}
+
+export function SplitSignInPhone() {
+  return <ShellFrame title="Sign-in beside a panel, at phone width" content="split" width={390} height={700} />
+}
+
+export function SignUp() {
+  return <ShellFrame title="Sign-up page with a grid" content="sign-up" height={660} />
+}
+
+export function BareSignIn() {
+  return <ShellFrame title="Sign-in page without the top and bottom rows" content="sign-in" bare height={600} />
+}
+
+export function BareNotFound() {
+  return <ShellFrame title="Page not found without the top and bottom rows" content="not-found" bare height={600} />
+}
+
+export function BareOnboarding() {
+  return <ShellFrame title="Onboarding without the top and bottom rows" content="onboarding" bare height={600} />
+}
+
+export function SignInDots() {
+  return <ShellFrame title="Sign-in page on the dots background" content="sign-in" background="dots" height={600} />
+}
+
+export function FramelessLayout() {
+  return <ShellFrame title="Frameless layout" layout="frameless" pages="many" page="/reports" content="article" pageWidth="narrow" />
+}
+
 export function GlowBackground() {
   return <ShellFrame title="Glow background" layout="side" pages="many" page="/reports" />
 }
