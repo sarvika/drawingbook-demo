@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ThemeSwitch } from '@sarvika/drawingbook'
+import { Grid, Surface, ThemeSwitch } from '@sarvika/drawingbook'
 import { RichEditor, RichView, toBody } from '@sarvika/drawingbook/rich-text'
 
 const NOTE = JSON.stringify({
@@ -13,10 +13,10 @@ const NOTE = JSON.stringify({
 export function RichText() {
   const [body, setBody] = useState(NOTE)
   return (
-    <div className="grid gap-5 lg:grid-cols-2">
+    <Grid span={{ lg: 6 }}>
       <RichEditor body={NOTE} onReady={(editor) => editor.on('update', () => setBody(toBody(editor)))} />
-      <div className="rounded-control bg-panel p-3 ring-1 ring-line"><RichView body={body} /></div>
-    </div>
+      <Surface tone="panel" elevation="none" radius="control" outline padding={3}><RichView body={body} /></Surface>
+    </Grid>
   )
 }
 

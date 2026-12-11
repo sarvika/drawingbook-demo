@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
-import { AspectRatio, Badge, BarList, Button, Card, Column, Field, Figure, Grid, Heading, IconButton, Input, Progress, Segmented, Select, Stack, Stat, StatArea, Switch, Text, Textarea } from '@sarvika/drawingbook'
-import { Check, Download, Ellipsis, Package, Pencil } from 'lucide-react'
+import { AspectRatio, Badge, ListButton, BarList, Button, Card, Column, Field, Figure, Grid, Heading, Icon, IconButton, Input, Progress, Segmented, Select, Stack, Stat, StatArea, Surface, Switch, Text, Textarea } from '@sarvika/drawingbook'
+import { Check, Download, Ellipsis, Package, Pencil, Plus } from 'lucide-react'
 
 const WIDTHS = [
   { value: '420px', label: 'Small' },
@@ -13,18 +13,18 @@ function Area({ children }: { children: (showColumns: boolean) => ReactNode }) {
   const [width, setWidth] = useState('100%')
   const [show, setShow] = useState(true)
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-4">
+    <Stack gap={4}>
+      <Stack direction="row" wrap gap={4}>
         <Segmented size="sm" label="Area width" value={width} onChange={setWidth} options={WIDTHS} />
-        <span className="flex items-center gap-2 text-sm text-muted"><Switch on={show} onChange={setShow} label="Show columns" />Show columns</span>
-      </div>
-      <div className="transition-[max-width] duration-300" style={{ maxWidth: width }}>{children(show)}</div>
-    </div>
+        <Stack direction="row"><Switch on={show} onChange={setShow} label="Show columns" /><Text size="sm" tone="muted">Show columns</Text></Stack>
+      </Stack>
+      <Stack maxWidth={width}>{children(show)}</Stack>
+    </Stack>
   )
 }
 
 const Cell = ({ children }: { children: ReactNode }) => (
-  <div className="rounded-control bg-surface px-3 py-2 text-sm text-ink-2 shadow-card">{children}</div>
+  <Surface radius="control" padding={2}><Text size="sm" tone="ink-2">{children}</Text></Surface>
 )
 
 export function GridSpans() {
@@ -64,7 +64,7 @@ export function GridDashboard() {
           <Progress value={0.7} label="Shipped" />
         </Card>
         <Card title="Teams">
-          <p className="text-sm text-muted">Website, Mobile and Support each closed more tasks than last week.</p>
+          <Text as="p" size="sm" tone="muted">Website, Mobile and Support each closed more tasks than last week.</Text>
         </Card>
       </Column>
     </Grid>
@@ -122,10 +122,10 @@ export function GridCondensed() {
     <Grid mode="condensed">
       {tiles.map(([label, value]) => (
         <Column key={label} span={{ sm: 2, md: 4, lg: 3 }}>
-          <div className="flex flex-col gap-1">
-            <span className="text-xs text-subtle">{label}</span>
+          <Stack gap={1}>
+            <Text size="xs" tone="subtle">{label}</Text>
             <Figure value={value} />
-          </div>
+          </Stack>
         </Column>
       ))}
     </Grid>
@@ -138,7 +138,7 @@ export function AspectRatios() {
       {(['1:1', '4:3', '16:9'] as const).map((ratio) => (
         <Column key={ratio} span={{ md: 4, lg: 4 }}>
           <AspectRatio ratio={ratio}>
-            <div className="grid place-items-center rounded-float bg-accent-soft text-sm font-medium text-accent-ink">{ratio}</div>
+            <Surface tone="accent" elevation="none" align="center" justify="center"><Text size="sm" weight="medium">{ratio}</Text></Surface>
           </AspectRatio>
         </Column>
       ))}
@@ -156,7 +156,7 @@ export function StackDirections() {
       <Stack direction="row">
         <Button size="sm">Cancel</Button>
         <Button size="sm" variant="primary">Save</Button>
-        <Button><Download className="size-4" aria-hidden />Export</Button>
+        <Button icon={Download}>Export</Button>
       </Stack>
     </Stack>
   )
@@ -167,13 +167,13 @@ export function StackTitleRow() {
     <Card>
       <Stack direction="row" justify="between">
         <Stack direction="row">
-          <Package className="size-4 text-subtle" aria-hidden />
+          <Icon icon={Package} tone="subtle" />
           <Heading level={2}>Order 1042</Heading>
           <Badge tone="green" icon={Check}>Paid</Badge>
         </Stack>
         <Stack direction="row" gap={1}>
-          <IconButton label="Edit order"><Pencil className="size-4" /></IconButton>
-          <IconButton label="More actions"><Ellipsis className="size-4" /></IconButton>
+          <IconButton label="Edit order" icon={Pencil} />
+          <IconButton label="More actions" icon={Ellipsis} />
         </Stack>
       </Stack>
     </Card>
@@ -196,5 +196,43 @@ export function StackDividers() {
         </Stack>
       </Card>
     </Stack>
+  )
+}
+
+const VIEWS = [
+  { id: 'open', title: 'Open orders', count: '24' },
+  { id: 'late', title: 'Late orders', count: '3' },
+  { id: 'done', title: 'Shipped this week', count: '61' },
+]
+
+export function SurfaceFrame() {
+  const [view, setView] = useState('open')
+  const current = VIEWS.find((v) => v.id === view)!
+  return (
+    <Surface direction="row" height={320} divider>
+      <Surface as="nav" aria-label="Views" tone="panel" elevation="none" radius="none" width={220} padding={2} gap={2}>
+        <Button icon={Plus}>New view</Button>
+        <Stack as="ul" gap={0.5} scroll>
+          {VIEWS.map((v) => <li key={v.id}><ListButton current={v.id === view} detail={v.count} onClick={() => setView(v.id)}>{v.title}</ListButton></li>)}
+        </Stack>
+      </Surface>
+      <Stack grow padding={5}>
+        <Heading level={2}>{current.title}</Heading>
+        <Text size="sm" tone="muted">{current.count} orders in this view.</Text>
+      </Stack>
+    </Surface>
+  )
+}
+
+export function SurfaceTones() {
+  return (
+    <Grid span={{ md: 4, lg: 3 }}>
+      {(['surface', 'panel', 'tonal', 'accent', 'ok', 'warn'] as const).map((tone) => (
+        <Surface key={tone} tone={tone} elevation={tone === 'surface' ? 'card' : 'none'} outline={tone !== 'surface'} padding={4} gap={1}>
+          <Text size="sm" weight="medium">{tone}</Text>
+          <Text size="xs">tone="{tone}"</Text>
+        </Surface>
+      ))}
+    </Grid>
   )
 }

@@ -1,20 +1,20 @@
-import { Badge, Button, Card, Heading, IconButton, Stack, Text } from '@sarvika/drawingbook'
-import { Check, Clock, Download, Ellipsis, Package, Trash2 } from 'lucide-react'
+import { Badge, Button, Card, Heading, Icon, IconButton, IconMark, Notice, Stack, Surface, Text } from '@sarvika/drawingbook'
+import { Boxes, Check, Clock, Download, Ellipsis, FileSpreadsheet, Package, Sparkles, Trash2, TriangleAlert } from 'lucide-react'
 
 export function ColorTokens() {
   return (
-    <div className="flex max-w-md flex-col gap-3 rounded-float bg-surface p-5 shadow-card">
-      <div className="flex items-center justify-between">
-        <span className="text-base font-semibold text-ink">Order 1042</span>
+    <Surface maxWidth="md" padding={5} gap={3}>
+      <Stack direction="row" justify="between">
+        <Text size="base" weight="semibold" tone="ink">Order 1042</Text>
         <Badge tone="amber">Due soon</Badge>
-      </div>
-      <p className="text-sm text-muted">Placed by the Website team. Payment of $1,240 is due on Friday.</p>
-      <p className="rounded-control bg-warn-soft px-3 py-2 text-sm text-ink-2 ring-1 ring-warn-line">Send a reminder before the due date.</p>
-      <div className="flex gap-2">
+      </Stack>
+      <Text as="p" size="sm" tone="muted">Placed by the Website team. Payment of $1,240 is due on Friday.</Text>
+      <Notice tone="warn" variant="soft" compact>Send a reminder before the due date.</Notice>
+      <Stack direction="row">
         <Button variant="primary">Send reminder</Button>
         <Button>Open order</Button>
-      </div>
-    </div>
+      </Stack>
+    </Surface>
   )
 }
 
@@ -74,39 +74,66 @@ export function Headings() {
 
 export function Elevation() {
   return (
-    <div className="flex flex-wrap items-start gap-6 bg-canvas p-4">
-      <div className="w-44 rounded-float bg-surface p-4 text-sm text-ink-2 shadow-card">Card: rounded-float, shadow-card</div>
-      <div className="w-44 rounded-control bg-surface p-3 text-sm text-ink-2 shadow-menu">Menu: rounded-control, shadow-menu</div>
-      <div className="w-44 rounded-control bg-surface p-4 text-sm text-ink-2 shadow-dialog">Dialog: rounded-control, shadow-dialog</div>
-      <span className="rounded-chip bg-tonal px-2 py-0.5 text-xs text-ink-2">Chip: rounded-chip</span>
-    </div>
+    <Surface tone="canvas" elevation="none" radius="none" direction="row" wrap align="start" gap={6} padding={4} clip={false}>
+      <Surface width={176} padding={4}><Text size="sm" tone="ink-2">Card: rounded-float, shadow-card</Text></Surface>
+      <Surface width={176} padding={3} radius="control" elevation="menu"><Text size="sm" tone="ink-2">Menu: rounded-control, shadow-menu</Text></Surface>
+      <Surface width={176} padding={4} radius="control" elevation="dialog"><Text size="sm" tone="ink-2">Dialog: rounded-control, shadow-dialog</Text></Surface>
+      <Surface tone="tonal" radius="chip" elevation="none" padding={1}><Text size="xs">Chip: rounded-chip</Text></Surface>
+    </Surface>
   )
 }
 
 export function IconUse() {
   return (
-    <Card className="max-w-lg">
-      <Stack gap={4}>
-        <Stack direction="row" justify="between">
+    <Stack maxWidth="lg">
+      <Card>
+        <Stack gap={4}>
+          <Stack direction="row" justify="between">
+            <Stack direction="row">
+              <Icon icon={Package} tone="subtle" strokeWidth={1.9} />
+              <Heading level={2}>Order 1042</Heading>
+              <Badge tone="green" icon={Check}>Paid</Badge>
+            </Stack>
+            <Stack direction="row" gap={1}>
+              <IconButton label="Delete order" icon={Trash2} />
+              <IconButton label="More actions" icon={Ellipsis} />
+            </Stack>
+          </Stack>
+          <Stack direction="row" gap={1.5}>
+            <Icon icon={Clock} size="sm" tone="subtle" />
+            <Text size="sm" tone="muted">Ships on Friday</Text>
+          </Stack>
           <Stack direction="row">
-            <Package className="size-4 text-subtle" strokeWidth={1.9} aria-hidden />
-            <Heading level={2}>Order 1042</Heading>
-            <Badge tone="green" icon={Check}>Paid</Badge>
-          </Stack>
-          <Stack direction="row" gap={1}>
-            <IconButton label="Delete order"><Trash2 className="size-4" /></IconButton>
-            <IconButton label="More actions"><Ellipsis className="size-4" /></IconButton>
+            <Button icon={Download}>Invoice</Button>
+            <Button icon={Download}>Export</Button>
           </Stack>
         </Stack>
-        <Stack direction="row" gap={1.5}>
-          <Clock className="size-3.5 text-subtle" aria-hidden />
-          <Text size="sm" tone="muted">Ships on Friday</Text>
+      </Card>
+    </Stack>
+  )
+}
+
+export function IconSizes() {
+  return (
+    <Stack direction="row" gap={6} align="end" wrap>
+      {(['2xs', 'xs', 'sm', 'md', 'lg'] as const).map((size) => (
+        <Stack key={size} align="center" gap={2}>
+          <Icon icon={Package} size={size} tone="subtle" />
+          <Text size="xs" tone="muted" mono>{size}</Text>
         </Stack>
-        <Stack direction="row">
-          <Button><Download className="size-4" aria-hidden />Invoice</Button>
-          <Button><Download className="size-4" aria-hidden />Export</Button>
-        </Stack>
-      </Stack>
-    </Card>
+      ))}
+    </Stack>
+  )
+}
+
+export function IconMarks() {
+  return (
+    <Stack direction="row" gap={4} wrap>
+      <IconMark icon={Sparkles} />
+      <IconMark icon={FileSpreadsheet} tone="ok" shape="square" />
+      <IconMark icon={TriangleAlert} tone="warn" size={32} />
+      <IconMark icon={Boxes} variant="solid" shape="square" size={32} />
+      <IconMark icon={Package} tone="gray" size={40} />
+    </Stack>
   )
 }

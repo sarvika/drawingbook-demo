@@ -1,17 +1,17 @@
-import { Fragment, useState } from 'react'
+import { useState } from 'react'
 import { ArrowRight, Copy, Download, Pencil, Plus, RefreshCw, Settings, Trash2, Upload } from 'lucide-react'
-import { ArrowLink, Button, ButtonAnchor, ButtonLink, IconButton, Kbd, MenuButton, TextAnchor, TextLink, confirmThen, toast } from '@sarvika/drawingbook'
+import { ArrowLink, Button, ButtonAnchor, ButtonLink, IconButton, Kbd, MenuButton, Stack, Text, TextAnchor, TextLink, confirmThen, toast } from '@sarvika/drawingbook'
 
 export function ButtonVariants() {
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <Stack direction="row" gap={3} wrap>
       <Button variant="primary">Save</Button>
       <Button>Cancel</Button>
       <Button variant="accent">Review</Button>
       <Button variant="ghost">Skip</Button>
       <Button variant="danger">Remove</Button>
       <Button variant="danger-solid">Delete</Button>
-    </div>
+    </Stack>
   )
 }
 
@@ -19,42 +19,39 @@ const VARIANTS = ['primary', 'secondary', 'accent', 'ghost', 'danger', 'danger-s
 
 export function ButtonSizes() {
   return (
-    <div className="grid grid-cols-[auto_repeat(3,max-content)] items-center gap-x-6 gap-y-3 text-sm">
-      <span />
-      <span className="text-xs text-subtle">sm · 28px</span>
-      <span className="text-xs text-subtle">md · 32px</span>
-      <span className="text-xs text-subtle">lg · 40px</span>
+    <Stack>
       {VARIANTS.map((variant) => (
-        <Fragment key={variant}>
-          <code className="text-xs text-muted">{variant}</code>
+        <Stack key={variant} direction="row" gap={6}>
+          <Stack width={96}><Text mono size="xs" tone="muted">{variant}</Text></Stack>
           <Button variant={variant} size="sm">Button</Button>
           <Button variant={variant} size="md">Button</Button>
           <Button variant={variant} size="lg">Button</Button>
-        </Fragment>
+        </Stack>
       ))}
-    </div>
+      <Text size="xs" tone="subtle">Heights: sm 28px · md 32px · lg 40px</Text>
+    </Stack>
   )
 }
 
 export function ButtonDisabled() {
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <Stack direction="row" gap={3} wrap>
       {VARIANTS.map((variant) => <Button key={variant} variant={variant} disabled>{variant}</Button>)}
-    </div>
+    </Stack>
   )
 }
 
 export function ButtonWithIcons() {
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <Button variant="primary"><Plus className="size-4" aria-hidden />New order</Button>
-      <Button><Download className="size-4" aria-hidden />Export</Button>
-      <Button><Upload className="size-4" aria-hidden />Import</Button>
-      <Button><RefreshCw className="size-4" aria-hidden />Sync</Button>
-      <Button variant="ghost"><Settings className="size-4" aria-hidden />Settings</Button>
-      <Button variant="danger"><Trash2 className="size-4" aria-hidden />Delete</Button>
-      <Button>Next<ArrowRight className="size-4" aria-hidden /></Button>
-    </div>
+    <Stack direction="row" gap={3} wrap>
+      <Button variant="primary" icon={Plus}>New order</Button>
+      <Button icon={Download}>Export</Button>
+      <Button icon={Upload}>Import</Button>
+      <Button icon={RefreshCw}>Sync</Button>
+      <Button variant="ghost" icon={Settings}>Settings</Button>
+      <Button variant="danger" icon={Trash2}>Delete</Button>
+      <Button iconEnd={ArrowRight}>Next</Button>
+    </Stack>
   )
 }
 
@@ -70,75 +67,75 @@ export function ButtonLoadingAndDone() {
     }, 1500)
   }
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <Stack direction="row" gap={3} wrap>
       <Button variant="primary" loading={loading} done={done} loadingLabel="Saving" onClick={save}>Save</Button>
       <Button loading={loading} done={done} loadingLabel="Saving" onClick={save}>Save a draft</Button>
       <Button variant="danger-solid" loading loadingLabel="Deleting">Delete</Button>
       <Button loading loadingLabel="Exporting">Export</Button>
-    </div>
+    </Stack>
   )
 }
 
 export function IconButtons() {
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <IconButton label="Add" variant="primary"><Plus className="size-4" aria-hidden /></IconButton>
-      <IconButton label="Copy" variant="secondary"><Copy className="size-4" aria-hidden /></IconButton>
-      <IconButton label="Settings" variant="accent"><Settings className="size-4" aria-hidden /></IconButton>
-      <IconButton label="Edit" variant="ghost"><Pencil className="size-4" aria-hidden /></IconButton>
-      <IconButton label="Delete" variant="danger"><Trash2 className="size-4" aria-hidden /></IconButton>
-      <IconButton label="Delete for good" variant="danger-solid"><Trash2 className="size-4" aria-hidden /></IconButton>
-    </div>
+    <Stack direction="row" gap={3} wrap>
+      <IconButton label="Add" variant="primary" icon={Plus} />
+      <IconButton label="Copy" variant="secondary" icon={Copy} />
+      <IconButton label="Settings" variant="accent" icon={Settings} />
+      <IconButton label="Edit" variant="ghost" icon={Pencil} />
+      <IconButton label="Delete" variant="danger" icon={Trash2} />
+      <IconButton label="Delete for good" variant="danger-solid" icon={Trash2} />
+    </Stack>
   )
 }
 
 export function IconButtonSizesAndStates() {
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <IconButton label="Edit" size="sm"><Pencil className="size-4" aria-hidden /></IconButton>
-      <IconButton label="Edit" size="md"><Pencil className="size-4" aria-hidden /></IconButton>
-      <IconButton label="Edit" size="lg"><Pencil className="size-4" aria-hidden /></IconButton>
-      <IconButton label="Edit" disabled><Pencil className="size-4" aria-hidden /></IconButton>
-      <IconButton label="Syncing" loading loadingLabel="Syncing"><RefreshCw className="size-4" aria-hidden /></IconButton>
-    </div>
+    <Stack direction="row" gap={3} wrap>
+      <IconButton label="Edit" size="sm" icon={Pencil} />
+      <IconButton label="Edit" size="md" icon={Pencil} />
+      <IconButton label="Edit" size="lg" icon={Pencil} />
+      <IconButton label="Edit" disabled icon={Pencil} />
+      <IconButton label="Syncing" loading loadingLabel="Syncing" icon={RefreshCw} />
+    </Stack>
   )
 }
 
 export function Links() {
   return (
-    <div className="flex flex-col gap-3 text-base">
-      <span>A <TextLink to="/reports">link to a page</TextLink> and an <TextAnchor href="https://example.com" target="_blank" rel="noreferrer">outside link</TextAnchor> in a sentence.</span>
+    <Stack>
+      <Text size="base">A <TextLink to="/reports">link to a page</TextLink> and an <TextAnchor href="https://example.com" target="_blank" rel="noreferrer">outside link</TextAnchor> in a sentence.</Text>
       <ArrowLink to="/reports">See all reports</ArrowLink>
-      <div className="flex flex-wrap gap-3">
+      <Stack direction="row" gap={3} wrap>
         <ButtonLink to="/reports">Open reports</ButtonLink>
         <ButtonLink to="/reports" variant="primary">New report</ButtonLink>
         <ButtonAnchor href="https://example.com" target="_blank" rel="noreferrer">Download</ButtonAnchor>
-      </div>
-    </div>
+      </Stack>
+    </Stack>
   )
 }
 
 export function ButtonLinkVariants() {
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-3">
+    <Stack>
+      <Stack direction="row" gap={3} wrap>
         {VARIANTS.map((variant) => <ButtonLink key={variant} to="/reports" variant={variant}>{variant}</ButtonLink>)}
-      </div>
-      <div className="flex flex-wrap items-center gap-3">
+      </Stack>
+      <Stack direction="row" gap={3} wrap>
         <ButtonLink to="/reports" size="sm">Small</ButtonLink>
         <ButtonLink to="/reports" size="md">Medium</ButtonLink>
         <ButtonLink to="/reports" size="lg">Large</ButtonLink>
-        <ButtonLink to="/settings" square aria-label="Settings"><Settings className="size-4" aria-hidden /></ButtonLink>
-        <ButtonAnchor href="https://example.com" variant="ghost" size="sm" target="_blank" rel="noreferrer"><Download className="size-4" aria-hidden />Download</ButtonAnchor>
-      </div>
-    </div>
+        <ButtonLink to="/settings" square aria-label="Settings" icon={Settings} />
+        <ButtonAnchor href="https://example.com" variant="ghost" size="sm" target="_blank" rel="noreferrer" icon={Download}>Download</ButtonAnchor>
+      </Stack>
+    </Stack>
   )
 }
 
 export function MenuButtons() {
   const [view, setView] = useState('week')
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <Stack direction="row" gap={3} wrap>
       <MenuButton
         label="Export"
         icon={Download}
@@ -157,28 +154,28 @@ export function MenuButtons() {
         ]}
       />
       <MenuButton label="More actions" icon={Settings} iconOnly items={[{ label: 'Rename', icon: Pencil, onSelect: () => undefined }, { label: 'Duplicate', icon: Copy, onSelect: () => undefined }]} />
-    </div>
+    </Stack>
   )
 }
 
 export function MenuButtonVariants() {
   const items = [{ label: 'Rename', icon: Pencil, onSelect: () => undefined }]
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-3">
+    <Stack>
+      <Stack direction="row" gap={3} wrap>
         <MenuButton variant="primary" label="Primary" items={items} />
         <MenuButton variant="secondary" label="Secondary" items={items} />
         <MenuButton variant="accent" label="Accent" items={items} />
         <MenuButton variant="ghost" label="Ghost" items={items} />
         <MenuButton variant="danger" label="Danger" items={items} />
-      </div>
-      <div className="flex flex-wrap items-center gap-3">
+      </Stack>
+      <Stack direction="row" gap={3} wrap>
         <MenuButton size="sm" label="Small" items={items} />
         <MenuButton size="md" label="Medium" items={items} />
         <MenuButton size="lg" label="Large" items={items} />
         <MenuButton size="sm" label="More actions" icon={Settings} iconOnly items={items} />
-      </div>
-    </div>
+      </Stack>
+    </Stack>
   )
 }
 
@@ -201,26 +198,27 @@ export function MenuItemKinds() {
 
 export function ConfirmDialog() {
   return (
-    <div className="flex flex-wrap gap-3">
+    <Stack direction="row" gap={3} wrap>
       <Button
         variant="danger"
         onClick={() => confirmThen({ title: 'Delete this invoice?', message: 'Invoice INV-1042 for $1,200 will be removed.', confirmLabel: 'Delete' }, () => toast.success('Invoice deleted'))}
+        icon={Trash2}
       >
-        <Trash2 className="size-4" aria-hidden />Delete invoice
+        Delete invoice
       </Button>
       <Button
         onClick={() => confirmThen({ title: 'Stop the sync?', message: 'Records already copied stay where they are.', confirmLabel: 'Stop sync', tone: 'default' }, () => toast('Sync stopped'))}
       >
         Stop sync
       </Button>
-    </div>
+    </Stack>
   )
 }
 
 export function KeyHints() {
   return (
-    <span className="flex flex-wrap items-center gap-2 text-sm text-muted">
+    <Text as="p" size="sm" tone="muted">
       Search with <Kbd>⌘</Kbd><Kbd>K</Kbd>, focus a field with <Kbd>/</Kbd>, close with <Kbd>Esc</Kbd>.
-    </span>
+    </Text>
   )
 }

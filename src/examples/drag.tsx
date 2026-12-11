@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Ellipsis } from 'lucide-react'
-import { DragHandle, LIST, MenuButton, ResizeHandle, SORTABLE_GROUP, SORTABLE_ITEM, TILE, TILE_PLACEHOLDER, applyMove, cx, moveItem, useSortable, useTileGrid, type MenuItem, type Tile } from '@sarvika/drawingbook'
+import { BoardColumn, Grid, LIST, MenuButton, SortableItem, SortableList, Stack, Text, TileCard, Tiles, applyMove, moveItem, useSortable, useTileGrid, type MenuItem, type Tile } from '@sarvika/drawingbook'
 
 const STEPS: Record<string, string> = {
   price: 'Confirm the price list',
@@ -9,7 +9,7 @@ const STEPS: Record<string, string> = {
   help: 'Publish the help article',
 }
 
-export function SortableList() {
+export function ReorderList() {
   const [ids, setIds] = useState(Object.keys(STEPS))
   const s = useSortable({ items: ids, name: (id) => STEPS[id]!, onMove: (m) => setIds((l) => moveItem(l, m.from.index, m.to.index)) })
   const moves = (id: string, i: number): MenuItem[] => [
@@ -17,15 +17,15 @@ export function SortableList() {
     ...(i < ids.length - 1 ? [{ label: 'Move down', onSelect: () => s.moveTo(id, { group: LIST, index: i + 1 }) }] : []),
   ]
   return (
-    <ol {...s.listProps()} aria-label="Release steps" className="flex max-w-md flex-col gap-1.5">
-      {ids.map((id, i) => (
-        <li key={id} {...s.itemProps(id)} className={cx(SORTABLE_ITEM, 'flex h-11 items-center gap-2 rounded-item bg-surface px-1.5 text-sm text-ink shadow-card')}>
-          <DragHandle {...s.handleProps(id)} />
-          <span className="flex-1">{STEPS[id]}</span>
-          <MenuButton iconOnly icon={Ellipsis} variant="ghost" size="sm" label={`Move ${STEPS[id]}`} items={moves(id, i)} />
-        </li>
-      ))}
-    </ol>
+    <Stack maxWidth="md">
+      <SortableList sortable={s} as="ol" label="Release steps">
+        {ids.map((id, i) => (
+          <SortableItem key={id} sortable={s} id={id} actions={<MenuButton iconOnly icon={Ellipsis} variant="ghost" size="sm" label={`Move ${STEPS[id]}`} items={moves(id, i)} />}>
+            {STEPS[id]}
+          </SortableItem>
+        ))}
+      </SortableList>
+    </Stack>
   )
 }
 
@@ -46,25 +46,19 @@ export function TaskBoard() {
   const moves = (id: string, from: string): MenuItem[] =>
     Object.keys(COLUMNS).filter((g) => g !== from).map((g) => ({ label: `Move to ${COLUMNS[g]}`, onSelect: () => s.moveTo(id, { group: g, index: groups[g]!.length }) }))
   return (
-    <div className="grid grid-cols-3 gap-3">
+    <Grid span={4}>
       {Object.entries(groups).map(([g, ids]) => (
-        <section key={g} aria-label={COLUMNS[g]} className="flex flex-col gap-2 rounded-float bg-line-soft p-2">
-          <h3 className="px-1.5 pt-1 text-xs font-medium text-subtle">
-            {COLUMNS[g]} · {ids.length}{g === 'doing' && ` of ${LIMIT}`}
-          </h3>
-          <ul {...s.groupProps(g)} className={cx(SORTABLE_GROUP, 'flex min-h-24 flex-col gap-1.5 rounded-item')}>
+        <BoardColumn key={g} label={COLUMNS[g]} title={<>{COLUMNS[g]} · {ids.length}{g === 'doing' && ` of ${LIMIT}`}</>}>
+          <SortableList sortable={s} group={g} empty="No tasks">
             {ids.map((id) => (
-              <li key={id} {...s.itemProps(id)} className={cx(SORTABLE_ITEM, 'flex items-start gap-1 rounded-item bg-surface p-1.5 text-sm text-ink shadow-card')}>
-                <DragHandle size="sm" {...s.handleProps(id)} />
-                <span className="flex-1 py-0.5">{TASKS[id]}</span>
-                <MenuButton iconOnly icon={Ellipsis} variant="ghost" size="sm" label={`Move ${TASKS[id]}`} items={moves(id, g)} />
-              </li>
+              <SortableItem key={id} sortable={s} id={id} size="sm" actions={<MenuButton iconOnly icon={Ellipsis} variant="ghost" size="sm" label={`Move ${TASKS[id]}`} items={moves(id, g)} />}>
+                {TASKS[id]}
+              </SortableItem>
             ))}
-            {ids.length === 0 && <li className="grid flex-1 place-items-center text-xs text-faint">No tasks</li>}
-          </ul>
-        </section>
+          </SortableList>
+        </BoardColumn>
       ))}
-    </div>
+    </Grid>
   )
 }
 
@@ -84,18 +78,12 @@ export function TileLayout() {
   ])
   const grid = useTileGrid({ tiles, columns: 4, rowHeight: 96, gap: 12, onChange: setTiles, name: (id) => WIDGETS[id]!.title })
   return (
-    <div {...grid.gridProps()}>
+    <Tiles grid={grid}>
       {tiles.map((t) => (
-        <section key={t.id} {...grid.tileProps(t.id)} className={cx(TILE, 'flex flex-col rounded-float bg-surface p-3 shadow-card')}>
-          <div className="flex items-center gap-1">
-            <h3 className="flex-1 text-xs font-medium text-subtle">{WIDGETS[t.id]!.title}</h3>
-            <DragHandle size="sm" {...grid.moveHandleProps(t.id)} />
-          </div>
-          <p className="mt-auto text-2xl font-semibold text-ink tabular-nums">{WIDGETS[t.id]!.value}</p>
-          <ResizeHandle {...grid.resizeHandleProps(t.id)} />
-        </section>
+        <TileCard key={t.id} grid={grid} id={t.id} title={WIDGETS[t.id]!.title}>
+          <Text as="p" size="2xl" weight="semibold" tone="ink" tabular>{WIDGETS[t.id]!.value}</Text>
+        </TileCard>
       ))}
-      {grid.placeholder && <div {...grid.placeholder} className={TILE_PLACEHOLDER} />}
-    </div>
+    </Tiles>
   )
 }

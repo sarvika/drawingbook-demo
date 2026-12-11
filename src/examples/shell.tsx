@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Boxes, Search } from 'lucide-react'
-import { AccountMenu, Brand, Button, CommandPalette, IconButton, Kbd, RailTip, SearchButton, ShortcutsDialog, navPages, setShortcutsOpen, useCommandSearch, type CommandGroup } from '@sarvika/drawingbook'
+import { AccountMenu, Brand, Button, CommandPalette, IconButton, IconMark, Kbd, RailTip, SearchButton, ShortcutsDialog, Stack, Surface, Text, navPages, setShortcutsOpen, useCommandSearch, type CommandGroup } from '@sarvika/drawingbook'
 import ShellFrame from '../site/ShellFrame'
 import { ACCOUNT_ITEMS, BRAND, MANY_PAGES, RECORDS, USER } from '../sample'
 
@@ -74,12 +74,12 @@ export function PhoneHeader() {
 
 export function BrandMark() {
   return (
-    <div className="flex flex-wrap items-center gap-8">
+    <Stack direction="row" wrap gap={8}>
       <Brand {...BRAND} />
       <Brand {...BRAND} text="lg" />
       <Brand {...BRAND} text="never" />
-      <Brand name="Acme" logo={<span className="grid size-8 place-items-center rounded-control bg-accent text-on-primary"><Boxes className="size-4" aria-hidden /></span>} />
-    </div>
+      <Brand name="Acme" logo={<IconMark icon={Boxes} size={32} variant="solid" shape="square" />} />
+    </Stack>
   )
 }
 
@@ -88,13 +88,13 @@ const pages = navPages(MANY_PAGES.flatMap((s) => s.items)).map((i) => ({ id: i.t
 export function Palette() {
   const [open, setOpen] = useState(false)
   return (
-    <div className="flex flex-wrap items-center gap-4">
+    <Stack direction="row" wrap gap={4}>
       <SearchButton layout="full" onClick={() => setOpen(true)} />
       <SearchButton layout="icon" onClick={() => setOpen(true)} />
       <SearchButton layout="responsive" onClick={() => setOpen(true)} />
-      <span className="flex items-center gap-1 text-sm text-muted">or press <Kbd>⌘</Kbd><Kbd>K</Kbd></span>
+      <Stack direction="row" gap={1}><Text size="sm" tone="muted">or press</Text><Kbd>⌘</Kbd><Kbd>K</Kbd></Stack>
       <CommandPalette open={open} onOpenChange={setOpen} groups={[{ heading: 'Pages', items: pages }, ...RECORDS]} placeholder="Search pages, people and teams…" />
-    </div>
+    </Stack>
   )
 }
 
@@ -128,30 +128,30 @@ export function LoadedPalette() {
 
 export function Account() {
   return (
-    <div className="flex justify-end">
+    <Stack direction="row" justify="end">
       <AccountMenu user={USER} items={ACCOUNT_ITEMS} placement="bar" signOut={() => {}} />
-    </div>
+    </Stack>
   )
 }
 
 export function AccountPlacements() {
   return (
-    <div className="flex flex-wrap items-end gap-8">
-      <div className="w-60 rounded-float bg-surface p-2 shadow-card">
+    <Stack direction="row" wrap align="end" gap={8}>
+      <Surface width={240} padding={2}>
         <AccountMenu user={USER} items={ACCOUNT_ITEMS} placement="sidebar" signOut={() => {}} />
-      </div>
-      <div className="rounded-float bg-surface p-2 shadow-card">
+      </Surface>
+      <Surface padding={2}>
         <AccountMenu user={USER} items={ACCOUNT_ITEMS} placement="sidebar" narrow signOut={() => {}} />
-      </div>
+      </Surface>
       <AccountMenu user={{ name: 'Grace Hopper', email: 'grace@example.com' }} placement="bar" />
-    </div>
+    </Stack>
   )
 }
 
 export function MenuTooltip() {
   return (
     <RailTip label="Search" hint="⌘K" enabled>
-      <IconButton label="Search" variant="secondary"><Search className="size-4" aria-hidden /></IconButton>
+      <IconButton label="Search" variant="secondary" icon={Search} />
     </RailTip>
   )
 }

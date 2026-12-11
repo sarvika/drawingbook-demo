@@ -1,26 +1,28 @@
 import { useEffect, useState } from 'react'
 import { Code2 } from 'lucide-react'
-import { Badge, Button, Card, CopyButton, Disclosure, FieldList, LinkList, StepList, type StepListItem } from '@sarvika/drawingbook'
+import { Badge, Button, Card, CodeBlock, ListButton, CopyButton, Disclosure, FieldList, Grid, LinkList, Stack, StepList, Text, type StepListItem } from '@sarvika/drawingbook'
 
 export function RecordCard() {
   return (
-    <Card title="Order 1042" note="Created Mon 9:12 AM" actions={<Badge tone="green">Paid</Badge>} bodyClassName="px-5 pb-5 pt-2" className="max-w-xl">
-      <FieldList
+    <Stack maxWidth="xl">
+      <Card title="Order 1042" note="Created Mon 9:12 AM" actions={<Badge tone="green">Paid</Badge>} paddingY={2}>
+        <FieldList
         items={[
           { label: 'Customer', value: 'Northwind' },
           { label: 'Total', value: '$12,400.00' },
           { label: 'Owner', value: 'Grace Hopper' },
           { label: 'Due', value: '' },
           { label: 'Notes', value: 'Split into two shipments; the second leaves on Thursday.', wide: true },
-        ]}
-      />
-    </Card>
+          ]}
+        />
+      </Card>
+    </Stack>
   )
 }
 
 export function Links() {
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
+    <Grid mode="wide" span={6}>
       <LinkList
         numbered
         label="Sources"
@@ -30,37 +32,37 @@ export function Links() {
         ]}
       />
       <LinkList items={[{ title: 'Order 1042', href: '/orders/1042', meta: 'Northwind' }, { title: 'Order 1039', href: '/orders/1039', meta: 'Globex' }]} />
-    </div>
+    </Grid>
   )
 }
 
 export function Disclosures() {
   return (
-    <div className="flex flex-col gap-3">
+    <Stack>
       <Disclosure label="Raw data" icon={Code2} meta="4 fields">
-        <pre className="rounded-control bg-panel p-3 font-mono text-xs">{JSON.stringify({ id: 1042, customer: 'Northwind', total: 12400, status: 'paid' }, null, 2)}</pre>
+        <CodeBlock>{JSON.stringify({ id: 1042, customer: 'Northwind', total: 12400, status: 'paid' }, null, 2)}</CodeBlock>
       </Disclosure>
       <Disclosure label="Advanced settings" defaultOpen>
-        <p className="text-sm text-muted">Rounding, time zone and currency of the export.</p>
+        <Text as="p" size="sm" tone="muted">Rounding, time zone and currency of the export.</Text>
       </Disclosure>
-    </div>
+    </Stack>
   )
 }
 
 export function CopyButtons() {
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <span className="font-mono text-sm">ORD-1042</span>
+    <Stack direction="row" gap={3} wrap>
+      <Text mono size="sm">ORD-1042</Text>
       <CopyButton value="ORD-1042" label="Copy order number" />
       <CopyButton value="https://example.com/orders/1042" label="Copy link" showLabel variant="secondary" />
-    </div>
+    </Stack>
   )
 }
 
 const IMPORT: StepListItem[] = [
   { key: 'read', label: 'Read file', status: 'done', detail: '1,204 rows' },
-  { key: 'match', label: 'Match columns', status: 'done', content: <p className="text-sm text-muted">Amount → Total, Client → Customer</p> },
-  { key: 'check', label: 'Check values', status: 'error', detail: 'Row 48 has no amount', content: <p className="text-sm text-muted">Fix the row in the file and import it again, or skip it.</p> },
+  { key: 'match', label: 'Match columns', status: 'done', content: <Text as="p" size="sm" tone="muted">Amount → Total, Client → Customer</Text> },
+  { key: 'check', label: 'Check values', status: 'error', detail: 'Row 48 has no amount', content: <Text as="p" size="sm" tone="muted">Fix the row in the file and import it again, or skip it.</Text> },
   { key: 'save', label: 'Save records', status: 'skipped' },
 ]
 
@@ -77,9 +79,32 @@ export function RunningSteps() {
     return () => window.clearTimeout(timer)
   }, [at, labels.length])
   return (
-    <div className="flex flex-col gap-4">
+    <Stack gap={4} align="start">
       <StepList label="Plan" items={labels.map((label, i) => ({ key: label, label, status: i < at ? 'done' : i === at ? 'running' : 'pending' }))} />
-      <Button className="self-start" onClick={() => setAt(0)}>Run again</Button>
-    </div>
+      <Button onClick={() => setAt(0)}>Run again</Button>
+    </Stack>
+  )
+}
+
+export function CodeBlocks() {
+  return (
+    <Stack maxWidth="lg">
+      <CodeBlock label="Request">{JSON.stringify({ order: 1042, items: [{ sku: 'A-17', quantity: 2 }], ship: 'express' }, null, 2)}</CodeBlock>
+    </Stack>
+  )
+}
+
+const SAVED = [
+  { id: 'a', title: 'Revenue by region', when: 'Today' },
+  { id: 'b', title: 'Top customers this quarter', when: 'Mon' },
+  { id: 'c', title: 'Orders waiting for payment', when: 'Nov 28' },
+]
+
+export function ListButtons() {
+  const [current, setCurrent] = useState('a')
+  return (
+    <Stack as="ul" gap={0.5} width={288}>
+      {SAVED.map((v) => <li key={v.id}><ListButton current={v.id === current} detail={v.when} onClick={() => setCurrent(v.id)}>{v.title}</ListButton></li>)}
+    </Stack>
   )
 }
