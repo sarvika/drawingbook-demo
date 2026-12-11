@@ -95,7 +95,13 @@ export default function SiteLayout() {
         <Outlet />
       </div>
       <footer className="flex w-full flex-wrap items-center justify-between gap-4 border-t border-line pt-6 text-sm text-muted">
-        <span>Built from the sources and docs of <code className="font-mono text-xs">@sarvika/drawingbook</code> {LIBRARY.version}.</span>
+        <span className="flex flex-col gap-1">
+          <span>Built from the sources and docs of <code className="font-mono text-xs">@sarvika/drawingbook</code> {LIBRARY.version}.</span>
+          <span>
+            Made with <span role="img" aria-label="love">♥</span> by{' '}
+            <TextAnchor href="https://www.sarvika.com" target="_blank" rel="noreferrer">Sarvika</TextAnchor>
+          </span>
+        </span>
         <span className="flex gap-4">
           <TextLink to={pagePath('getting-started', 'about')}>About</TextLink>
           <TextLink to={pagePath('getting-started', 'this-site')}>Using this site</TextLink>
