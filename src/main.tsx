@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { RouterProvider } from 'react-router'
 import { initTheme } from '@sarvika/drawingbook'
 import { siteRouter } from './site/routes'
+import { initCorners } from './site/corners'
 import './index.css'
 
 /**
@@ -11,6 +12,7 @@ import './index.css'
  */
 
 initTheme()
+initCorners()
 
 const container = document.getElementById('root')
 if (!container) throw new Error('Root element #root not found')

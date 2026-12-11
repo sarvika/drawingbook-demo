@@ -6,7 +6,7 @@ export const COLOR_INTRO =
 
 export const TYPE_SCALE_NOTE = 'Use the class, never a pixel size. Nothing is smaller than 12px.'
 
-export const CORNERS_NOTE = 'Chip for badges and checkboxes, control for inputs and dialogs, item for buttons and menu rows, float for cards. Pills use rounded-full.'
+export const CORNERS_NOTE = 'Chip for badges and checkboxes, control for inputs and dialogs, item for buttons and menu rows, float for cards, pill for search fields, tags and filter chips. Circles use rounded-full.'
 
 export const ELEVATION_NOTE = 'Cards use shadow-card and no border line, menus shadow-menu, dialogs shadow-dialog. In the dark theme shadows turn into a faint light edge.'
 
