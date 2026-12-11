@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { CalendarDays, FolderKanban, LayoutList, Users } from 'lucide-react'
-import { Pagination, Segmented, Tabs, MonthTabs, Breadcrumbs, SortGroup, FiltersMenu, FilterChips, type FilterField, AppliedFilters, FilterSummary, PillRow, SlideText, toast, Stepper, Step, Button, Field, Input, Badge } from '@sarvika/drawingbook'
+import { CalendarDays, FolderKanban, LayoutList, Minus, Plus, Users } from 'lucide-react'
+import { Pagination, Segmented, Tabs, MonthTabs, Breadcrumbs, SortGroup, FiltersMenu, FilterChips, type FilterField, AppliedFilters, FilterSummary, PillRow, SlideText, toast, Stepper, Step, Button, Field, IconButton, Icon, Input, Badge, Stack, Text } from '@sarvika/drawingbook'
 
 export function SegmentedSwitch() {
   const [group, setGroup] = useState('teams')
@@ -22,10 +22,10 @@ export function SegmentedCounts() {
   const [status, setStatus] = useState('active')
   const [range, setRange] = useState('week')
   return (
-    <div className="flex flex-wrap items-center gap-4">
+    <Stack direction="row" gap={4} wrap>
       <Segmented label="Status" value={status} onChange={setStatus} options={[{ value: 'active', label: 'Active', count: 9 }, { value: 'setup', label: 'Needs setup', count: 2 }, { value: 'archived', label: 'Archived', disabled: true }]} />
       <Segmented size="sm" label="Range" value={range} onChange={setRange} options={[{ value: 'today', label: 'Today' }, { value: 'week', label: 'This week' }, { value: 'month', label: 'This month' }]} />
-    </div>
+    </Stack>
   )
 }
 
@@ -38,10 +38,10 @@ export function TabVariants() {
   const [a, setA] = useState('orders')
   const [b, setB] = useState('week')
   return (
-    <div className="flex flex-col gap-5">
+    <Stack gap={5}>
       <Tabs label="With icons" value={a} onChange={setA} options={[{ value: 'orders', label: 'Orders', icon: LayoutList }, { value: 'people', label: 'People', icon: Users }, { value: 'archive', label: 'Archive', icon: FolderKanban, disabled: true }]} />
       <Tabs size="sm" label="Small" value={b} onChange={setB} options={[{ value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }]} />
-    </div>
+    </Stack>
   )
 }
 
@@ -56,22 +56,21 @@ export function Trail() {
 
 export function TrailVariants() {
   return (
-    <div className="flex flex-col gap-4">
+    <Stack gap={4}>
       <Breadcrumbs items={[{ label: 'Orders', to: '/orders' }, { label: 'ORD-1042' }]} />
       <Breadcrumbs items={[{ label: 'People', onSelect: () => toast('Back to the list') }, { label: 'Grace Hopper' }]} />
-    </div>
+    </Stack>
   )
 }
 
 export function SlidingText() {
   const [week, setWeek] = useState(3)
-  const step = 'h-8 rounded-control px-3 ring-1 ring-field hover:bg-hover'
   return (
-    <div className="flex items-center gap-3">
-      <button type="button" className={step} aria-label="Previous week" onClick={() => setWeek((w) => w - 1)}>−</button>
-      <SlideText value={`Week ${week}`} order={week} className="w-24 text-center text-lg font-semibold" />
-      <button type="button" className={step} aria-label="Next week" onClick={() => setWeek((w) => w + 1)}>+</button>
-    </div>
+    <Stack direction="row" gap={3}>
+      <IconButton label="Previous week" variant="secondary" icon={Minus} onClick={() => setWeek((w) => w - 1)} />
+      <Text size="lg" weight="semibold"><SlideText value={`Week ${week}`} order={week} width={96} /></Text>
+      <IconButton label="Next week" variant="secondary" icon={Plus} onClick={() => setWeek((w) => w + 1)} />
+    </Stack>
   )
 }
 
@@ -87,10 +86,10 @@ export function Filters() {
     { kind: 'date', key: 'day', label: 'Day', value: day, onChange: setDay, placeholder: 'Any day' },
   ]
   return (
-    <div className="flex flex-col gap-3">
+    <Stack>
       <FiltersMenu fields={fields} summary="Showing 9 of 42 people" />
       <FilterChips fields={fields} />
-    </div>
+    </Stack>
   )
 }
 
@@ -154,10 +153,10 @@ export function Pills() {
 export function BarePills() {
   const [state, setState] = useState<'open' | 'closed'>('open')
   return (
-    <div className="flex flex-col gap-2">
-      <span className="text-sm font-medium text-ink-2">State</span>
+    <Stack gap={2}>
+      <Text size="sm" weight="medium" tone="ink-2">State</Text>
       <PillRow bare label="State" value={state} onChange={setState} options={[{ key: 'open', label: 'Open' }, { key: 'closed', label: 'Closed' }]} />
-    </div>
+    </Stack>
   )
 }
 
@@ -170,10 +169,10 @@ const APPLIED = [
 export function AppliedFilterChips() {
   const [applied, setApplied] = useState(APPLIED)
   return (
-    <div className="flex flex-col gap-3">
+    <Stack>
       <AppliedFilters items={applied} onRemove={(key) => setApplied((list) => list.filter((i) => i.key !== key))} onClear={() => setApplied([])} />
       <FilterSummary shown={9} total={42} canClear={applied.length > 0} onClear={() => setApplied(APPLIED)} />
-    </div>
+    </Stack>
   )
 }
 
@@ -186,10 +185,10 @@ export function Pages() {
 export function PagesShort() {
   const [page, setPage] = useState(1)
   return (
-    <div className="flex flex-col gap-4">
+    <Stack gap={4}>
       <Pagination page={page} pageSize={10} total={34} onPage={setPage} noun="orders" />
       <Pagination page={1} pageSize={25} total={12} onPage={() => undefined} noun="orders" />
-    </div>
+    </Stack>
   )
 }
 
@@ -198,15 +197,15 @@ const ORDER_STEPS = ['Customer', 'Items', 'Delivery', 'Review']
 export function Steps() {
   const [at, setAt] = useState(1)
   return (
-    <div className="flex flex-col gap-5">
+    <Stack gap={5}>
       <Stepper activeStep={at} label="New order">
         {ORDER_STEPS.map((label, i) => <Step key={label} step={i} label={label} />)}
       </Stepper>
-      <div className="flex gap-2">
+      <Stack direction="row">
         <Button disabled={at === 0} onClick={() => setAt(at - 1)}>Back</Button>
         <Button variant="primary" disabled={at === ORDER_STEPS.length} onClick={() => setAt(at + 1)}>{at >= ORDER_STEPS.length - 1 ? 'Place order' : 'Continue'}</Button>
-      </div>
-    </div>
+      </Stack>
+    </Stack>
   )
 }
 
@@ -226,25 +225,27 @@ export function StepsVertical() {
   const [at, setAt] = useState(1)
   const [name, setName] = useState('Website')
   return (
-    <Stepper activeStep={at} orientation="vertical" track="on-track" onStepClick={setAt} label="New team" className="max-w-md">
-      <Step step={0} label="Name" description={name} />
-      <Step step={1} label="People" description="Who works in the team">
-        {at === 1 && (
-          <div className="flex flex-col gap-3">
-            <Field label="Team name"><Input value={name} onChange={(e) => setName(e.target.value)} /></Field>
-            <div><Button size="sm" variant="primary" onClick={() => setAt(2)}>Continue</Button></div>
-          </div>
-        )}
-      </Step>
-      <Step step={2} label="Roles" description="What each person can change" />
-      <Step step={3} label="Review" />
-    </Stepper>
+    <Stack maxWidth="md">
+      <Stepper activeStep={at} orientation="vertical" track="on-track" onStepClick={setAt} label="New team">
+        <Step step={0} label="Name" description={name} />
+        <Step step={1} label="People" description="Who works in the team">
+          {at === 1 && (
+            <Stack>
+              <Field label="Team name"><Input value={name} onChange={(e) => setName(e.target.value)} /></Field>
+              <Stack direction="row"><Button size="sm" variant="primary" onClick={() => setAt(2)}>Continue</Button></Stack>
+            </Stack>
+          )}
+        </Step>
+        <Step step={2} label="Roles" description="What each person can change" />
+        <Step step={3} label="Review" />
+      </Stepper>
+    </Stack>
   )
 }
 
 export function StepStates() {
   return (
-    <div className="flex flex-col gap-8">
+    <Stack gap={8}>
       <Stepper activeStep={2} label="Import">
         <Step step={0} label="Upload" state="ok" />
         <Step step={1} label="Match columns" state="warn" description="2 columns skipped" />
@@ -255,26 +256,26 @@ export function StepStates() {
         <Step step={0} label="Account" />
         <Step step={1} label="Billing" description="Card or invoice" endContent={<Badge tone="amber" size="sm">Due</Badge>} />
         <Step step={2} label="Branding" optional />
-        <Step step={3} label="Invite people" indicator={<Users className="size-3.5" />} />
+        <Step step={3} label="Invite people" indicator={<Icon icon={Users} size="sm" />} />
       </Stepper>
-    </div>
+    </Stack>
   )
 }
 
 export function StepsNarrow() {
   const [at, setAt] = useState(1)
   return (
-    <div className="flex flex-col gap-8">
-      <div className="w-72 max-w-full">
+    <Stack gap={8}>
+      <Stack width={288}>
         <Stepper activeStep={at} onStepClick={setAt} label="New order">
           {ORDER_STEPS.map((label, i) => <Step key={label} step={i} label={label} disabled={i === 2} />)}
         </Stepper>
-      </div>
-      <div className="w-72 max-w-full">
+      </Stack>
+      <Stack width={288}>
         <Stepper activeStep={at} track="on-track" narrow="label" label="New order">
           {ORDER_STEPS.map((label, i) => <Step key={label} step={i} label={label} />)}
         </Stepper>
-      </div>
-    </div>
+      </Stack>
+    </Stack>
   )
 }

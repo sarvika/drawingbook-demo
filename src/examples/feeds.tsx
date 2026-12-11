@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ArrowUpRight, Paperclip, Sparkles } from 'lucide-react'
-import { Button, ChipGroup, CopyButton, Dots, Entry, FollowScroll, IconButton, Markdown, StatCells, SubmitField } from '@sarvika/drawingbook'
+import { Button, ChipGroup, CopyButton, Dots, Entry, FollowScroll, Grid, IconButton, IconMark, Markdown, Stack, StatCells, SubmitField, Surface, Text } from '@sarvika/drawingbook'
 
 const COMMENTS = [
   { id: 1, name: 'Grace Hopper', time: 'Mon 9:12 AM', text: 'The customer asked to split the delivery into two shipments.' },
@@ -16,16 +16,18 @@ export function CommentThread() {
     setDraft('')
   }
   return (
-    <div className="flex h-96 flex-col rounded-float bg-surface shadow-card">
-      <FollowScroll label="Comments" className="flex-1" contentClassName="flex flex-col gap-4 p-4">
+    <Surface height={384}>
+      <FollowScroll label="Comments" grow gap={4}>
         {comments.map((c) => (
           <Entry key={c.id} name={c.name} time={c.time} appear={c.id > COMMENTS.length} actions={<CopyButton value={c.text} label="Copy comment" />}>
             {c.text}
           </Entry>
         ))}
       </FollowScroll>
-      <SubmitField label="Comment" value={draft} onChange={setDraft} onSubmit={post} placeholder="Add a comment" className="m-4 mt-0" />
-    </div>
+      <Stack padding={4}>
+        <SubmitField label="Comment" value={draft} onChange={setDraft} onSubmit={post} placeholder="Add a comment" />
+      </Stack>
+    </Surface>
   )
 }
 
@@ -35,24 +37,28 @@ export function ActivityLog() {
   const [events, setEvents] = useState(EVENTS.map((text, i) => ({ id: i, text })))
   const add = () => setEvents((e) => [...e, { id: e.length, text: `Order ${1044 + e.length} created` }])
   return (
-    <div className="flex flex-col gap-3">
-      <Button className="self-start" onClick={add}>Add an event</Button>
-      <FollowScroll label="Activity" className="h-48 rounded-float bg-surface shadow-card" contentClassName="flex flex-col gap-3 p-4">
-        {events.map((e) => <Entry key={e.id} name="Acme" avatar={null} time={`${9 + (e.id % 8)}:0${e.id % 6} AM`} appear={e.id >= EVENTS.length}>{e.text}</Entry>)}
-      </FollowScroll>
-    </div>
+    <Stack>
+      <Stack direction="row">
+        <Button onClick={add}>Add an event</Button>
+      </Stack>
+      <Surface height={192}>
+        <FollowScroll label="Activity" grow>
+          {events.map((e) => <Entry key={e.id} name="Acme" avatar={null} time={`${9 + (e.id % 8)}:0${e.id % 6} AM`} appear={e.id >= EVENTS.length}>{e.text}</Entry>)}
+        </FollowScroll>
+      </Surface>
+    </Stack>
   )
 }
 
 export function EntryStates() {
   return (
-    <div className="flex flex-col gap-4 rounded-float bg-surface p-4 shadow-card">
+    <Surface padding={4} gap={4}>
       <Entry name="Grace Hopper" time="9:12 AM" meta="edited">Can we ship the rest on Thursday?</Entry>
       <Entry name="Grace Hopper" continued>The customer is fine with two shipments.</Entry>
       <Entry align="end" tone="accent" time="9:14 AM">Yes, Thursday works.</Entry>
       <Entry align="end" tone="accent" status="pending">Updating the invoice now.</Entry>
       <Entry align="end" tone="accent" status="failed" onRetry={() => {}}>And send it today.</Entry>
-    </div>
+    </Surface>
   )
 }
 
@@ -65,7 +71,7 @@ export function SubmitFieldStates() {
     setBusy(true)
   }
   return (
-    <div className="grid gap-5 lg:grid-cols-2">
+    <Grid span={{ lg: 6 }}>
       <SubmitField label="Note" value={note} onChange={setNote} onSubmit={() => setNote('')} submitOn="mod-enter" hint="⌘Enter or Ctrl+Enter to save" placeholder="Add a note" submitLabel="Save note" />
       <SubmitField
         label="Question"
@@ -75,18 +81,18 @@ export function SubmitFieldStates() {
         busy={busy}
         onStop={() => setBusy(false)}
         placeholder="Ask about your orders"
-        before={<IconButton label="Attach a file" size="sm"><Paperclip className="size-4" aria-hidden /></IconButton>}
+        before={<IconButton label="Attach a file" size="sm" icon={Paperclip} />}
       />
-    </div>
+    </Grid>
   )
 }
 
 export function WorkingDots() {
   return (
-    <div className="flex flex-col gap-3">
+    <Stack>
       <Dots />
       <Dots label="Totaling orders" showLabel />
-    </div>
+    </Stack>
   )
 }
 
@@ -118,14 +124,14 @@ export function Conversation() {
     setDraft('')
     setRun((r) => r + 1)
   }
-  const mark = <span className="grid size-7 place-items-center rounded-full bg-accent-soft text-accent-ink"><Sparkles className="size-3.5" aria-hidden /></span>
+  const mark = <IconMark icon={Sparkles} />
   return (
-    <div className="flex h-[30rem] flex-col rounded-float bg-surface shadow-card">
-      <FollowScroll label="Conversation" className="flex-1" contentClassName="flex flex-col gap-5 p-4">
-        {!asked && <p className="py-6 text-center text-sm text-subtle">Pick a question or write your own.</p>}
+    <Surface height="30rem">
+      <FollowScroll label="Conversation" grow gap={5}>
+        {!asked && <Stack padding={6}><Text as="p" size="sm" tone="subtle" align="center">Pick a question or write your own.</Text></Stack>}
         {asked && <Entry align="end" tone="accent">{asked}</Entry>}
         {asked && (
-          <Entry name="Assistant" avatar={mark} actions={reply.done ? <><CopyButton value={REPLY} label="Copy reply" /><IconButton label="Open in Reports" size="sm"><ArrowUpRight className="size-3.5" aria-hidden /></IconButton></> : undefined}>
+          <Entry name="Assistant" avatar={mark} actions={reply.done ? <><CopyButton value={REPLY} label="Copy reply" /><IconButton label="Open in Reports" size="sm" icon={ArrowUpRight} /></> : undefined}>
             {reply.text ? <Markdown streaming={!reply.done}>{reply.text}</Markdown> : <Dots label="Writing a reply" />}
           </Entry>
         )}
@@ -135,10 +141,10 @@ export function Conversation() {
           </Entry>
         )}
       </FollowScroll>
-      <div className="flex flex-col gap-3 p-4 pt-0">
+      <Stack padding={4}>
         {!asked && <ChipGroup label="Suggested questions" items={[{ value: 'How is revenue this month?', label: 'How is revenue this month?' }, { value: 'Which orders are unpaid?', label: 'Which orders are unpaid?' }]} onPick={send} />}
         <SubmitField label="Message" value={draft} onChange={setDraft} onSubmit={send} busy={!!asked && !reply.done} onStop={() => setRun(0)} placeholder="Ask a question" />
-      </div>
-    </div>
+      </Stack>
+    </Surface>
   )
 }

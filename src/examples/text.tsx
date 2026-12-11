@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Button, Markdown } from '@sarvika/drawingbook'
+import { Button, Markdown, Stack } from '@sarvika/drawingbook'
 
 const NOTES = `## Release notes
 
@@ -41,9 +41,11 @@ export function StreamingText() {
     return () => window.clearInterval(timer)
   }, [run])
   return (
-    <div className="flex flex-col gap-4">
-      <Button className="self-start" onClick={() => setRun((r) => r + 1)}>Play again</Button>
+    <Stack gap={4}>
+      <Stack direction="row">
+        <Button onClick={() => setRun((r) => r + 1)}>Play again</Button>
+      </Stack>
       <Markdown streaming={shown < NOTES.length}>{NOTES.slice(0, shown)}</Markdown>
-    </div>
+    </Stack>
   )
 }

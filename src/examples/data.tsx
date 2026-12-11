@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { AlertTriangle, CircleDollarSign, Download, Inbox, Plus } from 'lucide-react'
-import { Avatar, AvatarStack, BarList, Breadcrumbs, Button, Card, Collapse, Dot, FieldList, Figure, PRESET_COLORS, PageHeader, Person, PersonList, PersonTag, Progress, ProgressNote, SectionHeading, Segmented, SidePanel, Skeleton, Stack, Stat, StatArea, StatCells, StatColumns, StatDots, StatSegments, SummaryBar, Tag, Text, TextLink, toast } from '@sarvika/drawingbook'
+import { Avatar, AvatarStack, BarList, Breadcrumbs, Button, Card, Collapse, Dot, FieldList, Figure, Grid, PRESET_COLORS, PageHeader, Person, PersonList, PersonTag, Progress, ProgressNote, SectionHeading, Segmented, SidePanel, Skeleton, Stack, Stat, StatArea, StatCells, StatColumns, StatDots, StatSegments, SummaryBar, Surface, Tag, Text, TextLink, toast } from '@sarvika/drawingbook'
 import { PEOPLE, TEAMS } from '../sample'
 
 const NAMES = PEOPLE.map((p) => p.name).concat(['Barbara Liskov', 'Donald Knuth'])
@@ -14,14 +14,14 @@ export function Header() {
       title="Invoices"
       count={42}
       description="Invoices of the month, with the ones that need a look."
-      actions={<Button><Download className="size-4" aria-hidden />Export</Button>}
+      actions={<Button icon={Download}>Export</Button>}
     />
   )
 }
 
 export function HeaderVariants() {
   return (
-    <div className="flex flex-col gap-8">
+    <Stack gap={8}>
       <PageHeader title="Orders" />
       <PageHeader title="Orders" count={128} description="Every order of the store, newest first." />
       <PageHeader
@@ -30,58 +30,59 @@ export function HeaderVariants() {
         count="9 people"
         description="The team that runs the store front."
         filters={<Segmented size="sm" label="Range" value="month" onChange={() => undefined} options={[{ value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }]} />}
-        actions={<><Button>Edit</Button><Button variant="primary"><Plus className="size-4" aria-hidden />Add a person</Button></>}
+        actions={<><Button>Edit</Button><Button variant="primary" icon={Plus}>Add a person</Button></>}
       />
-    </div>
+    </Stack>
   )
 }
 
 export function CardSections() {
   return (
-    <Card title="Order 1042" note="Placed on March 3" divided className="max-w-lg">
-      <FieldList items={[{ label: 'Customer', value: 'Northwind' }, { label: 'Team', value: 'Website' }]} />
-      <BarList total={12} items={[{ key: 'desks', name: 'Desks', value: 7 }, { key: 'chairs', name: 'Chairs', value: 4 }, { key: 'lamps', name: 'Lamps', value: 1 }]} />
-      <Stack direction="row" justify="between">
-        <Text size="sm" tone="muted">Total</Text>
-        <Text weight="semibold" tone="ink" tabular>$1,240.00</Text>
-      </Stack>
-    </Card>
+    <Stack maxWidth="lg">
+      <Card title="Order 1042" note="Placed on March 3" divided>
+        <FieldList items={[{ label: 'Customer', value: 'Northwind' }, { label: 'Team', value: 'Website' }]} />
+        <BarList total={12} items={[{ key: 'desks', name: 'Desks', value: 7 }, { key: 'chairs', name: 'Chairs', value: 4 }, { key: 'lamps', name: 'Lamps', value: 1 }]} />
+        <Stack direction="row" justify="between">
+          <Text size="sm" tone="muted">Total</Text>
+          <Text weight="semibold" tone="ink" tabular>$1,240.00</Text>
+        </Stack>
+      </Card>
+    </Stack>
   )
 }
 
 export function CardFooter() {
   return (
-    <Card
-      className="max-w-lg"
-      title="Order 1042"
-      note="Ready to ship"
-      footer={<><Button>Cancel order</Button><Button variant="primary">Ship order</Button></>}
-    >
-      <FieldList items={[{ label: 'Customer', value: 'Northwind' }, { label: 'Total', value: '$1,240.00' }]} />
-    </Card>
+    <Stack maxWidth="lg">
+      <Card title="Order 1042" note="Ready to ship" footer={<><Button>Cancel order</Button><Button variant="primary">Ship order</Button></>}>
+        <FieldList items={[{ label: 'Customer', value: 'Northwind' }, { label: 'Total', value: '$1,240.00' }]} />
+      </Card>
+    </Stack>
   )
 }
 
 export function CardOutline() {
   return (
-    <Card className="max-w-lg" title="Send the invoice" note="Check the details first">
-      <Card variant="outline" bodyClassName="p-3">
-        <FieldList items={[{ label: 'Invoice', value: 'INV-2207' }, { label: 'Total', value: '$12,400.00' }]} />
+    <Stack maxWidth="lg">
+      <Card title="Send the invoice" note="Check the details first">
+        <Card variant="outline" padding={3}>
+          <FieldList items={[{ label: 'Invoice', value: 'INV-2207' }, { label: 'Total', value: '$12,400.00' }]} />
+        </Card>
       </Card>
-    </Card>
+    </Stack>
   )
 }
 
 export function CardVariants() {
   return (
-    <div className="grid gap-4 md:grid-cols-2">
-      <Card><p className="text-sm text-ink-2">Body only: no header row.</p></Card>
-      <Card title="Title and note" note="November 2026"><p className="text-sm text-ink-2">The note sits beside the title.</p></Card>
-      <Card title="Icon and actions" icon={CircleDollarSign} actions={<Button size="sm">Open</Button>}><p className="text-sm text-ink-2">The icon leads the title; actions sit on the right.</p></Card>
-      <Card title="Flush" flush><div className="border-t border-line-soft px-5 py-3 text-sm text-ink-2">No padding: for a table or a list edge to edge.</div></Card>
-      <Card title="Loading" loading skeleton={<Skeleton className="h-16 w-full" />} />
+    <Grid span={{ md: 4, lg: 6 }}>
+      <Card><Text size="sm" tone="ink-2">Body only: no header row.</Text></Card>
+      <Card title="Title and note" note="November 2026"><Text size="sm" tone="ink-2">The note sits beside the title.</Text></Card>
+      <Card title="Icon and actions" icon={CircleDollarSign} actions={<Button size="sm">Open</Button>}><Text size="sm" tone="ink-2">The icon leads the title; actions sit on the right.</Text></Card>
+      <Card title="Flush" flush><Stack paddingX={5} paddingY={3}><Text size="sm" tone="ink-2">No padding: for a table or a list edge to edge.</Text></Stack></Card>
+      <Card title="Loading" loading skeleton={<Skeleton shape="block" />} />
       <Card title="Error" error="Could not load this card" onRetry={() => undefined} />
-    </div>
+    </Grid>
   )
 }
 
@@ -108,30 +109,30 @@ export function CardStates() {
         </>
       }
     >
-      <p className="text-sm text-ink-2">Website 62% · Data platform 28% · Operations 10%</p>
+      <Text size="sm" tone="ink-2">Website 62% · Data platform 28% · Operations 10%</Text>
     </Card>
   )
 }
 
 export function Heading() {
   return (
-    <div className="flex flex-col gap-6">
+    <Stack gap={6}>
       <SectionHeading title="Your team" note="7 people" to="/team" link="See everyone" />
       <SectionHeading title="Recent orders" note="Last 30 days" />
       <SectionHeading title="A title alone" />
-    </div>
+    </Stack>
   )
 }
 
 export function Folding() {
   const [open, setOpen] = useState(false)
   return (
-    <div className="flex flex-col gap-3">
-      <div><Button size="sm" onClick={() => setOpen((o) => !o)} aria-expanded={open}>{open ? 'Hide' : 'Show'} details</Button></div>
+    <Stack align="start">
+      <Button size="sm" onClick={() => setOpen((o) => !o)} aria-expanded={open}>{open ? 'Hide' : 'Show'} details</Button>
       <Collapse open={open}>
-        <p className="text-sm text-muted">Collapse animates its height when it opens and closes.</p>
+        <Text as="p" size="sm" tone="muted">Collapse animates its height when it opens and closes.</Text>
       </Collapse>
-    </div>
+    </Stack>
   )
 }
 
@@ -140,7 +141,7 @@ export function DetailsPanel() {
   const person = index === null ? undefined : PEOPLE[index]
   if (index === null || !person) return <Button onClick={() => setIndex(0)}>Open the panel</Button>
   return (
-    <div className="h-64">
+    <Stack height={256}>
       <SidePanel
         mode="inline"
         label="Person details"
@@ -153,9 +154,9 @@ export function DetailsPanel() {
         expandLabel="Open the profile"
         actions={<Button size="sm">Message</Button>}
       >
-        <div className="p-4 text-sm text-muted">The panel body scrolls on its own.</div>
+        <Stack padding={4}><Text size="sm" tone="muted">The panel body scrolls on its own.</Text></Stack>
       </SidePanel>
-    </div>
+    </Stack>
   )
 }
 
@@ -164,26 +165,26 @@ export function PanelVariants() {
   const [sheet, setSheet] = useState<number | null>(null)
   const person = sheet === null ? undefined : PEOPLE[sheet]
   return (
-    <div className="flex flex-col gap-4">
+    <Stack gap={4}>
       {inline && (
-        <div className="h-56 overflow-hidden rounded-float ring-1 ring-line">
+        <Surface height={224} elevation="none" outline>
           <SidePanel
             mode="inline"
             flush
             label="Order details"
-            header={<span className="font-semibold">ORD-1042</span>}
+            header={<Text weight="semibold">ORD-1042</Text>}
             unit="order"
             onClose={() => setInline(false)}
-            footer={<div className="flex justify-end gap-2"><Button size="sm" variant="ghost" onClick={() => setInline(false)}>Cancel</Button><Button size="sm" variant="primary" onClick={() => setInline(false)}>Save</Button></div>}
+            footer={<Stack direction="row" justify="end"><Button size="sm" variant="ghost" onClick={() => setInline(false)}>Cancel</Button><Button size="sm" variant="primary" onClick={() => setInline(false)}>Save</Button></Stack>}
           >
-            <div className="p-4 text-sm text-muted">Flush: no border or shadow of its own, with a footer. No arrows when there is nothing to move to.</div>
+            <Stack padding={4}><Text size="sm" tone="muted">Flush: no border or shadow of its own, with a footer. No arrows when there is nothing to move to.</Text></Stack>
           </SidePanel>
-        </div>
+        </Surface>
       )}
-      <div className="flex gap-2">
+      <Stack direction="row">
         {!inline && <Button onClick={() => setInline(true)}>Open the order</Button>}
         <Button onClick={() => setSheet(0)}>Open as a sheet</Button>
-      </div>
+      </Stack>
       {sheet !== null && person && (
         <SidePanel
           mode="sheet"
@@ -194,46 +195,46 @@ export function PanelVariants() {
           onNext={sheet < PEOPLE.length - 1 ? () => setSheet(sheet + 1) : undefined}
           onClose={() => setSheet(null)}
         >
-          <div className="p-4 text-sm text-muted">The sheet covers the page from the right and keeps the focus inside. Escape closes it.</div>
+          <Stack padding={4}><Text size="sm" tone="muted">The sheet covers the page from the right and keeps the focus inside. Escape closes it.</Text></Stack>
         </SidePanel>
       )}
-    </div>
+    </Stack>
   )
 }
 
 export function Stats() {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <Grid span={{ md: 4, lg: 3 }}>
       <Stat label="Revenue" value="$48,200" note="This month" icon={CircleDollarSign} delta="+6% on last month" bottom={<StatArea data={[4, 7, 6, 9, 8, 11, 10, 13]} />} />
       <Stat label="Overdue" value="3" tone="warn" highlight="warn" icon={AlertTriangle} note="Send a reminder" graph={<StatDots total={20} left={3} />} />
       <Stat label="Paid" value="12" unit="invoices" tone="good" note="Of 15 sent" graph={<StatSegments total={15} done={12} />} />
       <Stat label="Open requests" value="148" tone="bad" icon={Inbox} delta="12 more than last week" down side={<StatColumns data={[3, 5, 4, 8, 6, 9]} tone="bad" />} onClick={() => undefined} />
-    </div>
+    </Grid>
   )
 }
 
 export function StatStates() {
   const [active, setActive] = useState(true)
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <Grid span={{ md: 4, lg: 4 }}>
       <Stat label="With progress" value="68%" note="Of the quarter's target" progress={0.68} />
       <Stat label="Active filter" value="7" note="Press to toggle" tone="warn" active={active} onClick={() => setActive((a) => !a)} />
       <Stat label="Opens a dialog" value="3" note="Press to open" opens onClick={() => toast('Opened')} />
       <Stat label="Links to a page" value="$12,400" note="Revenue this week" to="/reports" />
       <Stat label="Loading" value="128" note="Loads after 300ms" loading />
       <Stat label="Compact" value="42" unit="orders" note="A small figure, no graphs" compact />
-    </div>
+    </Grid>
   )
 }
 
 export function GraphTones() {
   const data = [3, 5, 4, 8, 6, 9, 7, 10]
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <Grid span={{ md: 4, lg: 3 }}>
       {(['accent', 'good', 'warn', 'bad'] as const).map((tone) => (
         <Stat key={tone} label={tone} value="64" note="StatColumns, StatSegments, StatArea" side={<StatColumns data={data} tone={tone} />} graph={<StatSegments total={10} done={6} tone={tone} />} bottom={<StatArea data={data} tone={tone} />} />
       ))}
-    </div>
+    </Grid>
   )
 }
 
@@ -254,7 +255,7 @@ export function Cells() {
 
 export function CellColumns() {
   return (
-    <div className="flex flex-col gap-4">
+    <Stack gap={4}>
       <Card flush>
         <StatCells columns={2} items={[{ key: 'a', label: 'Open', value: 18 }, { key: 'b', label: 'Closed', value: 240, unit: 'orders', tone: 'good', note: 'This year' }]} />
       </Card>
@@ -269,7 +270,7 @@ export function CellColumns() {
           ]}
         />
       </Card>
-    </div>
+    </Stack>
   )
 }
 
@@ -293,47 +294,47 @@ export function ProgressBar() {
   const state = done > target ? 'bad' : done >= target ? 'ok' : done < expected - 2 ? 'warn' : undefined
   const words = state === 'bad' ? `Over by ${done - target}` : state === 'ok' ? 'Complete' : state === 'warn' ? `Behind by ${expected - done}` : 'On pace'
   return (
-    <div className="flex max-w-xl flex-col gap-3">
+    <Stack maxWidth="xl">
       <Figure value={done} unit="tasks" size="hero" />
       <Progress value={done / target} marker={expected / target} state={state} label="Tasks this sprint" valueText={`${done} of ${target} tasks`} />
       <ProgressNote state={state} detail={`${done} of ${target} tasks`}>{words}</ProgressNote>
-      <div className="flex flex-wrap gap-2">
+      <Stack direction="row" wrap>
         <Button size="sm" onClick={() => setDone((v) => Math.max(0, v - 4))}>−4</Button>
         <Button size="sm" onClick={() => setDone((v) => v + 4)}>+4</Button>
         <Button size="sm" onClick={() => setDone(40)}>Complete</Button>
         <Button size="sm" onClick={() => setDone(46)}>Over</Button>
-      </div>
-    </div>
+      </Stack>
+    </Stack>
   )
 }
 
 export function ProgressStates() {
   return (
-    <div className="flex max-w-xl flex-col gap-5">
+    <Stack maxWidth="xl" gap={5}>
       {([
         [undefined, 0.45, 'On pace'],
         ['warn', 0.25, 'Behind by 8'],
         ['ok', 1, 'Complete'],
         ['bad', 1, 'Over by 6'],
       ] as const).map(([state, value, words]) => (
-        <div key={words} className="flex flex-col gap-1.5">
+        <Stack key={words} gap={1.5}>
           <Progress value={value} marker={0.5} state={state} label={words} valueText={words} />
           <ProgressNote state={state} detail={state ?? 'no state'}>{words}</ProgressNote>
-        </div>
+        </Stack>
       ))}
       <Progress value={0.6} label="Without a mark" valueText="60%" />
-      <Progress value={0.6} color={PRESET_COLORS[3]} height="h-3" label="Own color, taller" valueText="60%" />
-    </div>
+      <Progress value={0.6} color={PRESET_COLORS[3]} size="lg" label="Own color, taller" valueText="60%" />
+    </Stack>
   )
 }
 
 export function Figures() {
   return (
-    <div className="flex items-baseline gap-8">
+    <Stack direction="row" align="baseline" gap={8}>
       <Figure value="92" unit="%" size="small" />
       <Figure value="1,240" unit="orders" />
       <Figure value="$48,200" size="hero" />
-    </div>
+    </Stack>
   )
 }
 
@@ -355,12 +356,12 @@ export function RankedBars() {
 export function Tags() {
   const [web, data] = TEAMS
   return (
-    <div className="flex flex-wrap items-center gap-6">
+    <Stack direction="row" gap={6} wrap>
       {web && <Tag name={web.name} code={web.code} color={web.color} detail="Example Co." />}
       {data && <Tag name={data.name} code={data.code} color={data.color} size="lg" />}
       <Tag name="Unassigned" code="—" />
       {web && <Tag name={web.name} code={web.code} color={web.color} detail="Example Co." size="lg" />}
-    </div>
+    </Stack>
   )
 }
 
@@ -368,45 +369,45 @@ export function TagSizes() {
   const [web] = TEAMS
   if (!web) return null
   return (
-    <div className="flex flex-wrap items-center gap-6">
+    <Stack direction="row" gap={6} wrap>
       <Tag name={web.name} code={web.code} color={web.color} size="sm" />
       <Tag name={web.name} code={web.code} color={web.color} />
       <Tag name={web.name} code={web.code} color={web.color} size="lg" />
       <Tag name={web.name} code={web.code} color={web.color} layout="inline" size="sm" />
       <Tag name={web.name} code={web.code} color={web.color} layout="inline" detail="Example Co." />
-    </div>
+    </Stack>
   )
 }
 
 export function TagMarks() {
   return (
-    <div className="flex flex-col gap-3">
+    <Stack>
       {(['dot', 'square'] as const).map((mark) => (
-        <div key={mark} className="flex flex-wrap items-center gap-6">
+        <Stack key={mark} direction="row" gap={6} wrap>
           {TEAMS.map((t) => <Tag key={t.code} name={t.name} code={t.code} color={t.color} mark={mark} layout="inline" />)}
-        </div>
+        </Stack>
       ))}
-    </div>
+    </Stack>
   )
 }
 
 export function Dots() {
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex gap-2">{PRESET_COLORS.map((c) => <Dot key={c} color={c} size={12} />)}</div>
-      <div className="flex items-center gap-3">{[6, 8, 10, 12, 16].map((size) => <Dot key={size} color={PRESET_COLORS[0]} size={size} />)}</div>
-    </div>
+    <Stack>
+      <Stack direction="row">{PRESET_COLORS.map((c) => <Dot key={c} color={c} size={12} />)}</Stack>
+      <Stack direction="row" gap={3}>{[6, 8, 10, 12, 16].map((size) => <Dot key={size} color={PRESET_COLORS[0]} size={size} />)}</Stack>
+    </Stack>
   )
 }
 
 export function Avatars() {
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <Stack direction="row" gap={3} wrap>
       {[20, 24, 28, 32, 40, 64].map((size, i) => <Avatar key={size} name={NAMES[i] ?? ''} size={size} alone />)}
       <Avatar name="Grace Hopper" size={40} status="online" alone />
       <Avatar name="Alan Turing" size={40} status="away" alone />
       <Avatar name="Katherine Johnson" size={40} status="offline" alone />
-    </div>
+    </Stack>
   )
 }
 
@@ -414,50 +415,50 @@ const PHOTO = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w
 
 export function AvatarVariants() {
   return (
-    <div className="flex flex-wrap items-center gap-6 text-sm">
-      <span className="flex items-center gap-2"><Avatar name="Grace Hopper" size={40} alone />Initials</span>
-      <span className="flex items-center gap-2"><Avatar name="Grace Hopper" size={40} src={PHOTO} alone />Photo</span>
-      <span className="flex items-center gap-2"><Avatar name="Grace Hopper" size={40} src="/missing.png" alone />Photo that failed</span>
-      <span className="flex items-center gap-2"><Avatar name="Same seed" seed={7} size={40} alone /><Avatar name="Other name" seed={7} size={40} alone />Same seed, same color</span>
-    </div>
+    <Stack direction="row" gap={6} wrap>
+      <Stack direction="row"><Avatar name="Grace Hopper" size={40} alone /><Text size="sm">Initials</Text></Stack>
+      <Stack direction="row"><Avatar name="Grace Hopper" size={40} src={PHOTO} alone /><Text size="sm">Photo</Text></Stack>
+      <Stack direction="row"><Avatar name="Grace Hopper" size={40} src="/missing.png" alone /><Text size="sm">Photo that failed</Text></Stack>
+      <Stack direction="row"><Avatar name="Same seed" seed={7} size={40} alone /><Avatar name="Other name" seed={7} size={40} alone /><Text size="sm">Same seed, same color</Text></Stack>
+    </Stack>
   )
 }
 
 export function Stacks() {
   return (
-    <div className="flex flex-wrap items-center gap-6">
+    <Stack direction="row" gap={6} wrap>
       <AvatarStack label="Team" people={NAMES.map((name) => ({ key: name, name }))} />
       <AvatarStack label="Reviewers" size={24} max={2} people={NAMES.slice(0, 3).map((name) => ({ key: name, name }))} />
       <AvatarStack label="Owners" size={40} people={NAMES.slice(0, 3).map((name, i) => ({ key: name, name, src: i === 0 ? PHOTO : null, title: `${name} · Owner` }))} />
-    </div>
+    </Stack>
   )
 }
 
 export function People() {
   return (
-    <div className="flex flex-wrap items-center gap-8">
+    <Stack direction="row" gap={8} wrap>
       <Person name="Grace Hopper" sub="Engineering" code="E-0102" size={32} />
       <PersonTag name="Alan Turing" />
       <PersonList people={NAMES.slice(0, 4).map((name) => ({ name }))} />
-    </div>
+    </Stack>
   )
 }
 
 export function PersonVariants() {
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-8">
+    <Stack gap={4}>
+      <Stack direction="row" gap={8} wrap>
         <Person name="Ada Lovelace" size={24} />
         <Person name="Ada Lovelace" sub="Finance" size={28} />
         <Person name="Ada Lovelace" sub="Finance" code="E-0101" size={40} src={PHOTO} />
-        <Person name="Ada Lovelace" sub="Name as a link" size={32}><TextLink to="/people/1" className="truncate font-medium">Ada Lovelace</TextLink></Person>
-      </div>
-      <div className="flex flex-wrap items-center gap-8">
+        <Person name="Ada Lovelace" sub="Name as a link" size={32}><Text weight="medium" truncate><TextLink to="/people/1">Ada Lovelace</TextLink></Text></Person>
+      </Stack>
+      <Stack direction="row" gap={8} wrap>
         <PersonTag name="Grace Hopper" src={PHOTO} />
         <PersonList people={[]} />
         <PersonList people={[]} empty="Nobody yet" />
-      </div>
-    </div>
+      </Stack>
+    </Stack>
   )
 }
 

@@ -460,6 +460,34 @@ const COMPONENTS: ComponentPage[] = [
   },
   {
     kind: 'component',
+    slug: 'surface',
+    name: 'Surface',
+    description: 'A box with a fill, a corner and a shadow from the tokens, laid out like a stack: a frame of a fixed height, a menu or a tinted area.',
+    examples: [
+      { ref: 'layout:SurfaceFrame', title: 'A frame with a side list', note: 'A row with a rule between a panel-toned list and the pane it switches.' },
+      { ref: 'layout:SurfaceTones', title: 'Tones', note: 'Tinted tones also set their text color; flat surfaces take an outline.' },
+    ],
+    api: [file('Surface.tsx', 'Surface')],
+    guide: doc('grid', 'Surface'),
+    usage: [doc('grid', 'Surface')],
+    related: ['stack', 'card'],
+  },
+  {
+    kind: 'component',
+    slug: 'icon',
+    name: 'Icon',
+    description: 'A Lucide icon on the icon size scale in a color by job, and an icon on a filled circle or square.',
+    examples: [
+      { ref: 'foundations:IconSizes', title: 'Sizes', note: '10, 12, 14, 16 and 20px.' },
+      { ref: 'foundations:IconMarks', title: 'Icon marks', note: 'Soft and solid, circle and square, in the tones.' },
+    ],
+    api: [file('Icon.tsx', 'Icon', 'IconMark')],
+    guide: doc('foundations', 'Icons'),
+    usage: [doc('foundations', 'Icons')],
+    related: ['button', 'avatar'],
+  },
+  {
+    kind: 'component',
     slug: 'header-navigation',
     name: 'Header navigation',
     description: 'The pages in a bar at the top, floating or across the full width, with search beside them or as a wide field; or a header over a side menu.',
@@ -796,7 +824,7 @@ const COMPONENTS: ComponentPage[] = [
     name: 'Table',
     description: 'The plain table: hairline rows, sortable headings and one highlight that glides to the row under the pointer.',
     examples: [{ ref: 'tables:SimpleTable', title: 'Sortable table' }, { ref: 'tables:TableVariants', title: 'Fixed columns and lazy loading', note: '60 rows, 10 at a time.' }],
-    api: [ui('Table', 'Tr', 'Td', 'SortableTh')],
+    api: [ui('Table', 'Tr', 'Td', 'Th', 'SortableTh')],
     guide: doc('tables', 'Table'),
     usage: [doc('tables', 'The rules')],
     accessibility: [doc('tables', 'Accessibility'), keys('Lists and tables')],
@@ -806,9 +834,9 @@ const COMPONENTS: ComponentPage[] = [
     kind: 'component',
     slug: 'sticky-table',
     name: 'Sticky table',
-    description: 'The parts for a grid written by hand: headings and totals that stick, a pinned first column and rows drawn in steps.',
-    examples: [{ ref: 'tables:StickyTable', title: 'Monthly grid', note: 'Scroll the page and the table sideways; 40 rows, 15 at a time.' }],
-    api: [file('SideScrollArea.tsx', 'SideScrollArea'), file('SideScrollBar.tsx', 'SideScrollBar'), ui('LazyFooter')],
+    description: 'Headings and totals that stick and a pinned first column: Table with pinFirst and totals, and the parts for a grid written by hand.',
+    examples: [{ ref: 'tables:StickyTable', title: 'Monthly grid', note: 'A Table with pinFirst and totals. Scroll the page and the table sideways; 40 rows, 15 at a time.' }],
+    api: [ui('Table', 'Th'), file('SideScrollArea.tsx', 'SideScrollArea'), file('SideScrollBar.tsx', 'SideScrollBar'), ui('LazyFooter')],
     guide: doc('tables', 'Hand-built sticky tables'),
     usage: [doc('tables', 'Hand-built sticky tables')],
     accessibility: [doc('tables', 'Accessibility')],
@@ -943,11 +971,11 @@ const COMPONENTS: ComponentPage[] = [
     name: 'Drag and drop',
     description: 'Reorder a list, move items between the groups of a board, and arrange the tiles of a grid, by pointer or keyboard.',
     examples: [
-      { ref: 'drag:SortableList', title: 'A list', note: 'Drag by the grip, or focus it and press Space, then the arrow keys. The menu moves a step without dragging.' },
+      { ref: 'drag:ReorderList', title: 'A list', note: 'Drag by the grip, or focus it and press Space, then the arrow keys. The menu moves a step without dragging.' },
       { ref: 'drag:TaskBoard', title: 'A board', note: 'Doing takes at most two tasks; it refuses a third.' },
       { ref: 'drag:TileLayout', title: 'A tile grid', note: 'Move a tile by its grip and resize it from its corner. The other tiles make room.' },
     ],
-    api: [file('DragHandle.tsx', 'DragHandle', 'ResizeHandle')],
+    api: [file('Sortable.tsx', 'SortableList', 'SortableItem', 'BoardColumn', 'Tiles', 'TileCard'), file('DragHandle.tsx', 'DragHandle', 'ResizeHandle')],
     guide: doc('drag-drop', 'Usage'),
     usage: [doc('drag-drop', 'Usage', 'Anatomy', 'Lists', 'Boards', 'Tile grid', 'States', 'Pointer', 'Known gaps')],
     style: [doc('drag-drop', 'Motion')],
@@ -1038,6 +1066,29 @@ const COMPONENTS: ComponentPage[] = [
     accessibility: [doc('details', 'Accessibility')],
     related: ['button'],
   },
+  {
+    kind: 'component',
+    slug: 'code-block',
+    name: 'Code block',
+    description: 'Code or data shown as written: a payload, a tool call, a command.',
+    examples: [{ ref: 'details:CodeBlocks', title: 'A JSON request' }],
+    api: [file('Details.tsx', 'CodeBlock')],
+    guide: doc('details', 'Code block'),
+    usage: [doc('details', 'Code block')],
+    related: ['copy-button', 'markdown'],
+  },
+  {
+    kind: 'component',
+    slug: 'list-button',
+    name: 'List button',
+    description: 'A row of a side list that switches what the rest of the screen shows.',
+    examples: [{ ref: 'details:ListButtons', title: 'Saved views', note: 'The current row has the accent tint and aria-current.' }],
+    api: [file('Details.tsx', 'ListButton')],
+    guide: doc('details', 'List button'),
+    usage: [doc('details', 'List button')],
+    accessibility: [doc('details', 'Accessibility')],
+    related: ['link-list', 'tabs'],
+  },
 
 ]
 
@@ -1045,7 +1096,7 @@ const COMPONENTS: ComponentPage[] = [
 const SHELL_SLUGS: readonly string[] = ['side-menu', 'header-navigation', 'breadcrumbs', 'account-menu', 'command-palette', 'shortcuts-dialog']
 
 /** The components listed under Foundations instead of Components. */
-const FOUNDATION_SLUGS: readonly string[] = ['grid', 'stack', 'text']
+const FOUNDATION_SLUGS: readonly string[] = ['grid', 'stack', 'surface', 'text', 'icon']
 
 const componentOf = (slug: string): ComponentPage => COMPONENTS.find((c) => c.slug === slug)!
 
@@ -1072,7 +1123,7 @@ const COMPONENT_SECTIONS: readonly Section[] = [
   { label: 'Feedback', slugs: ['notice', 'toast', 'loading', 'empty-state', 'error-state', 'step-list'] },
   { label: 'Dialogs and panels', slugs: ['modal', 'confirm-dialog', 'inline-confirmation', 'side-panel'] },
   { label: 'Steps and tabs', slugs: ['tabs', 'stepper'] },
-  { label: 'Layout', slugs: ['card', 'page-header', 'collapse', 'disclosure', 'field-list', 'link-list'] },
+  { label: 'Layout', slugs: ['card', 'page-header', 'collapse', 'disclosure', 'field-list', 'link-list', 'list-button', 'code-block'] },
   { label: 'Arranging', slugs: ['drag-and-drop'] },
 ]
 

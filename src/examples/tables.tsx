@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Download, Pencil, UserPlus, UserX } from 'lucide-react'
-import { Avatar, Badge, Button, Empty, LazyFooter, PINNED_CLASS, STICKY_FOOT_CELLS, STICKY_HEAD_CELLS, Segmented, SideScrollArea, Table, Td, Tr, DataTable, cx, useLazyRows, type DataColumn, toast } from '@sarvika/drawingbook'
+import { Avatar, Badge, Button, Card, Empty, Segmented, Stack, Table, Td, Text, Th, Tr, DataTable, type DataColumn, toast } from '@sarvika/drawingbook'
 
 interface Row {
   id: number
@@ -37,8 +37,8 @@ export function SimpleTable() {
       {rows.map((r) => (
         <Tr key={r.id}>
           <Td>{r.name}</Td>
-          <Td className="text-muted">{r.dept}</Td>
-          <Td className="text-right tabular">{r.orders}</Td>
+          <Td><Text tone="muted">{r.dept}</Text></Td>
+          <Td numeric>{r.orders}</Td>
         </Tr>
       ))}
     </Table>
@@ -48,12 +48,12 @@ export function SimpleTable() {
 export function TableVariants() {
   const rows = ROWS.slice(0, 60)
   return (
-    <Table columns={[{ label: 'Person', className: 'w-1/2' }, { label: 'Code', className: 'w-1/4' }, { label: 'Orders', align: 'right', className: 'w-1/4' }]} fixed lazy={10} minWidth={480}>
+    <Table columns={[{ label: 'Person', width: '50%' }, { label: 'Code', width: '25%' }, { label: 'Orders', align: 'right', width: '25%' }]} fixed lazy={10} minWidth={480}>
       {rows.map((r) => (
         <Tr key={r.id}>
-          <Td className="truncate">{r.name}</Td>
-          <Td className="font-mono text-xs">{r.code}</Td>
-          <Td className="text-right tabular">{r.orders}</Td>
+          <Td><Text truncate>{r.name}</Text></Td>
+          <Td><Text mono size="xs">{r.code}</Text></Td>
+          <Td numeric>{r.orders}</Td>
         </Tr>
       ))}
     </Table>
@@ -65,33 +65,24 @@ const monthly = (r: Row, m: number) => (r.orders * (m + 3)) % 41
 
 export function StickyTable() {
   const rows = ROWS.slice(0, 40)
-  const { count, more, sentinel } = useLazyRows(rows.length, 15)
-  const pinned = cx(PINNED_CLASS, 'relative z-10 bg-surface text-left group-data-[scrolled]/side:shadow-[inset_-1px_0_0_var(--color-line)]')
+  const columns = [{ label: 'Person', width: 224 }, ...MONTHS.map((m) => ({ label: m, align: 'right' as const }))]
+  const totals = (
+    <Tr>
+      <Th>Total</Th>
+      {MONTHS.map((m, i) => <Td key={m} numeric>{rows.reduce((n, r) => n + monthly(r, i), 0)}</Td>)}
+    </Tr>
+  )
   return (
-    <SideScrollArea className="rounded-float bg-surface shadow-card" footer={<LazyFooter shown={count} total={rows.length} step={15} more={more} sentinel={sentinel} />}>
-      <table className="w-full min-w-[1100px] border-collapse text-sm">
-        <thead className={cx(STICKY_HEAD_CELLS, '[&>tr>th]:bg-panel')}>
-          <tr className="text-xs text-muted">
-            <th className={cx(pinned, 'z-30 w-56 px-4 py-2.5 font-medium')}>Person</th>
-            {MONTHS.map((m) => <th key={m} className="px-3 py-2.5 text-right font-medium">{m}</th>)}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.slice(0, count).map((r) => (
-            <tr key={r.id} className="border-b border-line-soft">
-              <th scope="row" className={cx(pinned, 'px-4 py-2 font-medium')}>{r.name}</th>
-              {MONTHS.map((m, i) => <td key={m} className="px-3 py-2 text-right tabular">{monthly(r, i)}</td>)}
-            </tr>
-          ))}
-        </tbody>
-        <tfoot className={cx(STICKY_FOOT_CELLS, '[&>tr>td]:bg-panel')}>
-          <tr className="font-medium">
-            <td className={cx(pinned, 'px-4 py-2.5')}>Total</td>
-            {MONTHS.map((m, i) => <td key={m} className="px-3 py-2.5 text-right tabular">{rows.reduce((n, r) => n + monthly(r, i), 0)}</td>)}
-          </tr>
-        </tfoot>
-      </table>
-    </SideScrollArea>
+    <Card flush>
+      <Table columns={columns} minWidth={1100} pinFirst totals={totals} lazy={15} highlight={false}>
+        {rows.map((r) => (
+          <Tr key={r.id}>
+            <Th>{r.name}</Th>
+            {MONTHS.map((m, i) => <Td key={m} numeric>{monthly(r, i)}</Td>)}
+          </Tr>
+        ))}
+      </Table>
+    </Card>
   )
 }
 
@@ -102,13 +93,13 @@ const COLUMNS: DataColumn<Row>[] = [
     width: 240,
     sortValue: (r) => r.name,
     searchText: (r) => r.name,
-    cell: (r) => <span className="flex items-center gap-2"><Avatar name={r.name} size={24} seed={r.id} /><span className="truncate font-medium">{r.name}</span></span>,
-    total: (rows) => <span className="text-muted">{rows.length} people</span>,
+    cell: (r) => <Stack direction="row"><Avatar name={r.name} size={24} seed={r.id} /><Text truncate weight="medium">{r.name}</Text></Stack>,
+    total: (rows) => <Text tone="muted">{rows.length} people</Text>,
   },
-  { key: 'code', header: 'Code', width: 120, sortValue: (r) => r.code, searchText: (r) => r.code, cell: (r) => <span className="font-mono text-xs">{r.code}</span> },
+  { key: 'code', header: 'Code', width: 120, sortValue: (r) => r.code, searchText: (r) => r.code, cell: (r) => <Text mono size="xs">{r.code}</Text> },
   { key: 'role', header: 'Role', width: 170, sortValue: (r) => r.role, cell: (r) => <Badge tone={TONE[r.role]}>{r.role}</Badge> },
   { key: 'dept', header: 'Department', width: 160, main: false, sortValue: (r) => r.dept, searchText: (r) => r.dept, cell: (r) => r.dept },
-  { key: 'orders', header: 'Orders', width: 110, align: 'right', sortValue: (r) => r.orders, cell: (r) => <span className="tabular">{r.orders}</span>, total: (rows) => rows.reduce((n, r) => n + r.orders, 0) },
+  { key: 'orders', header: 'Orders', width: 110, align: 'right', sortValue: (r) => r.orders, cell: (r) => <Text tabular>{r.orders}</Text>, total: (rows) => rows.reduce((n, r) => n + r.orders, 0) },
 ]
 
 export function FullDataTable() {
@@ -129,11 +120,11 @@ export function FullDataTable() {
       totals
       infinite={30}
       maxHeight={440}
-      rowActions={(r) => <Button size="sm" variant="ghost" onClick={() => toast(`Edit ${r.name}`)}><Pencil className="size-3.5" aria-hidden />Edit</Button>}
+      rowActions={(r) => <Button size="sm" variant="ghost" icon={Pencil} onClick={() => toast(`Edit ${r.name}`)}>Edit</Button>}
       bulkActions={(selected, clear) => (
         <>
-          <Button size="sm" onClick={() => { toast(`Exported ${selected.length}`); clear() }}><Download className="size-3.5" aria-hidden />Export</Button>
-          <Button size="sm" variant="danger" onClick={() => { toast(`Deactivated ${selected.length}`); clear() }}><UserX className="size-3.5" aria-hidden />Deactivate</Button>
+          <Button size="sm" icon={Download} onClick={() => { toast(`Exported ${selected.length}`); clear() }}>Export</Button>
+          <Button size="sm" variant="danger" icon={UserX} onClick={() => { toast(`Deactivated ${selected.length}`); clear() }}>Deactivate</Button>
         </>
       )}
     />
@@ -148,7 +139,7 @@ export function DataTableStates() {
   const [state, setState] = useState<'loading' | 'error' | 'empty' | 'empty-own'>('loading')
   const columns = COLUMNS.filter((c) => c.main !== false)
   return (
-    <div className="flex flex-col gap-3">
+    <Stack>
       <Segmented
         size="sm"
         label="State"
@@ -166,7 +157,7 @@ export function DataTableStates() {
         onRetry={() => toast('Trying again')}
         empty={state === 'empty-own' ? <Empty tone="accent" icon={UserPlus} title="No people yet" action={<Button variant="primary">Invite people</Button>} /> : undefined}
       />
-    </div>
+    </Stack>
   )
 }
 

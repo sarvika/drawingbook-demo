@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Plus, Sparkles } from 'lucide-react'
-import { Badge, Button, Card, Disclosure, Dots, FieldList, IconButton, Markdown, Progress, Select, SidePanel, SubmitField, Table, Tabs, Td, Tr } from '@sarvika/drawingbook'
+import { Badge, Button, Card, CodeBlock, Disclosure, Dots, FieldList, Heading, IconButton, ListButton, Markdown, Progress, Select, SidePanel, Stack, SubmitField, Surface, Table, Tabs, Td, Text, Tr } from '@sarvika/drawingbook'
 import { AgentChat, ToolCallView, defaultActivities, defaultCatalog, defineTool, useAgent, type ActivityRenderer } from '@sarvika/drawingbook/ag-ui'
 import type { Message } from '@ag-ui/client'
 import { ORDER_RECORDS, PAST_CONVERSATIONS, ScriptedAgent } from '../sampleAgent'
@@ -14,11 +14,13 @@ const createAgent = (messages: Message[] = []) => new ScriptedAgent({ initialMes
 export function AgentConversation() {
   const [agent] = useState(() => createAgent())
   return (
-    <AgentChat
-      agent={agent}
-      className="h-[40rem] rounded-float bg-surface shadow-card"
-      suggestions={['Revenue by region this quarter', 'Top orders this week', 'Progress toward targets', 'Create a task']}
-    />
+    <Surface height="40rem">
+      <AgentChat
+        agent={agent}
+        grow
+        suggestions={['Revenue by region this quarter', 'Top orders this week', 'Progress toward targets', 'Create a task']}
+      />
+    </Surface>
   )
 }
 
@@ -33,20 +35,20 @@ export function AssistantPanel() {
   const [agent] = useState(() => createAgent())
   const [open, setOpen] = useState(true)
   return (
-    <div className="flex h-[36rem] gap-4">
-      <Card title="Orders" className="flex-1" flush actions={!open && <Button size="sm" onClick={() => setOpen(true)}><Sparkles className="size-3.5" aria-hidden />Assistant</Button>}>
+    <Stack direction="row" gap={4} align="stretch" height="36rem">
+      <Card title="Orders" grow flush actions={!open && <Button size="sm" icon={Sparkles} onClick={() => setOpen(true)}>Assistant</Button>}>
         <Table columns={[{ label: 'Order' }, { label: 'Customer' }, { label: 'Total', align: 'right' }]} minWidth={0}>
-          {ORDERS.map(([id, customer, total]) => <Tr key={id}><Td>{id}</Td><Td>{customer}</Td><Td className="text-right">{total}</Td></Tr>)}
+          {ORDERS.map(([id, customer, total]) => <Tr key={id}><Td>{id}</Td><Td>{customer}</Td><Td numeric>{total}</Td></Tr>)}
         </Table>
       </Card>
       {open && (
-        <div className="flex w-96 flex-col">
-          <SidePanel mode="inline" flush label="Assistant" header={<span className="font-semibold">Assistant</span>} unit="conversation" onClose={() => setOpen(false)}>
-            <AgentChat agent={agent} className="flex-1" suggestions={['Top orders this week']} />
+        <Stack width={384}>
+          <SidePanel mode="inline" flush label="Assistant" header={<Text weight="semibold">Assistant</Text>} unit="conversation" onClose={() => setOpen(false)}>
+            <AgentChat agent={agent} grow suggestions={['Top orders this week']} />
           </SidePanel>
-        </div>
+        </Stack>
       )}
-    </div>
+    </Stack>
   )
 }
 
@@ -55,10 +57,10 @@ export function AssistantSheet() {
   const [open, setOpen] = useState(false)
   return (
     <>
-      <Button variant="primary" onClick={() => setOpen(true)}><Sparkles className="size-4" aria-hidden />Ask the assistant</Button>
+      <Button variant="primary" icon={Sparkles} onClick={() => setOpen(true)}>Ask the assistant</Button>
       {open && (
-        <SidePanel mode="sheet" label="Assistant" header={<span className="font-semibold">Assistant</span>} unit="conversation" onClose={() => setOpen(false)}>
-          <AgentChat agent={agent} className="flex-1" suggestions={['Revenue by region this quarter']} />
+        <SidePanel mode="sheet" label="Assistant" header={<Text weight="semibold">Assistant</Text>} unit="conversation" onClose={() => setOpen(false)}>
+          <AgentChat agent={agent} grow suggestions={['Revenue by region this quarter']} />
         </SidePanel>
       )}
     </>
@@ -77,15 +79,19 @@ export function AskBox() {
     setQuestion('')
   }
   return (
-    <Card title="Ask about your orders" note="Each answer replaces the last" bodyClassName="flex flex-col gap-4 px-5 pb-5 pt-2" className="max-w-2xl">
-      <SubmitField label="Question" value={question} onChange={setQuestion} onSubmit={ask} busy={view.running} onStop={stop} placeholder="Top orders this week" />
-      {answer.map((it) =>
-        it.kind === 'text' ? <Markdown key={it.id} streaming={it.streaming}>{it.text}</Markdown>
-        : it.kind === 'tool' ? <ToolCallView key={it.id} item={it} catalog={defaultCatalog} respond={respond} />
-        : null,
-      )}
-      {view.running && answer.length === 0 && <Dots label="Looking it up" showLabel />}
-    </Card>
+    <Stack maxWidth="2xl">
+      <Card title="Ask about your orders" note="Each answer replaces the last" paddingY={2}>
+        <Stack gap={4}>
+          <SubmitField label="Question" value={question} onChange={setQuestion} onSubmit={ask} busy={view.running} onStop={stop} placeholder="Top orders this week" />
+          {answer.map((it) =>
+            it.kind === 'text' ? <Markdown key={it.id} streaming={it.streaming}>{it.text}</Markdown>
+            : it.kind === 'tool' ? <ToolCallView key={it.id} item={it} catalog={defaultCatalog} respond={respond} />
+            : null,
+          )}
+          {view.running && answer.length === 0 && <Dots label="Looking it up" showLabel />}
+        </Stack>
+      </Card>
+    </Stack>
   )
 }
 
@@ -105,50 +111,51 @@ function useConversations() {
 export function Conversations() {
   const { list, current, open, start } = useConversations()
   return (
-    <div className="grid h-[36rem] grid-cols-[15rem_1fr] overflow-hidden rounded-float bg-surface shadow-card">
-      <nav aria-label="Conversations" className="flex min-h-0 flex-col gap-2 border-r border-line-soft bg-panel p-2">
-        <Button onClick={start} className="justify-start"><Plus className="size-4" aria-hidden />New conversation</Button>
-        <ul className="flex flex-col gap-0.5 overflow-y-auto">
+    <Surface direction="row" height="36rem" divider>
+      <Surface as="nav" aria-label="Conversations" tone="panel" elevation="none" radius="none" width={240} padding={2} gap={2}>
+        <Button icon={Plus} onClick={start}>New conversation</Button>
+        <Stack as="ul" gap={0.5} scroll>
           {list.map((c) => (
             <li key={c.id}>
-              <button type="button" aria-current={c.id === current.id || undefined} onClick={() => open(c.id)} className="flex w-full cursor-pointer items-baseline gap-2 rounded-control px-3 py-2 text-left text-sm text-ink-2 hover:bg-ink/5 aria-[current]:bg-accent-soft aria-[current]:text-accent-ink">
-                <span className="min-w-0 flex-1 truncate font-medium">{c.title}</span>
-                <span className="flex-none text-xs text-subtle">{c.when}</span>
-              </button>
+              <ListButton current={c.id === current.id} detail={c.when} onClick={() => open(c.id)}>{c.title}</ListButton>
             </li>
           ))}
-        </ul>
-      </nav>
-      <AgentChat key={current.id} agent={current.agent} suggestions={['Top orders this week', 'Revenue by region this quarter']} />
-    </div>
+        </Stack>
+      </Surface>
+      <AgentChat key={current.id} agent={current.agent} grow suggestions={['Top orders this week', 'Revenue by region this quarter']} />
+    </Surface>
   )
 }
 
 export function ConversationTabs() {
   const { list, current, open, start } = useConversations()
   return (
-    <div className="flex h-[36rem] flex-col overflow-hidden rounded-float bg-surface shadow-card">
-      <div className="flex items-center gap-2 border-b border-line-soft p-3">
+    <Surface height="36rem" divider>
+      <Stack direction="row" padding={3}>
         <Tabs label="Conversations" options={list.map((c) => ({ value: c.id, label: c.title }))} value={current.id} onChange={open} size="sm" />
-        <IconButton label="New conversation" size="sm" onClick={start}><Plus className="size-4" aria-hidden /></IconButton>
-      </div>
-      <AgentChat key={current.id} agent={current.agent} className="flex-1" suggestions={['Top orders this week']} />
-    </div>
+        <IconButton label="New conversation" size="sm" icon={Plus} onClick={start} />
+      </Stack>
+      <AgentChat key={current.id} agent={current.agent} grow suggestions={['Top orders this week']} />
+    </Surface>
   )
 }
 
 export function ConversationMenu() {
   const { list, current, open, start } = useConversations()
   return (
-    <div className="ml-auto flex h-[36rem] w-[26rem] flex-col overflow-hidden rounded-float bg-surface shadow-card">
-      <div className="flex items-center gap-2 border-b border-line-soft p-3">
-        <Select aria-label="Conversation" value={current.id} onChange={(e) => open(e.target.value)} className="min-w-0 flex-1">
-          {list.map((c) => <option key={c.id} value={c.id}>{`${c.title} · ${c.when}`}</option>)}
-        </Select>
-        <IconButton label="New conversation" size="sm" onClick={start}><Plus className="size-4" aria-hidden /></IconButton>
-      </div>
-      <AgentChat key={current.id} agent={current.agent} className="flex-1" suggestions={['Top orders this week']} />
-    </div>
+    <Stack align="end">
+      <Surface width="26rem" height="36rem" divider>
+        <Stack direction="row" padding={3}>
+          <Stack grow>
+            <Select aria-label="Conversation" value={current.id} onChange={(e) => open(e.target.value)}>
+              {list.map((c) => <option key={c.id} value={c.id}>{`${c.title} · ${c.when}`}</option>)}
+            </Select>
+          </Stack>
+          <IconButton label="New conversation" size="sm" icon={Plus} onClick={start} />
+        </Stack>
+        <AgentChat key={current.id} agent={current.agent} grow suggestions={['Top orders this week']} />
+      </Surface>
+    </Stack>
   )
 }
 
@@ -162,7 +169,7 @@ const showOrder = defineTool<{ id: string }>({
     const order = id ? ORDER_RECORDS[id] : undefined
     if (!order) return null
     return (
-      <Card title={`Order ${id}`} actions={<Badge tone="green">{order.status}</Badge>} bodyClassName="px-5 pb-5 pt-2" variant="outline">
+      <Card title={`Order ${id}`} actions={<Badge tone="green">{order.status}</Badge>} variant="outline" paddingY={2}>
         <FieldList items={[{ label: 'Customer', value: order.customer }, { label: 'Total', value: order.total }, { label: 'Owner', value: order.owner }]} columns={3} />
       </Card>
     )
@@ -171,23 +178,34 @@ const showOrder = defineTool<{ id: string }>({
 
 export function OwnTool() {
   const [agent] = useState(() => createAgent())
-  return <AgentChat agent={agent} catalog={[...defaultCatalog, showOrder]} className="h-[28rem] rounded-float bg-surface shadow-card" suggestions={['Where is order 1042?']} />
+  return (
+    <Surface height="28rem">
+      <AgentChat agent={agent} catalog={[...defaultCatalog, showOrder]} grow suggestions={['Where is order 1042?']} />
+    </Surface>
+  )
 }
 
 /** Draws an IMPORT activity, `{ file, done, total }`. The agent's deltas update `done`, and the bar follows. */
 const importActivity: ActivityRenderer = (content) => {
   const { file = '', done = 0, total = 1 } = content as { file?: string; done?: number; total?: number }
   return (
-    <div className="flex max-w-md flex-col gap-2">
-      <div className="flex justify-between text-sm"><span className="font-medium text-ink">Importing {file}</span><span className="tabular text-muted">{done.toLocaleString()} of {total.toLocaleString()}</span></div>
+    <Stack maxWidth="md" gap={2}>
+      <Stack direction="row" justify="between">
+        <Text size="sm" weight="medium" tone="ink">Importing {file}</Text>
+        <Text size="sm" tone="muted" tabular>{done.toLocaleString()} of {total.toLocaleString()}</Text>
+      </Stack>
       <Progress value={done / total} label={`Importing ${file}`} />
-    </div>
+    </Stack>
   )
 }
 
 export function OwnActivity() {
   const [agent] = useState(() => createAgent())
-  return <AgentChat agent={agent} activities={{ ...defaultActivities, IMPORT: importActivity }} className="h-[28rem] rounded-float bg-surface shadow-card" suggestions={['Import the November orders']} />
+  return (
+    <Surface height="28rem">
+      <AgentChat agent={agent} activities={{ ...defaultActivities, IMPORT: importActivity }} grow suggestions={['Import the November orders']} />
+    </Surface>
+  )
 }
 
 /**
@@ -199,13 +217,13 @@ function Gallery({ names }: { names: string[] }) {
   const [sent, setSent] = useState('')
   const tools = defaultCatalog.filter((tool) => names.includes(tool.name))
   return (
-    <div className="flex max-w-2xl flex-col gap-8">
+    <Stack maxWidth="2xl" gap={8}>
       {tools.map((tool) => (
-        <section key={tool.name} className="flex flex-col gap-3">
-          <div className="flex flex-col gap-1">
-            <h3 className="font-mono text-sm font-semibold text-ink">{tool.name}</h3>
-            <p className="text-sm text-muted">{tool.description}</p>
-          </div>
+        <Stack as="section" key={tool.name}>
+          <Stack gap={1}>
+            <Heading level={3}><Text mono>{tool.name}</Text></Heading>
+            <Text as="p" size="sm" tone="muted">{tool.description}</Text>
+          </Stack>
           <ToolCallView
             item={{
               kind: 'tool',
@@ -219,13 +237,13 @@ function Gallery({ names }: { names: string[] }) {
             respond={(id, result) => setAnswers((a) => ({ ...a, [id]: result }))}
             send={setSent}
           />
-          {tool.name === 'suggest_replies' && sent && <p className="text-sm text-subtle">Sent: {sent}</p>}
+          {tool.name === 'suggest_replies' && sent && <Text as="p" size="sm" tone="subtle">Sent: {sent}</Text>}
           <Disclosure label="Arguments">
-            <pre className="overflow-x-auto rounded-control bg-ink/[0.045] px-3 py-2 font-mono text-xs leading-relaxed text-ink-2">{JSON.stringify(tool.example, null, 2)}</pre>
+            <CodeBlock>{JSON.stringify(tool.example, null, 2)}</CodeBlock>
           </Disclosure>
-        </section>
+        </Stack>
       ))}
-    </div>
+    </Stack>
   )
 }
 
