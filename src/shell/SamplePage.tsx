@@ -1,5 +1,5 @@
 import { CircleDollarSign, Inbox, Users } from 'lucide-react'
-import { Card, PageHeader, SkeletonShape, Stat, Table, Td, Tr, isActiveItem, navPages, type NavSection, type ShellWidth } from '@sarvika/drawingbook'
+import { Card, Column, Grid, PageHeader, SkeletonShape, Stat, Table, Td, Tr, isActiveItem, navPages, type NavSection, type ShellWidth } from '@sarvika/drawingbook'
 
 const ROWS = [
   { team: 'North', orders: '412', revenue: '$18,400' },
@@ -45,11 +45,11 @@ export default function SamplePage({ sections, path, content = 'dashboard', widt
   return (
     <>
       <PageHeader title={item?.label ?? 'Page'} description="Sample content. Use the menu to move between pages." />
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Stat label="Revenue" value="$48,200" icon={CircleDollarSign} note="This month" />
-        <Stat label="People" value="42" icon={Users} note="In 6 teams" />
-        <Stat label="Unread" value="4" tone="warn" icon={Inbox} note="Need a reply" />
-      </div>
+      <Grid>
+        <Column span={4}><Stat label="Revenue" value="$48,200" icon={CircleDollarSign} note="This month" /></Column>
+        <Column span={4}><Stat label="People" value="42" icon={Users} note="In 6 teams" /></Column>
+        <Column span={4}><Stat label="Unread" value="4" tone="warn" icon={Inbox} note="Need a reply" /></Column>
+      </Grid>
       <Card title="Recent activity">
         <SkeletonShape variant="table" rows={4} />
       </Card>

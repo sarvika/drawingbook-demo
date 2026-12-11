@@ -18,6 +18,7 @@ const ICONS: Readonly<Record<string, LucideIcon>> = {
   'shape-and-elevation': Square,
   motion: Activity,
   themes: SunMoon,
+  grid: LayoutGrid,
   'page-layout': LayoutTemplate,
   states: CircleDashed,
   filtering: Filter,
