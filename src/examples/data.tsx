@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { AlertTriangle, CircleDollarSign, Download, Inbox, Plus } from 'lucide-react'
-import { Avatar, AvatarStack, BarList, Breadcrumbs, Button, Card, Collapse, Dot, FieldList, Figure, PRESET_COLORS, PageHeader, Person, PersonList, PersonTag, Progress, ProgressNote, SectionHeading, Segmented, SidePanel, Skeleton, Stack, Stat, StatArea, StatCells, StatColumns, StatDots, StatSegments, SummaryBar, Tag, TextLink, toast } from '@sarvika/drawingbook'
+import { Avatar, AvatarStack, BarList, Breadcrumbs, Button, Card, Collapse, Dot, FieldList, Figure, PRESET_COLORS, PageHeader, Person, PersonList, PersonTag, Progress, ProgressNote, SectionHeading, Segmented, SidePanel, Skeleton, Stack, Stat, StatArea, StatCells, StatColumns, StatDots, StatSegments, SummaryBar, Tag, Text, TextLink, toast } from '@sarvika/drawingbook'
 import { PEOPLE, TEAMS } from '../sample'
 
 const NAMES = PEOPLE.map((p) => p.name).concat(['Barbara Liskov', 'Donald Knuth'])
@@ -42,9 +42,32 @@ export function CardSections() {
       <FieldList items={[{ label: 'Customer', value: 'Northwind' }, { label: 'Team', value: 'Website' }]} />
       <BarList total={12} items={[{ key: 'desks', name: 'Desks', value: 7 }, { key: 'chairs', name: 'Chairs', value: 4 }, { key: 'lamps', name: 'Lamps', value: 1 }]} />
       <Stack direction="row" justify="between">
-        <span className="text-sm text-muted">Total</span>
-        <span className="text-base font-semibold tabular-nums text-ink">$1,240.00</span>
+        <Text size="sm" tone="muted">Total</Text>
+        <Text weight="semibold" tone="ink" tabular>$1,240.00</Text>
       </Stack>
+    </Card>
+  )
+}
+
+export function CardFooter() {
+  return (
+    <Card
+      className="max-w-lg"
+      title="Order 1042"
+      note="Ready to ship"
+      footer={<><Button>Cancel order</Button><Button variant="primary">Ship order</Button></>}
+    >
+      <FieldList items={[{ label: 'Customer', value: 'Northwind' }, { label: 'Total', value: '$1,240.00' }]} />
+    </Card>
+  )
+}
+
+export function CardOutline() {
+  return (
+    <Card className="max-w-lg" title="Send the invoice" note="Check the details first">
+      <Card variant="outline" bodyClassName="p-3">
+        <FieldList items={[{ label: 'Invoice', value: 'INV-2207' }, { label: 'Total', value: '$12,400.00' }]} />
+      </Card>
     </Card>
   )
 }

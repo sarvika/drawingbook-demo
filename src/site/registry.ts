@@ -213,7 +213,7 @@ const COMPONENTS: ComponentPage[] = [
     slug: 'card',
     name: 'Card',
     description: 'A raised surface for one piece of content, with a title, actions and its own loading, refresh and error states.',
-    examples: [{ ref: 'data:CardVariants', title: 'Variants' }, { ref: 'data:CardStates', title: 'States in motion', note: 'Press Load, Refresh or Fail.' }, { ref: 'data:CardSections', title: 'Sections', note: 'divided: facts, a list and the total, with rules from edge to edge.' }],
+    examples: [{ ref: 'data:CardVariants', title: 'Variants' }, { ref: 'data:CardStates', title: 'States in motion', note: 'Press Load, Refresh or Fail.' }, { ref: 'data:CardFooter', title: 'Footer', note: 'Buttons for the whole card on a band along the bottom, the main action last.' }, { ref: 'data:CardOutline', title: 'Outline', note: 'variant="outline": a card inside a card, with an edge instead of a second shadow.' }, { ref: 'data:CardSections', title: 'Sections', note: 'divided: facts, a list and the total, with rules from edge to edge.' }],
     api: [ui('Card')],
     guide: doc('containers', 'Card'),
     usage: [doc('containers', 'Card')],
@@ -427,6 +427,21 @@ const COMPONENTS: ComponentPage[] = [
     guide: doc('grid', 'Grid'),
     usage: [doc('grid', 'Modes', 'Nesting', 'Aspect ratio', 'Why this design')],
     related: ['card', 'stat', 'stack'],
+  },
+  {
+    kind: 'component',
+    slug: 'text',
+    name: 'Text and heading',
+    description: 'Text on the type scale from props: size, color by job and weight; headings by level, sized for the outline.',
+    examples: [
+      { ref: 'foundations:Headings', title: 'Headings', note: 'Each level\'s default size, a level 2 at 16px, and truncation in a row.' },
+      { ref: 'foundations:TextTones', title: 'Tones' },
+      { ref: 'foundations:TypeScale', title: 'In a record header' },
+    ],
+    api: [file('Text.tsx', 'Text', 'Heading')],
+    guide: doc('foundations', 'Typography'),
+    usage: [doc('foundations', 'Typography')],
+    related: ['stack', 'card'],
   },
   {
     kind: 'component',
@@ -1030,7 +1045,7 @@ const COMPONENTS: ComponentPage[] = [
 const SHELL_SLUGS: readonly string[] = ['side-menu', 'header-navigation', 'breadcrumbs', 'account-menu', 'command-palette', 'shortcuts-dialog']
 
 /** The components listed under Foundations instead of Components. */
-const FOUNDATION_SLUGS: readonly string[] = ['grid', 'stack']
+const FOUNDATION_SLUGS: readonly string[] = ['grid', 'stack', 'text']
 
 const componentOf = (slug: string): ComponentPage => COMPONENTS.find((c) => c.slug === slug)!
 
@@ -1077,7 +1092,7 @@ export const GROUPS: readonly Group[] = [
     description: 'The tokens every component is built from: color, type, shape, elevation, icons and motion; and the grid that places them on a page.',
     pages: [
       { kind: 'article', slug: 'color', name: 'Color', description: 'Every color token, its role, and its value in the light and dark themes.', guide: doc('foundations', 'Color'), body: 'color', examples: [{ ref: 'foundations:ColorTokens', title: 'Color tokens on a card' }] },
-      { kind: 'article', slug: 'typography', name: 'Typography', description: 'Eight sizes and two families; weights 400, 500 and 600.', guide: doc('foundations', 'Typography'), body: 'typography', examples: [{ ref: 'foundations:TypeScale', title: 'Type in a record header' }] },
+      { kind: 'article', slug: 'typography', name: 'Typography', description: 'Eight sizes and two families; weights 400, 500 and 600.', guide: doc('foundations', 'Typography'), body: 'typography', examples: [{ ref: 'foundations:TypeScale', title: 'Type in a record header', note: 'Set with Text and Heading; see Text and heading for their props.' }] },
       { kind: 'article', slug: 'shape-and-elevation', name: 'Shape and elevation', description: 'Corner radii and shadows.', guide: doc('foundations', 'Shape and elevation'), body: 'shape', examples: [{ ref: 'foundations:Elevation', title: 'Corners and shadows' }] },
       { kind: 'article', slug: 'icons', name: 'Icons', description: 'Lucide icons: sizes, stroke widths and colors, and how components take them.', guide: doc('foundations', 'Icons'), body: 'icons', examples: [{ ref: 'foundations:IconUse', title: 'Icons on a card', note: 'A title icon and buttons at 16px, a meta line at 14px and a badge icon at 12px, laid out with Stack.' }] },
       { kind: 'article', slug: 'motion', name: 'Motion', description: 'How things move, and the animation classes of the base styles.', guide: doc('motion-loading', 'Usage'), examples: [{ ref: 'navigation:SlidingText', title: 'Slide text' }, { ref: 'feedback:Skeletons', title: 'Skeletons' }], body: 'motion', docs: [{ file: 'motion-loading.md', sections: ['Principles', 'Page change', 'Month, tab and filter changes', 'Figures and charts', 'Table rows'] }] },

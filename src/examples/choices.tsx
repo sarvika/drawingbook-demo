@@ -53,7 +53,7 @@ export function InlineConfirmations() {
     <div className="grid gap-4 lg:grid-cols-2">
       <ConfirmInline title="Delete 3 draft orders?" message="They are removed for everyone and cannot be restored." confirmLabel="Delete" onConfirm={() => new Promise((r) => setTimeout(r, 800))} />
       <ConfirmInline title="Send the invoice to Northwind?" message="It goes to billing@northwind.example." confirmLabel="Send" tone="default" onConfirm={() => {}}>
-        <Card className="shadow-none ring-1 ring-line" bodyClassName="p-3"><FieldList items={[{ label: 'Invoice', value: 'INV-2207' }, { label: 'Total', value: '$12,400.00' }]} /></Card>
+        <Card variant="outline" bodyClassName="p-3"><FieldList items={[{ label: 'Invoice', value: 'INV-2207' }, { label: 'Total', value: '$12,400.00' }]} /></Card>
       </ConfirmInline>
     </div>
   )
