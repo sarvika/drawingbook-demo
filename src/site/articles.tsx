@@ -2,9 +2,10 @@ import { useState } from 'react'
 import { TOKENS } from './themeTokens'
 import { CodeBlock, Markdown, type LinkResolver } from './markdown'
 import { themeValues } from './themeTokens'
-import { Button, Card, Column, Grid, SectionHeading, Table, Td, Tr, cx } from '@sarvika/drawingbook'
+import { Button, Card, Column, Grid, SectionHeading, Stack, Table, Td, Tr, cx } from '@sarvika/drawingbook'
 import { ColorCode } from './ColorCode'
-import { ADDING, ADDING_NOTE, COLOR_INTRO, CORNERS_NOTE, ELEVATION_NOTE, MOTION, MOTION_NOTE, SOURCES, TYPE_SCALE_NOTE, groupTitle } from './articleText'
+import { CircleCheck, Package } from 'lucide-react'
+import { ADDING, ADDING_NOTE, COLOR_INTRO, CORNERS_NOTE, ELEVATION_NOTE, ICON_COLORS, ICON_COLORS_NOTE, ICON_SIZES, ICON_SIZES_NOTE, ICON_STROKES, ICON_STROKES_NOTE, MOTION, MOTION_NOTE, SOURCES, TYPE_SCALE_NOTE, groupTitle } from './articleText'
 
 /** The foundation pages and other pages with a body of their own (see articleBodies.ts). */
 
@@ -110,6 +111,59 @@ export function ShapePage() {
         </div>
       </section>
     </div>
+  )
+}
+
+export function IconsPage() {
+  return (
+    <Stack gap={8}>
+      <Stack as="section">
+        <SectionHeading id="sizes" title="Sizes" />
+        <p className="text-sm text-muted">{ICON_SIZES_NOTE}</p>
+        <Card>
+          <Stack direction="row" gap={8} align="start" wrap>
+            {ICON_SIZES.map((s) => (
+              <Stack key={s.cls} gap={2} align="start">
+                {/* A 24px box, so the labels under icons of every size start on one line. */}
+                <span className="flex h-6 items-center"><Package className={cx(s.cls, 'text-ink-2')} aria-hidden /></span>
+                <code className="font-mono text-xs text-ink">{s.cls} · {s.px}px</code>
+                <span className="w-36 text-xs text-muted">{s.use}</span>
+              </Stack>
+            ))}
+          </Stack>
+        </Card>
+      </Stack>
+      <Stack as="section">
+        <SectionHeading id="stroke" title="Stroke width" />
+        <p className="text-sm text-muted">{ICON_STROKES_NOTE}</p>
+        <Card>
+          <Stack direction="row" gap={8} align="start" wrap>
+            {ICON_STROKES.map((s) => (
+              <Stack key={s.width} gap={2} align="start">
+                <Package className="size-6 text-ink-2" strokeWidth={s.width} aria-hidden />
+                <code className="font-mono text-xs text-ink">strokeWidth={'{'}{s.width}{'}'}</code>
+                <span className="w-44 text-xs text-muted">{s.use}</span>
+              </Stack>
+            ))}
+          </Stack>
+        </Card>
+      </Stack>
+      <Stack as="section">
+        <SectionHeading id="color" title="Color" />
+        <p className="text-sm text-muted">{ICON_COLORS_NOTE}</p>
+        <Card>
+          <Stack direction="row" gap={8} align="start" wrap>
+            {ICON_COLORS.map((c) => (
+              <Stack key={c.cls} gap={2} align="start">
+                <CircleCheck className={cx('size-5', c.cls)} aria-hidden />
+                <code className="font-mono text-xs text-ink">{c.cls}</code>
+                <span className="w-36 text-xs text-muted">{c.use}</span>
+              </Stack>
+            ))}
+          </Stack>
+        </Card>
+      </Stack>
+    </Stack>
   )
 }
 

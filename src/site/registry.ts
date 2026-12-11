@@ -213,13 +213,13 @@ const COMPONENTS: ComponentPage[] = [
     slug: 'card',
     name: 'Card',
     description: 'A raised surface for one piece of content, with a title, actions and its own loading, refresh and error states.',
-    examples: [{ ref: 'data:CardVariants', title: 'Variants' }, { ref: 'data:CardStates', title: 'States in motion', note: 'Press Load, Refresh or Fail.' }],
+    examples: [{ ref: 'data:CardVariants', title: 'Variants' }, { ref: 'data:CardStates', title: 'States in motion', note: 'Press Load, Refresh or Fail.' }, { ref: 'data:CardSections', title: 'Sections', note: 'divided: facts, a list and the total, with rules from edge to edge.' }],
     api: [ui('Card')],
     guide: doc('containers', 'Card'),
     usage: [doc('containers', 'Card')],
     style: [doc('containers', 'Motion')],
     accessibility: [doc('containers', 'Accessibility')],
-    related: ['page-header', 'collapse'],
+    related: ['page-header', 'collapse', 'stack'],
   },
   {
     kind: 'component',
@@ -426,7 +426,22 @@ const COMPONENTS: ComponentPage[] = [
     api: [file('Grid.tsx', 'Grid', 'Column', 'AspectRatio')],
     guide: doc('grid', 'Grid'),
     usage: [doc('grid', 'Modes', 'Nesting', 'Aspect ratio', 'Why this design')],
-    related: ['card', 'stat'],
+    related: ['card', 'stat', 'stack'],
+  },
+  {
+    kind: 'component',
+    slug: 'stack',
+    name: 'Stack',
+    description: 'Children in a column or a row, a fixed gap apart, with rules between them if wanted: the inside of a card, a form or a toolbar.',
+    examples: [
+      { ref: 'layout:StackDirections', title: 'Column and row', note: 'Fields in a column; buttons in a row, centered so a small and a medium button line up.' },
+      { ref: 'layout:StackTitleRow', title: 'Title and actions', note: 'justify="between", with a row on each side.' },
+      { ref: 'layout:StackDividers', title: 'Dividers', note: 'Rules in the middle of the gap, across a row and down a column. For rules from edge to edge of a card, see Card\'s sections.' },
+    ],
+    api: [file('Stack.tsx', 'Stack')],
+    guide: doc('grid', 'Stack'),
+    usage: [doc('grid', 'Stack')],
+    related: ['grid', 'card'],
   },
   {
     kind: 'component',
@@ -1015,7 +1030,7 @@ const COMPONENTS: ComponentPage[] = [
 const SHELL_SLUGS: readonly string[] = ['side-menu', 'header-navigation', 'breadcrumbs', 'account-menu', 'command-palette', 'shortcuts-dialog']
 
 /** The components listed under Foundations instead of Components. */
-const FOUNDATION_SLUGS: readonly string[] = ['grid']
+const FOUNDATION_SLUGS: readonly string[] = ['grid', 'stack']
 
 const componentOf = (slug: string): ComponentPage => COMPONENTS.find((c) => c.slug === slug)!
 
@@ -1059,11 +1074,12 @@ export const GROUPS: readonly Group[] = [
   {
     id: 'foundations',
     label: 'Foundations',
-    description: 'The tokens every component is built from: color, type, shape, elevation and motion; and the grid that places them on a page.',
+    description: 'The tokens every component is built from: color, type, shape, elevation, icons and motion; and the grid that places them on a page.',
     pages: [
       { kind: 'article', slug: 'color', name: 'Color', description: 'Every color token, its role, and its value in the light and dark themes.', guide: doc('foundations', 'Color'), body: 'color', examples: [{ ref: 'foundations:ColorTokens', title: 'Color tokens on a card' }] },
       { kind: 'article', slug: 'typography', name: 'Typography', description: 'Eight sizes and two families; weights 400, 500 and 600.', guide: doc('foundations', 'Typography'), body: 'typography', examples: [{ ref: 'foundations:TypeScale', title: 'Type in a record header' }] },
       { kind: 'article', slug: 'shape-and-elevation', name: 'Shape and elevation', description: 'Corner radii and shadows.', guide: doc('foundations', 'Shape and elevation'), body: 'shape', examples: [{ ref: 'foundations:Elevation', title: 'Corners and shadows' }] },
+      { kind: 'article', slug: 'icons', name: 'Icons', description: 'Lucide icons: sizes, stroke widths and colors, and how components take them.', guide: doc('foundations', 'Icons'), body: 'icons', examples: [{ ref: 'foundations:IconUse', title: 'Icons on a card', note: 'A title icon and buttons at 16px, a meta line at 14px and a badge icon at 12px, laid out with Stack.' }] },
       { kind: 'article', slug: 'motion', name: 'Motion', description: 'How things move, and the animation classes of the base styles.', guide: doc('motion-loading', 'Usage'), examples: [{ ref: 'navigation:SlidingText', title: 'Slide text' }, { ref: 'feedback:Skeletons', title: 'Skeletons' }], body: 'motion', docs: [{ file: 'motion-loading.md', sections: ['Principles', 'Page change', 'Month, tab and filter changes', 'Figures and charts', 'Table rows'] }] },
       { kind: 'article', slug: 'themes', name: 'Themes', description: 'The light and dark themes and the rules that keep both readable.', guide: doc('dark-mode', 'Usage'), components: ['theme-switch'], examples: [{ ref: 'extras:Theme', title: 'Theme switch' }], docs: [{ file: 'dark-mode.md', sections: ['How it works', 'Colors', 'Background glow', 'Tokens for the cases a theme would otherwise break', 'Colors that come from data', 'Charts', 'Checks', 'Known gaps'] }] },
       ...FOUNDATION_SLUGS.map(componentOf),
