@@ -150,6 +150,13 @@ describe('Drawing Book', () => {
     expect(router.state.location.hash).toBe('#code-examples')
   })
 
+  it('lists Grid under Foundations and opens its old address there', () => {
+    const router = renderSite('/components/grid')
+
+    expect(router.state.location.pathname).toBe('/foundations/grid')
+    expect(screen.getByRole('heading', { level: 1, name: 'Grid' })).toBeInTheDocument()
+  })
+
   it('explains an address that is not a page', () => {
     renderSite('/reports')
 

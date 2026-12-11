@@ -4,7 +4,7 @@ import { DocSections } from './parts'
 import { GROUPS, pagePath } from './registry'
 import { ButtonVariants } from '../examples/actions'
 import { Stats } from '../examples/data'
-import { ArrowLink, ButtonLink, Card, PageHeader, SectionHeading } from '@sarvika/drawingbook'
+import { ArrowLink, ButtonLink, Card, Column, Grid, PageHeader, SectionHeading } from '@sarvika/drawingbook'
 
 const ICONS: Record<string, LucideIcon> = { 'getting-started': Compass, foundations: Palette, 'app-shell': PanelsTopLeft, components: Blocks, patterns: LayoutTemplate, agents: Bot }
 
@@ -27,18 +27,21 @@ export default function Home() {
 
       <section className="flex flex-col gap-5">
         <SectionHeading title="What is here" />
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {/* Two cards a row at md, three at lg; the cards of a row are equally tall */}
+        <Grid align="stretch">
           {GROUPS.map((g) => {
             const Icon = ICONS[g.id] ?? Blocks
             const first = g.pages[0]
             return (
-              <Card key={g.id} icon={Icon} title={g.label} note={`${g.pages.length} pages`} bodyClassName="flex flex-1 flex-col gap-3 px-5 pb-5 pt-1" className="flex flex-col">
-                <p className="text-sm text-muted">{g.description}</p>
-                <ArrowLink to={first ? pagePath(g.id, first.slug) : '/'} className="mt-auto text-sm">Open {g.label}</ArrowLink>
-              </Card>
+              <Column key={g.id} span={{ md: 4, lg: 4 }}>
+                <Card icon={Icon} title={g.label} note={`${g.pages.length} pages`} bodyClassName="flex flex-1 flex-col gap-3 px-5 pb-5 pt-1" className="flex flex-1 flex-col">
+                  <p className="text-sm text-muted">{g.description}</p>
+                  <ArrowLink to={first ? pagePath(g.id, first.slug) : '/'} className="mt-auto text-sm">Open {g.label}</ArrowLink>
+                </Card>
+              </Column>
             )
           })}
-        </div>
+        </Grid>
       </section>
 
       <section className="flex flex-col gap-4" data-page-content>

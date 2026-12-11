@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { TOKENS } from './themeTokens'
 import { CodeBlock, Markdown, type LinkResolver } from './markdown'
 import { themeValues } from './themeTokens'
-import { Button, Card, SectionHeading, Table, Td, Tr, cx } from '@sarvika/drawingbook'
+import { Button, Card, Column, Grid, SectionHeading, Table, Td, Tr, cx } from '@sarvika/drawingbook'
 import { ColorCode } from './ColorCode'
 import { ADDING, ADDING_NOTE, COLOR_INTRO, CORNERS_NOTE, ELEVATION_NOTE, MOTION, MOTION_NOTE, SOURCES, TYPE_SCALE_NOTE, groupTitle } from './articleText'
 
@@ -60,17 +60,19 @@ export function TypographyPage() {
       </section>
       <section className="flex flex-col gap-3">
         <SectionHeading id="families" title="Families and weights" />
-        <div className="grid gap-4 md:grid-cols-2">
+        <Grid align="stretch">
           {TOKENS.font.map((t) => (
-            <Card key={t.name} bodyClassName="flex flex-col gap-2 p-5">
-              <code className="font-mono text-xs text-subtle">{t.name}: {t.value}</code>
-              <span className="text-2xl text-ink" style={{ fontFamily: `var(${t.name})` }}>The quick brown fox 0123456789</span>
-              <span className="flex gap-4 text-sm text-ink-2" style={{ fontFamily: `var(${t.name})` }}>
-                <span className="font-normal">Regular 400</span><span className="font-medium">Medium 500</span><span className="font-semibold">Semibold 600</span>
-              </span>
-            </Card>
+            <Column key={t.name} span={{ md: 4, lg: 6 }}>
+              <Card className="flex-1" bodyClassName="flex flex-col gap-2 p-5">
+                <code className="font-mono text-xs text-subtle">{t.name}: {t.value}</code>
+                <span className="text-2xl text-ink" style={{ fontFamily: `var(${t.name})` }}>The quick brown fox 0123456789</span>
+                <span className="flex gap-4 text-sm text-ink-2" style={{ fontFamily: `var(${t.name})` }}>
+                  <span className="font-normal">Regular 400</span><span className="font-medium">Medium 500</span><span className="font-semibold">Semibold 600</span>
+                </span>
+              </Card>
+            </Column>
           ))}
-        </div>
+        </Grid>
       </section>
     </div>
   )
@@ -94,12 +96,17 @@ export function ShapePage() {
       <section className="flex flex-col gap-3">
         <SectionHeading id="elevation" title="Elevation" />
         <p className="text-sm text-muted">{ELEVATION_NOTE}</p>
-        <div className="grid grid-cols-2 gap-6 rounded-control bg-canvas p-6 ring-1 ring-line sm:grid-cols-3 lg:grid-cols-4">
-          {TOKENS.shadow.map((t) => (
-            <div key={t.name} className="flex h-24 flex-col justify-end rounded-control bg-surface p-3" style={{ boxShadow: `var(${t.name})` }}>
-              <code className="font-mono text-xs text-subtle">shadow-{t.name.replace('--shadow-', '')}</code>
-            </div>
-          ))}
+        <div className="rounded-control bg-canvas p-6 ring-1 ring-line">
+          {/* Two a row at sm, four at md and lg. The wide gutter leaves room for the shadows. */}
+          <Grid mode="wide">
+            {TOKENS.shadow.map((t) => (
+              <Column key={t.name} span={{ sm: 2, md: 2, lg: 3 }}>
+                <div className="flex h-24 flex-col justify-end rounded-control bg-surface p-3" style={{ boxShadow: `var(${t.name})` }}>
+                  <code className="font-mono text-xs text-subtle">shadow-{t.name.replace('--shadow-', '')}</code>
+                </div>
+              </Column>
+            ))}
+          </Grid>
         </div>
       </section>
     </div>
@@ -113,14 +120,17 @@ export function MotionPage() {
       <SectionHeading id="classes" title="Animation classes" />
       <p className="text-sm text-muted">{MOTION_NOTE}</p>
       <div><Button size="sm" onClick={() => setRun((n) => n + 1)}>Play again</Button></div>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-3">
+      {/* Two a row at sm, four at md and lg */}
+      <Grid align="stretch">
         {MOTION.map((m) => (
-          <div key={`${m.cls}-${run}`} className={cx('flex flex-col gap-1 rounded-control bg-surface p-3 ring-1 ring-line', m.cls)}>
-            <code className="font-mono text-xs text-accent">.{m.cls}</code>
-            <span className="text-sm text-muted">{m.use}</span>
-          </div>
+          <Column key={m.cls} span={{ sm: 2, md: 2, lg: 3 }}>
+            <div key={run} className={cx('flex flex-1 flex-col gap-1 rounded-control bg-surface p-3 ring-1 ring-line', m.cls)}>
+              <code className="font-mono text-xs text-accent">.{m.cls}</code>
+              <span className="text-sm text-muted">{m.use}</span>
+            </div>
+          </Column>
         ))}
-      </div>
+      </Grid>
     </section>
   )
 }

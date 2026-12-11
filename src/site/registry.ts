@@ -1013,7 +1013,14 @@ const COMPONENTS: ComponentPage[] = [
 
 /** The components of the frame, listed under App shell and navigation instead of Components. */
 const SHELL_SLUGS: readonly string[] = ['side-menu', 'header-navigation', 'breadcrumbs', 'account-menu', 'command-palette', 'shortcuts-dialog']
-const shellComponent = (slug: string): ComponentPage => COMPONENTS.find((c) => c.slug === slug)!
+
+/** The components listed under Foundations instead of Components. */
+const FOUNDATION_SLUGS: readonly string[] = ['grid']
+
+const componentOf = (slug: string): ComponentPage => COMPONENTS.find((c) => c.slug === slug)!
+
+/** The group that lists a component page. */
+const groupOf = (slug: string): string => (SHELL_SLUGS.includes(slug) ? 'app-shell' : FOUNDATION_SLUGS.includes(slug) ? 'foundations' : 'components')
 
 /** The pages of App shell and navigation under their headings. */
 const SHELL_SECTIONS: readonly Section[] = [
@@ -1035,7 +1042,7 @@ const COMPONENT_SECTIONS: readonly Section[] = [
   { label: 'Feedback', slugs: ['notice', 'toast', 'loading', 'empty-state', 'error-state', 'step-list'] },
   { label: 'Dialogs and panels', slugs: ['modal', 'confirm-dialog', 'inline-confirmation', 'side-panel'] },
   { label: 'Steps and tabs', slugs: ['tabs', 'stepper'] },
-  { label: 'Layout', slugs: ['grid', 'card', 'page-header', 'collapse', 'disclosure', 'field-list', 'link-list'] },
+  { label: 'Layout', slugs: ['card', 'page-header', 'collapse', 'disclosure', 'field-list', 'link-list'] },
   { label: 'Arranging', slugs: ['drag-and-drop'] },
 ]
 
@@ -1052,13 +1059,14 @@ export const GROUPS: readonly Group[] = [
   {
     id: 'foundations',
     label: 'Foundations',
-    description: 'The tokens every component is built from: color, type, shape, elevation and motion.',
+    description: 'The tokens every component is built from: color, type, shape, elevation and motion; and the grid that places them on a page.',
     pages: [
       { kind: 'article', slug: 'color', name: 'Color', description: 'Every color token, its role, and its value in the light and dark themes.', guide: doc('foundations', 'Color'), body: 'color', examples: [{ ref: 'foundations:ColorTokens', title: 'Color tokens on a card' }] },
       { kind: 'article', slug: 'typography', name: 'Typography', description: 'Eight sizes and two families; weights 400, 500 and 600.', guide: doc('foundations', 'Typography'), body: 'typography', examples: [{ ref: 'foundations:TypeScale', title: 'Type in a record header' }] },
       { kind: 'article', slug: 'shape-and-elevation', name: 'Shape and elevation', description: 'Corner radii and shadows.', guide: doc('foundations', 'Shape and elevation'), body: 'shape', examples: [{ ref: 'foundations:Elevation', title: 'Corners and shadows' }] },
       { kind: 'article', slug: 'motion', name: 'Motion', description: 'How things move, and the animation classes of the base styles.', guide: doc('motion-loading', 'Usage'), examples: [{ ref: 'navigation:SlidingText', title: 'Slide text' }, { ref: 'feedback:Skeletons', title: 'Skeletons' }], body: 'motion', docs: [{ file: 'motion-loading.md', sections: ['Principles', 'Page change', 'Month, tab and filter changes', 'Figures and charts', 'Table rows'] }] },
       { kind: 'article', slug: 'themes', name: 'Themes', description: 'The light and dark themes and the rules that keep both readable.', guide: doc('dark-mode', 'Usage'), components: ['theme-switch'], examples: [{ ref: 'extras:Theme', title: 'Theme switch' }], docs: [{ file: 'dark-mode.md', sections: ['How it works', 'Colors', 'Background glow', 'Tokens for the cases a theme would otherwise break', 'Colors that come from data', 'Charts', 'Checks', 'Known gaps'] }] },
+      ...FOUNDATION_SLUGS.map(componentOf),
     ],
   },
   {
@@ -1069,7 +1077,7 @@ export const GROUPS: readonly Group[] = [
       { kind: 'article', slug: 'overview', name: 'Overview', description: 'What AppShell draws, its props and the menu items, and the reasons behind its design.', guide: doc('app-shell', 'Usage'), components: ['side-menu', 'header-navigation', 'breadcrumbs', 'account-menu', 'command-palette', 'shortcuts-dialog'], docs: [{ file: 'app-shell.md', sections: ['intro', 'Usage', 'Why this design', 'Sources'] }], examples: [{ ref: 'shell:SideMenu', title: 'App shell', note: 'The sample app in a frame. ⌘B or Ctrl+B in the frame folds the menu.' }] },
       { kind: 'article', slug: 'layout', name: 'Layout', description: 'The six layouts of the frame: side menus, header bars and a header over a side menu.', guide: doc('app-shell', 'Layout'), components: ['side-menu', 'header-navigation'], docs: [{ file: 'app-shell.md', sections: ['Layout', 'Page width'] }], examples: [LAYOUT_EXAMPLE, WIDTH_EXAMPLE] },
       { kind: 'article', slug: 'background', name: 'Background', description: 'What is drawn on the canvas behind the frame: a glow, plain, a wash, dots or a grid.', guide: doc('app-shell', 'Background'), components: ['side-menu', 'header-navigation'], docs: [{ file: 'app-shell.md', sections: ['Background'] }], examples: [BACKGROUND_EXAMPLE] },
-      ...SHELL_SLUGS.map(shellComponent),
+      ...SHELL_SLUGS.map(componentOf),
     ],
     sections: SHELL_SECTIONS,
   },
@@ -1077,7 +1085,7 @@ export const GROUPS: readonly Group[] = [
     id: 'components',
     label: 'Components',
     description: 'The shared components of the front end, each with its guidance, tokens, code and accessibility.',
-    pages: COMPONENTS.filter((c) => !SHELL_SLUGS.includes(c.slug)),
+    pages: COMPONENTS.filter((c) => groupOf(c.slug) === 'components'),
     sections: COMPONENT_SECTIONS,
   },
   {
@@ -1154,12 +1162,12 @@ export const OLD_TABS: Readonly<Record<string, string>> = { usage: '', style: 't
 export const componentBySlug = (slug: string): ComponentPage | undefined => COMPONENTS.find((c) => c.slug === slug)
 
 /** The address of a component page, in whichever group lists it. */
-export const componentPath = (slug: string): string => pagePath(SHELL_SLUGS.includes(slug) ? 'app-shell' : 'components', slug)
+export const componentPath = (slug: string): string => pagePath(groupOf(slug), slug)
 
-/** Pages that moved to App shell and navigation, by their old group and slug, so old links still open them. */
+/** Pages that moved out of Components and Patterns, by their old group and slug, so old links still open them. */
 export const MOVED: Readonly<Record<string, string>> = {
   'patterns/app-shell': pagePath('app-shell', 'overview'),
-  ...Object.fromEntries(SHELL_SLUGS.map((slug) => [`components/${slug}`, pagePath('app-shell', slug)])),
+  ...Object.fromEntries([...SHELL_SLUGS, ...FOUNDATION_SLUGS].map((slug) => [`components/${slug}`, componentPath(slug)])),
 }
 
 /** The page that shows a doc, for links between docs; with an anchor, the page that shows that section of it. */
