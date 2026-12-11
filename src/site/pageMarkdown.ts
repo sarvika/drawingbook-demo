@@ -171,7 +171,7 @@ const componentLinks = (slugs: readonly string[]) =>
 /** A component page in the order of the site: components, when to use, code examples, do's and don'ts, then the rest. */
 function componentContent(page: ComponentPage): string {
   const names = page.api.flatMap((a) => a.names)
-  const parts = ['## Components', names.length > 0 ? names.map((n) => `\`${n}\``).join(', ') : '', whenToUse(page.guide), codeExamples(page.examples, page.api), dosAndDonts(page.guide), docs(withGuide(page.guide, page.usage), 0)]
+  const parts = ['## Components', names.length > 0 ? names.map((n) => `\`${n}\``).join(', ') : '', whenToUse(page.guide), codeExamples(page.examples, page.api), dosAndDonts(page.guide), docs(withGuide(page.guide, page.usage), 0), page.body ? articleBody(page.body) : '']
   if (page.api.length > 0) parts.push('## Props', 'Read from the declarations in the component files.', page.api.flatMap((a) => a.names.map((n) => propsBlock(a.file, n))).join('\n\n'))
   parts.push('## Tokens', tokensBlock(page), docs(page.style, 0))
   parts.push(page.accessibility?.length ? docs(page.accessibility, 0) : `## Accessibility\n\nThe design docs have no notes for this component yet. It follows the rules every component follows: see [Keyboard](${markdownUrl(pagePath('patterns', 'keyboard'))}).`)
