@@ -5,6 +5,8 @@ import { Star } from 'lucide-react'
 /** The library's source repository. */
 export const REPO = 'sarvika/drawingbook'
 export const REPO_URL = `https://github.com/${REPO}`
+/** The repository of this site, where the examples' files are. */
+export const DEMO_REPO_URL = 'https://github.com/sarvika/drawingbook-demo'
 
 const CACHE_KEY = 'drawingbook-demo:stars'
 

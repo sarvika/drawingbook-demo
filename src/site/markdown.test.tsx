@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { CodeBlock, Markdown } from './markdown'
+import { Markdown } from './markdown'
 import { slugify } from './text'
 import { docMarkdown, splitDoc } from './docs'
 
@@ -17,11 +17,34 @@ describe('CodeBlock', () => {
     expect(block.querySelector('.token.attr-name')).toHaveTextContent('variant')
   })
 
-  it('shows a block without a known language as plain text', () => {
-    const { container } = render(<CodeBlock code={'┌ Page header ┐'} />)
+  it('numbers the lines of a fence and names its language in the bar', () => {
+    const { container } = render(<Markdown source={['```sh', 'npm install', 'npm run build', '```'].join('\n')} />)
+
+    expect(screen.getByText('Shell').closest('figcaption')).not.toBeNull()
+    expect(container.querySelector('code')?.children[0]?.className).toContain('counter-increment:line')
+    expect(screen.getByRole('button', { name: 'Copy code' })).toBeInTheDocument()
+  })
+
+  it('shows a fence without a language as plain text, without a copy button', () => {
+    const { container } = render(<Markdown source={['```', '┌ Page header ┐', '```'].join('\n')} />)
 
     expect(container.querySelector('pre')).not.toHaveAttribute('data-language')
     expect(container.querySelector('.token')).toBeNull()
+    expect(screen.queryByRole('button')).toBeNull()
+  })
+
+  it('puts the title of a fence in the bar over the code', () => {
+    render(<Markdown source={['```tsx title="OrdersPage.tsx"', 'const a = 1', '```'].join('\n')} />)
+
+    expect(screen.getByText('OrdersPage.tsx').tagName).toBe('SPAN')
+    expect(screen.getByText('OrdersPage.tsx').closest('figcaption')).not.toBeNull()
+    expect(document.querySelector('pre')).toHaveAttribute('data-language', 'tsx')
+  })
+
+  it('makes the title of a fence a link when it has an href', () => {
+    render(<Markdown source={['```css title=tokens.css href="https://example.com/tokens.css"', 'a { color: red }', '```'].join('\n')} />)
+
+    expect(screen.getByRole('link', { name: /tokens\.css/ })).toHaveAttribute('href', 'https://example.com/tokens.css')
   })
 })
 

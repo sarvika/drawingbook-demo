@@ -40,7 +40,7 @@ export function Disclosures() {
   return (
     <Stack>
       <Disclosure label="Raw data" icon={Code2} meta="4 fields">
-        <CodeBlock>{JSON.stringify({ id: 1042, customer: 'Northwind', total: 12400, status: 'paid' }, null, 2)}</CodeBlock>
+        <CodeBlock language="json">{JSON.stringify({ id: 1042, customer: 'Northwind', total: 12400, status: 'paid' }, null, 2)}</CodeBlock>
       </Disclosure>
       <Disclosure label="Advanced settings" defaultOpen>
         <Text as="p" size="sm" tone="muted">Rounding, time zone and currency of the export.</Text>
@@ -89,7 +89,36 @@ export function RunningSteps() {
 export function CodeBlocks() {
   return (
     <Stack maxWidth="lg">
-      <CodeBlock label="Request">{JSON.stringify({ order: 1042, items: [{ sku: 'A-17', quantity: 2 }], ship: 'express' }, null, 2)}</CodeBlock>
+      <CodeBlock label="Request" language="json">{JSON.stringify({ order: 1042, items: [{ sku: 'A-17', quantity: 2 }], ship: 'express' }, null, 2)}</CodeBlock>
+    </Stack>
+  )
+}
+
+const ORDERS_PAGE = `import { DataTable, PageHeader } from '@sarvika/drawingbook'
+
+export function OrdersPage({ orders }: { orders: Order[] }) {
+  // Newest first
+  const rows = orders.toSorted((a, b) => b.placed - a.placed)
+  return (
+    <>
+      <PageHeader title="Orders" />
+      <DataTable rows={rows} columns={COLUMNS} />
+    </>
+  )
+}`
+
+export function CodeFile() {
+  return <CodeBlock language="tsx" fileName="OrdersPage.tsx" fileHref="/orders/source" lineNumbers highlightLines={[5, 6]}>{ORDERS_PAGE}</CodeBlock>
+}
+
+export function CodeConsole() {
+  return <CodeBlock tone="console" language="sql" fileName="top-customers.sql" lineNumbers startLine={12}>{'SELECT customer, SUM(total) AS revenue\nFROM orders\nWHERE status = \'paid\'\nGROUP BY customer\nORDER BY revenue DESC\nLIMIT 10;'}</CodeBlock>
+}
+
+export function CodeWrapped() {
+  return (
+    <Stack maxWidth="md">
+      <CodeBlock wrap copy={false}>{'2026-12-11 09:42:07 INFO order 1042 paid by Northwind, total $12,400, shipped express to the Seattle warehouse'}</CodeBlock>
     </Stack>
   )
 }

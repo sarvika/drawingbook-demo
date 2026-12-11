@@ -1,7 +1,7 @@
 import { Navigate, useNavigate, useParams } from 'react-router'
 import { FileCode2, FileText } from 'lucide-react'
 import { ARTICLES } from './articleBodies'
-import { CodeBlock, InlineMarkdown, Markdown } from './markdown'
+import { InlineMarkdown, Markdown, SiteCode } from './markdown'
 import { DemoFrame, DocSections, OnThisPage, PageSection, PropsTable, TokensUsedTable } from './parts'
 import { importLines, markdownUrl, resolveDocLink } from './helpers'
 import { guideParts, practices, type DocRef } from './docs'
@@ -52,7 +52,7 @@ function DosAndDonts({ guide }: { guide: DocRef }) {
   )
 }
 
-/** The examples with their code open, after the import line of the page's components. */
+/** The examples, each with its code behind a button, after the import line of the page's components. */
 function CodeExamples({ examples, api = [] }: { examples: readonly ExampleRef[]; api?: readonly ApiRef[] }) {
   if (examples.length === 0) return null
   return (
@@ -60,10 +60,10 @@ function CodeExamples({ examples, api = [] }: { examples: readonly ExampleRef[];
       {api.length > 0 && (
         <>
           <p className="text-sm text-muted">From the package, after <code className="font-mono">npm install @sarvika/drawingbook</code>. Import the styles once, too: see About.</p>
-          <CodeBlock code={importLines(api)} language="tsx" />
+          <SiteCode language="tsx" label="Import">{importLines(api)}</SiteCode>
         </>
       )}
-      {examples.map((ex) => <DemoFrame key={ex.ref} ex={ex} defaultCode />)}
+      {examples.map((ex) => <DemoFrame key={ex.ref} ex={ex} />)}
     </PageSection>
   )
 }
