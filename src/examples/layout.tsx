@@ -224,6 +224,30 @@ export function SurfaceFrame() {
   )
 }
 
+export function SurfaceResizable() {
+  const [view, setView] = useState('open')
+  const current = VIEWS.find((v) => v.id === view)!
+  return (
+    <Surface direction="row" height={360} resizable defaultSizes={[30, 70]}>
+      <Surface as="nav" aria-label="Views" tone="panel" elevation="none" radius="none" padding={2} gap={2}>
+        <Stack as="ul" gap={0.5} scroll>
+          {VIEWS.map((v) => <li key={v.id}><ListButton current={v.id === view} detail={v.count} onClick={() => setView(v.id)}>{v.title}</ListButton></li>)}
+        </Stack>
+      </Surface>
+      <Surface elevation="none" radius="none" resizable defaultSizes={[2, 1]}>
+        <Stack padding={5} scroll>
+          <Heading level={2}>{current.title}</Heading>
+          <Text size="sm" tone="muted">{current.count} orders in this view.</Text>
+        </Stack>
+        <Stack padding={5} gap={1} scroll>
+          <Text size="sm" weight="medium">Notes</Text>
+          <Text size="sm" tone="muted">Drag a handle, or focus it and use the arrow keys. Double-click returns it to the start.</Text>
+        </Stack>
+      </Surface>
+    </Surface>
+  )
+}
+
 export function SurfaceTones() {
   return (
     <Grid span={{ md: 4, lg: 3 }}>

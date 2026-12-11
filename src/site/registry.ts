@@ -466,6 +466,7 @@ const COMPONENTS: ComponentPage[] = [
     description: 'A box with a fill, a corner and a shadow from the tokens, laid out like a stack: a frame of a fixed height, a menu or a tinted area.',
     examples: [
       { ref: 'layout:SurfaceFrame', title: 'A frame with a side list', note: 'A row with a rule between a panel-toned list and the pane it switches.' },
+      { ref: 'layout:SurfaceResizable', title: 'Resizable sections', note: 'A row whose list and pane resize side to side; the pane is a column whose sections resize top to bottom.' },
       { ref: 'layout:SurfaceTones', title: 'Tones', note: 'Tinted tones also set their text color; flat surfaces take an outline.' },
     ],
     api: [file('Surface.tsx', 'Surface')],
