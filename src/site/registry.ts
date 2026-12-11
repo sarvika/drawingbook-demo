@@ -405,6 +405,31 @@ const COMPONENTS: ComponentPage[] = [
   },
   {
     kind: 'component',
+    slug: 'grid',
+    name: 'Grid',
+    description: 'Columns that place a page\'s parts on shared lines: 4, 8 or 12 by the width of the grid\'s area, one gutter between them.',
+    examples: [
+      { ref: 'layout:GridSpans', title: 'Spans', note: 'Change the area width: the grid follows its own width, not the screen. Full screen shows 12 columns.' },
+      { ref: 'layout:GridDashboard', title: 'A dashboard', note: 'Two columns of 5 and 7 at lg, each with its own cards.' },
+      {
+        ref: 'layout:GridNarrow',
+        title: 'Modes',
+        variants: [
+          { ref: 'layout:GridNarrow', label: 'Narrow', description: '16px gutter, for cards' },
+          { ref: 'layout:GridWide', label: 'Wide', description: '32px gutter, for forms' },
+          { ref: 'layout:GridCondensed', label: 'Condensed', description: '1px lines, for tiles' },
+        ],
+      },
+      { ref: 'layout:GridNesting', title: 'Nesting', note: 'A grid inside a column of 7: its fields count out of 7 and sit on the page\'s column lines.' },
+      { ref: 'layout:AspectRatios', title: 'Aspect ratio' },
+    ],
+    api: [file('Grid.tsx', 'Grid', 'Column', 'AspectRatio')],
+    guide: doc('grid', 'Grid'),
+    usage: [doc('grid', 'Modes', 'Nesting', 'Aspect ratio', 'Why this design')],
+    related: ['card', 'stat'],
+  },
+  {
+    kind: 'component',
     slug: 'header-navigation',
     name: 'Header navigation',
     description: 'The pages in a bar at the top, floating or across the full width, with search beside them or as a wide field; or a header over a side menu.',
@@ -1010,7 +1035,7 @@ const COMPONENT_SECTIONS: readonly Section[] = [
   { label: 'Feedback', slugs: ['notice', 'toast', 'loading', 'empty-state', 'error-state', 'step-list'] },
   { label: 'Dialogs and panels', slugs: ['modal', 'confirm-dialog', 'inline-confirmation', 'side-panel'] },
   { label: 'Steps and tabs', slugs: ['tabs', 'stepper'] },
-  { label: 'Layout', slugs: ['card', 'page-header', 'collapse', 'disclosure', 'field-list', 'link-list'] },
+  { label: 'Layout', slugs: ['grid', 'card', 'page-header', 'collapse', 'disclosure', 'field-list', 'link-list'] },
   { label: 'Arranging', slugs: ['drag-and-drop'] },
 ]
 
@@ -1064,7 +1089,7 @@ export const GROUPS: readonly Group[] = [
       { kind: 'article', slug: 'states', name: 'Empty, error and loading', description: 'What a page shows while it has nothing, fails or waits.', guide: doc('states', 'Usage'), components: ['empty-state', 'error-state', 'loading'], docs: [{ file: 'states.md', sections: ['intro', 'Order', 'Empty', 'Error', 'Loading', 'Why this design'] }], examples: [{ ref: 'feedback:EmptyStates', title: 'Empty states' }, { ref: 'feedback:ErrorStates', title: 'Error states' }] },
       { kind: 'article', slug: 'filtering', name: 'Search, filter and sort', description: 'The toolbar of a list: search, Filters, Sort & group and the chips of what is on.', guide: doc('controls', 'Search, filter and sort'), components: ['search', 'filters', 'sort-and-group', 'chip'], docs: [{ file: 'controls.md', sections: ['Search bar', 'Filters', 'Sort and group panel', 'Toolbar popover', 'Loading after a switch'] }], examples: [{ ref: 'navigation:Filters', title: 'Filters' }, { ref: 'navigation:SortAndGroup', title: 'Sort and group' }] },
       { kind: 'article', slug: 'keyboard', name: 'Keyboard', description: 'The app-wide keys and the rules every key handler follows.', guide: doc('keyboard', 'Usage'), components: ['kbd', 'shortcuts-dialog', 'command-palette'], examples: [{ ref: 'shell:Shortcuts', title: 'Shortcuts dialog' }, { ref: 'actions:KeyHints', title: 'Key hints' }], docs: [{ file: 'keyboard.md' }] },
-      { kind: 'article', slug: 'dashboard', name: 'Dashboard', description: 'A home page put together from cards, stats, progress and bar lists.', guide: doc('dashboard', 'Usage'), components: ['card', 'stat', 'figure', 'progress-bar', 'bar-list'], examples: [{ ref: 'data:Stats', title: 'Stats' }, { ref: 'data:CardStates', title: 'Card states' }, { ref: 'data:ProgressBar', title: 'Progress' }, { ref: 'data:RankedBars', title: 'Bar list' }], docs: [{ file: 'dashboard.md' }] },
+      { kind: 'article', slug: 'dashboard', name: 'Dashboard', description: 'A home page put together from cards, stats, progress and bar lists.', guide: doc('dashboard', 'Usage'), components: ['grid', 'card', 'stat', 'figure', 'progress-bar', 'bar-list'], examples: [{ ref: 'layout:GridDashboard', title: 'Layout' }, { ref: 'data:Stats', title: 'Stats' }, { ref: 'data:CardStates', title: 'Card states' }, { ref: 'data:ProgressBar', title: 'Progress' }, { ref: 'data:RankedBars', title: 'Bar list' }], docs: [{ file: 'dashboard.md' }] },
       { kind: 'article', slug: 'conversation', name: 'Conversation', description: 'A conversation made of the feed parts: entries, Markdown replies, suggestions and the submit field.', guide: doc('feeds', 'In a conversation'), components: ['feed', 'markdown', 'submit-field', 'chip-group'], docs: [{ file: 'feeds.md', sections: ['In a conversation'] }], examples: [{ ref: 'feeds:Conversation', title: 'Conversation', note: 'Pick a question: the reply arrives a few characters at a time.' }] },
       { kind: 'article', slug: 'data-visualization', name: 'Data visualization', description: 'Chart colors, donut, bars, bar list, tags and dots.', guide: doc('data', 'Usage'), components: ['bar-list', 'tag', 'progress-bar', 'stat'], examples: [{ ref: 'data:RankedBars', title: 'Bar list' }, { ref: 'data:GraphTones', title: 'Graph tones' }, { ref: 'data:Dots', title: 'Dots' }], docs: [{ file: 'data.md' }] },
     ],
