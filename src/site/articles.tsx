@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { TOKENS } from './themeTokens'
-import { CodeBlock, Markdown, type LinkResolver } from './markdown'
+import { Markdown, SiteCode, type LinkResolver } from './markdown'
 import { themeValues } from './themeTokens'
 import { Button, Card, Column, Grid, SectionHeading, Stack, Table, Td, Tr, cx } from '@sarvika/drawingbook'
 import { ColorCode } from './ColorCode'
@@ -202,7 +202,7 @@ export function ThisSitePage() {
       <section className="flex flex-col gap-3">
         <SectionHeading id="adding" title="Adding a component" />
         <p>{ADDING_NOTE}</p>
-        <CodeBlock code={ADDING} language="tsx" />
+        <SiteCode language="tsx">{ADDING}</SiteCode>
       </section>
     </div>
   )

@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router'
 import { Code2, Maximize2, Minimize2 } from 'lucide-react'
 import { componentProps, componentSource, styleSource } from './source'
-import { CodeBlock, Markdown } from './markdown'
+import { Markdown } from './markdown'
 import { slugify } from './text'
 import { resolveDocLink } from './helpers'
 import { docMarkdown, type DocRef } from './docs'
@@ -12,7 +12,8 @@ import { hasColor } from './colors'
 import { DARK, TOKENS, themeValues } from './themeTokens'
 import { tokensUsed, type TokenUse } from '../tokens'
 import type { ApiRef, ExampleRef } from './registry'
-import { Button, Card, RoutingProvider, SectionHeading, Table, Tabs, Td, Tr, cx, toast, type LinkProps } from '@sarvika/drawingbook'
+import { Button, Card, CodeBlock, Collapse, RoutingProvider, SectionHeading, Table, Tabs, Td, Tr, cx, toast, type LinkProps } from '@sarvika/drawingbook'
+import { DEMO_REPO_URL } from './GitHubLink'
 import { FullScreenContext, enterPageFullScreen, exitPageFullScreen } from './fullScreen'
 
 /** Sections of the docs, under the page's own headings. */
@@ -41,14 +42,18 @@ function ExampleLink({ to, onClick, ...props }: LinkProps) {
 
 /**
  * An example on a canvas, with buttons that show its code and put it in full screen. An example with variants has a tab
- * for each over the canvas; the canvas, its code and full screen show the chosen one.
+ * for each over the canvas; the canvas, its code and full screen show the chosen one. The code starts closed and slides
+ * open under the canvas; it is rendered the first time it opens.
  */
-export function DemoFrame({ ex, id, defaultCode = false }: { ex: ExampleRef; id?: string; defaultCode?: boolean }) {
+export function DemoFrame({ ex, id }: { ex: ExampleRef; id?: string }) {
   const [current, setCurrent] = useState(ex.ref)
   const variant = ex.variants?.find((v) => v.ref === current)
   const { Component, code } = example(current)
   const fullTitle = variant ? `${ex.title}: ${variant.label}` : ex.title
-  const [showCode, setShowCode] = useState(defaultCode)
+  const [showCode, setShowCode] = useState(false)
+  const [codeOpened, setCodeOpened] = useState(false)
+  const codeId = useId()
+  const file = current.split(':')[0] ?? ''
   const [full, setFull] = useState(false)
   // The buttons are inside these, so focus can return to them
   const enterButton = useRef<HTMLSpanElement>(null)
@@ -144,11 +149,24 @@ export function DemoFrame({ ex, id, defaultCode = false }: { ex: ExampleRef; id?
           <span ref={enterButton}>
             <Button size="sm" variant="ghost" onClick={enter}><Maximize2 className="size-3.5" aria-hidden />Full screen</Button>
           </span>
-          <Button size="sm" variant="ghost" aria-expanded={showCode} onClick={() => setShowCode((s) => !s)}>
+          <Button
+            size="sm"
+            variant="ghost"
+            aria-expanded={showCode}
+            aria-controls={codeId}
+            onClick={() => {
+              setCodeOpened(true)
+              setShowCode((s) => !s)
+            }}
+          >
             <Code2 className="size-3.5" aria-hidden />{showCode ? 'Hide code' : 'Show code'}
           </Button>
         </div>
-        {showCode && <CodeBlock code={code} language="tsx" className="rounded-none" />}
+        <Collapse open={showCode}>
+          <div id={codeId}>
+            {codeOpened && <CodeBlock language="tsx" tone="console" flush fileName={`examples/${file}.tsx`} fileHref={`${DEMO_REPO_URL}/blob/main/src/examples/${file}.tsx`} lineNumbers label={`Code of ${fullTitle}`}>{code}</CodeBlock>}
+          </div>
+        </Collapse>
       </div>
     </section>
   )

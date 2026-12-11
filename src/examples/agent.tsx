@@ -239,7 +239,7 @@ function Gallery({ names }: { names: string[] }) {
           />
           {tool.name === 'suggest_replies' && sent && <Text as="p" size="sm" tone="subtle">Sent: {sent}</Text>}
           <Disclosure label="Arguments">
-            <CodeBlock>{JSON.stringify(tool.example, null, 2)}</CodeBlock>
+            <CodeBlock language="json">{JSON.stringify(tool.example, null, 2)}</CodeBlock>
           </Disclosure>
         </Stack>
       ))}

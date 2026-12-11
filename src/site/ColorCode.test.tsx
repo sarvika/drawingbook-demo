@@ -1,7 +1,8 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ColorCode, ColorText } from './ColorCode'
-import { CodeBlock, Markdown } from './markdown'
+import { CodeBlock } from '@sarvika/drawingbook'
+import { Markdown } from './markdown'
 import { splitColors } from './colors'
 
 describe('splitColors', () => {
@@ -49,13 +50,13 @@ describe('ColorCode', () => {
   })
 
   it('leaves the colors in highlighted and plain code blocks as written', () => {
-    const { container, rerender } = render(<CodeBlock code="setAttribute('content', '#131316')" language="ts" />)
+    const { container, rerender } = render(<CodeBlock language="ts">{"setAttribute('content', '#131316')"}</CodeBlock>)
 
     expect(container.querySelector('pre')?.textContent).toBe("setAttribute('content', '#131316')")
-    expect(screen.queryByRole('button')).toBeNull()
+    expect(screen.queryByRole('button', { name: /#/ })).toBeNull()
 
-    rerender(<CodeBlock code="background: #18181B" />)
-    expect(screen.queryByRole('button')).toBeNull()
+    rerender(<CodeBlock>{'background: #18181B'}</CodeBlock>)
+    expect(screen.queryByRole('button', { name: /#/ })).toBeNull()
   })
 
   it('marks colors in inline code and tables of the docs', () => {

@@ -1,7 +1,6 @@
 import { Fragment, type ReactNode } from 'react'
-import { Highlight, type PrismTheme } from 'prism-react-renderer'
 import { slugify } from './text'
-import { Card, SectionHeading, Table as LibraryTable, Td, TextAnchor, TextLink, Tr, cx } from '@sarvika/drawingbook'
+import { Card, CodeBlock, SectionHeading, Table as LibraryTable, Td, TextAnchor, TextLink, Tr, cx } from '@sarvika/drawingbook'
 import { ColorText } from './ColorCode'
 
 /**
@@ -153,7 +152,11 @@ export function Markdown({ source, resolve, className }: { source: string; resol
     if (fence) {
       // A fence may be indented under a list item; its lines lose that indent
       const indent = (fence[1] ?? '').length
-      const language = (fence[2] ?? '').trim() || undefined
+      // The info string: a language, then optionally title="File.tsx" for the bar over the code and href=… for its link
+      const info = (fence[2] ?? '').trim()
+      const language = /^[\w-]+(?=\s|$)/.exec(info)?.[0]
+      const title = /title=(?:"([^"]*)"|(\S+))/.exec(info)
+      const href = /href=(?:"([^"]*)"|(\S+))/.exec(info)
       const body: string[] = []
       i++
       while (i < lines.length && !/^\s*```/.test(lines[i] ?? '')) {
@@ -161,7 +164,14 @@ export function Markdown({ source, resolve, className }: { source: string; resol
         body.push(row.slice(Math.min(indent, row.length - row.trimStart().length)))
       }
       i++
-      blocks.push(<CodeBlock key={key()} code={body.join('\n')} language={language} />)
+      blocks.push(
+        language ? (
+          <SiteCode key={key()} language={language} fileName={title?.[1] ?? title?.[2]} fileHref={href?.[1] ?? href?.[2]}>{body.join('\n')}</SiteCode>
+        ) : (
+          // A fence without a language holds a layout sketch, not code: no bar, numbers or copy button
+          <CodeBlock key={key()} tone="console" copy={false}>{body.join('\n')}</CodeBlock>
+        ),
+      )
       continue
     }
     if (/^\s*\|/.test(line)) {
@@ -196,54 +206,17 @@ export function Markdown({ source, resolve, className }: { source: string; resol
   return <div className={cx('flex flex-col gap-3 text-base text-ink-2', className)}>{blocks.map((b, n) => <Fragment key={n}>{b}</Fragment>)}</div>
 }
 
+/** Names of the fence languages, for the bar over the code when it has no title. */
+const LANGUAGE_NAMES: Record<string, string> = { tsx: 'TSX', ts: 'TypeScript', jsx: 'JSX', js: 'JavaScript', html: 'HTML', css: 'CSS', json: 'JSON', sh: 'Shell', bash: 'Shell' }
+
 /**
- * The colors of highlighted code. The console block is dark in both themes, so one set serves both; each color has a
- * contrast of at least 4.5:1 on the console colors of the light and dark themes.
+ * Code on the site outside the examples: doc fences, the import line, the setup steps. The same `CodeBlock` as the
+ * examples' code, with the console tone, a bar with the file name or the language, line numbers and a copy button.
  */
-const CODE_THEME: PrismTheme = {
-  plain: { color: 'var(--color-on-console)' },
-  styles: [
-    { types: ['comment', 'prolog', 'doctype', 'cdata'], style: { color: '#8B8B94', fontStyle: 'italic' } },
-    { types: ['keyword', 'module', 'imports', 'exports', 'control-flow'], style: { color: '#C9A8FF' } },
-    { types: ['string', 'template-string', 'attr-value', 'char', 'regex'], style: { color: '#9ED49A' } },
-    { types: ['number', 'boolean', 'null', 'undefined', 'constant'], style: { color: '#F5B77A' } },
-    { types: ['function', 'method'], style: { color: '#82C4FF' } },
-    { types: ['tag', 'selector'], style: { color: '#FF9FB0' } },
-    { types: ['attr-name', 'property', 'property-access'], style: { color: '#F2CF7E' } },
-    { types: ['class-name', 'maybe-class-name', 'builtin'], style: { color: '#7FD8D0' } },
-    { types: ['punctuation', 'operator'], style: { color: '#A1A1AA' } },
-  ],
-}
-
-/** Fence languages the highlighter reads, by the names the docs use. Other languages are shown as written. */
-const LANGUAGES: Record<string, string> = { tsx: 'tsx', jsx: 'jsx', ts: 'tsx', typescript: 'tsx', js: 'jsx', javascript: 'jsx', html: 'markup', css: 'css', json: 'json' }
-
-const BLOCK = 'overflow-x-auto rounded-control bg-console p-4 font-mono text-sm leading-relaxed text-on-console'
-
-/** Code in the dark console block. React and TypeScript code (`language` tsx, ts, jsx or js) is highlighted as TSX. */
-export function CodeBlock({ code, language, className }: { code: string; language?: string; className?: string }) {
-  const grammar = language ? LANGUAGES[language.toLowerCase()] : undefined
-  if (!grammar) {
-    return (
-      <pre className={cx(BLOCK, className)}>
-        <code>{code}</code>
-      </pre>
-    )
-  }
+export function SiteCode({ children, language, fileName, fileHref, label }: { children: string; language: string; fileName?: string; fileHref?: string; label?: string }) {
   return (
-    <Highlight code={code} language={grammar} theme={CODE_THEME}>
-      {({ tokens, getLineProps, getTokenProps }) => (
-        <pre className={cx(BLOCK, className)} data-language={language}>
-          <code>
-            {tokens.map((line, n) => (
-              <Fragment key={n}>
-                {n > 0 && '\n'}
-                <span {...getLineProps({ line })}>{line.map((token, t) => <span key={t} {...getTokenProps({ token })} />)}</span>
-              </Fragment>
-            ))}
-          </code>
-        </pre>
-      )}
-    </Highlight>
+    <CodeBlock language={language} tone="console" lineNumbers fileName={fileName ?? LANGUAGE_NAMES[language.toLowerCase()] ?? language} fileHref={fileHref} label={label}>
+      {children}
+    </CodeBlock>
   )
 }

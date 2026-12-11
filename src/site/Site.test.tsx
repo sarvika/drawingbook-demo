@@ -80,11 +80,16 @@ describe('Drawing Book', () => {
     expect(screen.getAllByRole('link', { name: 'See all reports' }).length).toBeGreaterThan(0)
   })
 
-  it('shows the code of an example on request', () => {
+  it('keeps the code of every example closed until asked, then opens it', () => {
     renderSite('/components/button')
 
-    fireEvent.click(screen.getAllByRole('button', { name: 'Show code' })[0] as HTMLElement)
+    const buttons = screen.getAllByRole('button', { name: 'Show code' })
+    expect(buttons.every((b) => b.getAttribute('aria-expanded') === 'false')).toBe(true)
+    expect(codeBlocks().some((c) => c.includes('function ButtonVariants()'))).toBe(false)
 
+    fireEvent.click(buttons[0] as HTMLElement)
+
+    expect(screen.getByRole('button', { name: 'Hide code' })).toHaveAttribute('aria-expanded', 'true')
     expect(codeBlocks().some((c) => c.includes('function ButtonVariants()'))).toBe(true)
   })
 
