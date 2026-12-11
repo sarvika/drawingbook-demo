@@ -117,6 +117,7 @@ const LAYOUT_EXAMPLE: ExampleRef = {
     { ref: 'shell:FullHeader', label: 'Full-width header', description: '"header-full"' },
     { ref: 'shell:HeaderWithSidebar', label: 'Header and menu', description: '"header-side"' },
     { ref: 'shell:HeaderWithSearch', label: 'Header and search', description: '"header-search"' },
+    { ref: 'shell:FramelessLayout', label: 'Frameless', description: '"frameless"' },
   ],
 }
 
@@ -485,6 +486,35 @@ const COMPONENTS: ComponentPage[] = [
     guide: doc('foundations', 'Icons'),
     usage: [doc('foundations', 'Icons')],
     related: ['button', 'avatar'],
+  },
+  {
+    kind: 'component',
+    slug: 'frameless-page',
+    name: 'Frameless page',
+    description: 'A page without the frame, on the app\'s background: for sign-in, sign-up, password reset and other pages outside the app.',
+    examples: [
+      { ref: 'shell:SignIn', title: 'Sign-in page', note: 'FramelessShell with the brand, a theme switch in actions and links in footer.' },
+      { ref: 'shell:SignInPhone', title: 'Phone width' },
+      { ref: 'shell:SplitSignIn', title: 'Beside a panel', note: 'width="narrow" with a Grid of two Columns of 6. The grid follows its own width: 12 columns here.' },
+      { ref: 'shell:SplitSignInPhone', title: 'Beside a panel, at phone width', note: 'Below the grid\'s md size the columns stack, the form first.' },
+      { ref: 'shell:SignUp', title: 'Fields in a grid', note: 'At the form width (400px) the grid has 4 columns, so the name fields span 2 each.' },
+      {
+        ref: 'shell:BareSignIn',
+        title: 'Without the top and bottom rows',
+        note: 'No brand, actions or footer: the page is all there is.',
+        variants: [
+          { ref: 'shell:BareSignIn', label: 'Sign-in', description: 'The brand\'s mark above the heading' },
+          { ref: 'shell:BareNotFound', label: 'Not found', description: 'ErrorState as the page' },
+          { ref: 'shell:BareOnboarding', label: 'Onboarding', description: 'width="narrow", align="top"' },
+        ],
+      },
+      { ref: 'shell:SignInDots', title: 'On another background', note: 'background="dots".' },
+      { ref: 'shell:FramelessLayout', title: 'Inside the app', note: 'AppShell with layout="frameless": no menu, the account at the top right, the pages in search (⌘K or Ctrl+K in the frame).' },
+    ],
+    api: [file('FramelessShell.tsx', 'FramelessShell')],
+    guide: doc('app-shell', 'Frameless page'),
+    usage: [doc('app-shell', 'Frameless page')],
+    related: ['header-navigation', 'side-menu', 'theme-switch'],
   },
   {
     kind: 'component',
@@ -1098,7 +1128,7 @@ const COMPONENTS: ComponentPage[] = [
 ]
 
 /** The components of the frame, listed under App shell and navigation instead of Components. */
-const SHELL_SLUGS: readonly string[] = ['side-menu', 'header-navigation', 'breadcrumbs', 'account-menu', 'command-palette', 'shortcuts-dialog']
+const SHELL_SLUGS: readonly string[] = ['frameless-page', 'side-menu', 'header-navigation', 'breadcrumbs', 'account-menu', 'command-palette', 'shortcuts-dialog']
 
 /** The components listed under Foundations instead of Components. */
 const FOUNDATION_SLUGS: readonly string[] = ['grid', 'stack', 'surface', 'text', 'icon']
@@ -1110,7 +1140,7 @@ const groupOf = (slug: string): string => (SHELL_SLUGS.includes(slug) ? 'app-she
 
 /** The pages of App shell and navigation under their headings. */
 const SHELL_SECTIONS: readonly Section[] = [
-  { label: 'The frame', slugs: ['overview', 'layout', 'background'] },
+  { label: 'The frame', slugs: ['overview', 'layout', 'background', 'frameless-page'] },
   { label: 'Navigation', slugs: ['side-menu', 'header-navigation', 'breadcrumbs'] },
   { label: 'Account, search and keys', slugs: ['account-menu', 'command-palette', 'shortcuts-dialog'] },
 ]
@@ -1161,8 +1191,8 @@ export const GROUPS: readonly Group[] = [
     label: 'App shell and navigation',
     description: 'The frame around every page: its layouts and background, the side menu and header bar, the account menu, search and keys.',
     pages: [
-      { kind: 'article', slug: 'overview', name: 'Overview', description: 'What AppShell draws, its props and the menu items, and the reasons behind its design.', guide: doc('app-shell', 'Usage'), components: ['side-menu', 'header-navigation', 'breadcrumbs', 'account-menu', 'command-palette', 'shortcuts-dialog'], docs: [{ file: 'app-shell.md', sections: ['intro', 'Usage', 'Why this design', 'Sources'] }], examples: [{ ref: 'shell:SideMenu', title: 'App shell', note: 'The sample app in a frame. ⌘B or Ctrl+B in the frame folds the menu.' }] },
-      { kind: 'article', slug: 'layout', name: 'Layout', description: 'The six layouts of the frame: side menus, header bars and a header over a side menu.', guide: doc('app-shell', 'Layout'), components: ['side-menu', 'header-navigation'], docs: [{ file: 'app-shell.md', sections: ['Layout', 'Page width'] }], examples: [LAYOUT_EXAMPLE, WIDTH_EXAMPLE] },
+      { kind: 'article', slug: 'overview', name: 'Overview', description: 'What AppShell draws, its props and the menu items, and the reasons behind its design.', guide: doc('app-shell', 'Usage'), components: ['side-menu', 'header-navigation', 'frameless-page', 'breadcrumbs', 'account-menu', 'command-palette', 'shortcuts-dialog'], docs: [{ file: 'app-shell.md', sections: ['intro', 'Usage', 'Why this design', 'Sources'] }], examples: [{ ref: 'shell:SideMenu', title: 'App shell', note: 'The sample app in a frame. ⌘B or Ctrl+B in the frame folds the menu.' }] },
+      { kind: 'article', slug: 'layout', name: 'Layout', description: 'The seven layouts of the frame: side menus, header bars, a header over a side menu, and none.', guide: doc('app-shell', 'Layout'), components: ['side-menu', 'header-navigation'], docs: [{ file: 'app-shell.md', sections: ['Layout', 'Page width'] }], examples: [LAYOUT_EXAMPLE, WIDTH_EXAMPLE] },
       { kind: 'article', slug: 'background', name: 'Background', description: 'What is drawn on the canvas behind the frame: a glow, plain, a wash, dots or a grid.', guide: doc('app-shell', 'Background'), components: ['side-menu', 'header-navigation'], docs: [{ file: 'app-shell.md', sections: ['Background'] }], examples: [BACKGROUND_EXAMPLE] },
       ...SHELL_SLUGS.map(componentOf),
     ],

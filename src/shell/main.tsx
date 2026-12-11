@@ -4,11 +4,12 @@ import { AppShell, ConfirmHost, LiveAnnouncer, RoutingProvider, type LinkProps }
 import { ACCOUNT_ITEMS, BRAND, FEW_PAGES, GO_TO, MANY_PAGES, RECORDS, SOME_PAGES, USER } from '../sample'
 import { memoryStorage, shellOptions } from './options'
 import SamplePage from './SamplePage'
+import FramelessSample from './FramelessPages'
 import '../index.css'
 
 /**
- * The app shell (shell.html), shown in a frame on the site: AppShell with a sample brand, person and pages. The frame's
- * address chooses the pages, the layout, the background, the page width, the sample content, the theme, the folded menu and the first page. Storage is kept in memory, so the frame
+ * The app shell (shell.html), shown in a frame on the site: AppShell with a sample brand, person and pages, or a sign-in
+ * sample page in FramelessShell. The frame's address chooses the pages, the layout, the background, the page width, the sample content, the theme, the folded menu and the first page. Storage is kept in memory, so the frame
  * never changes what the site remembers in this browser. Moving between pages only changes the path in memory.
  */
 
@@ -41,9 +42,13 @@ function Shell() {
   )
   return (
     <RoutingProvider link={link} navigate={navigate}>
-      <AppShell layout={options.layout} background={options.background} width={options.pageWidth} brand={BRAND} sections={sections} path={path} user={USER} accountItems={ACCOUNT_ITEMS} signOut={() => setPath('/')} commands={RECORDS} goTo={GO_TO} searchPlaceholder="Search pages, people and teams…">
-        <SamplePage sections={sections} path={path} content={options.content} width={options.pageWidth} />
-      </AppShell>
+      {options.content !== 'dashboard' && options.content !== 'article' ? (
+        <FramelessSample content={options.content} bare={options.bare} background={options.background} />
+      ) : (
+        <AppShell layout={options.layout} background={options.background} width={options.pageWidth} brand={BRAND} sections={sections} path={path} user={USER} accountItems={ACCOUNT_ITEMS} signOut={() => setPath('/')} commands={RECORDS} goTo={GO_TO} searchPlaceholder="Search pages, people and teams…">
+          <SamplePage sections={sections} path={path} content={options.content} width={options.pageWidth} />
+        </AppShell>
+      )}
       <LiveAnnouncer />
       <ConfirmHost />
     </RoutingProvider>
