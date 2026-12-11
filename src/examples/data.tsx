@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { AlertTriangle, CircleDollarSign, Download, Inbox, Plus } from 'lucide-react'
-import { Avatar, AvatarStack, BarList, Breadcrumbs, Button, Card, Collapse, Dot, Figure, PRESET_COLORS, PageHeader, Person, PersonList, PersonTag, Progress, ProgressNote, SectionHeading, Segmented, SidePanel, Skeleton, Stat, StatArea, StatCells, StatColumns, StatDots, StatSegments, SummaryBar, Tag, TextLink, toast } from '@sarvika/drawingbook'
+import { Avatar, AvatarStack, BarList, Breadcrumbs, Button, Card, Collapse, Dot, FieldList, Figure, PRESET_COLORS, PageHeader, Person, PersonList, PersonTag, Progress, ProgressNote, SectionHeading, Segmented, SidePanel, Skeleton, Stack, Stat, StatArea, StatCells, StatColumns, StatDots, StatSegments, SummaryBar, Tag, TextLink, toast } from '@sarvika/drawingbook'
 import { PEOPLE, TEAMS } from '../sample'
 
 const NAMES = PEOPLE.map((p) => p.name).concat(['Barbara Liskov', 'Donald Knuth'])
@@ -33,6 +33,19 @@ export function HeaderVariants() {
         actions={<><Button>Edit</Button><Button variant="primary"><Plus className="size-4" aria-hidden />Add a person</Button></>}
       />
     </div>
+  )
+}
+
+export function CardSections() {
+  return (
+    <Card title="Order 1042" note="Placed on March 3" divided className="max-w-lg">
+      <FieldList items={[{ label: 'Customer', value: 'Northwind' }, { label: 'Team', value: 'Website' }]} />
+      <BarList total={12} items={[{ key: 'desks', name: 'Desks', value: 7 }, { key: 'chairs', name: 'Chairs', value: 4 }, { key: 'lamps', name: 'Lamps', value: 1 }]} />
+      <Stack direction="row" justify="between">
+        <span className="text-sm text-muted">Total</span>
+        <span className="text-base font-semibold tabular-nums text-ink">$1,240.00</span>
+      </Stack>
+    </Card>
   )
 }
 

@@ -1,4 +1,5 @@
-import { Badge, Button } from '@sarvika/drawingbook'
+import { Badge, Button, Card, IconButton, Stack } from '@sarvika/drawingbook'
+import { Check, Clock, Download, Ellipsis, Package, Trash2 } from 'lucide-react'
 
 export function ColorTokens() {
   return (
@@ -37,5 +38,33 @@ export function Elevation() {
       <div className="w-44 rounded-control bg-surface p-4 text-sm text-ink-2 shadow-dialog">Dialog: rounded-control, shadow-dialog</div>
       <span className="rounded-chip bg-tonal px-2 py-0.5 text-xs text-ink-2">Chip: rounded-chip</span>
     </div>
+  )
+}
+
+export function IconUse() {
+  return (
+    <Card className="max-w-lg">
+      <Stack gap={4}>
+        <Stack direction="row" justify="between">
+          <Stack direction="row">
+            <Package className="size-4 text-subtle" strokeWidth={1.9} aria-hidden />
+            <span className="text-base font-semibold text-ink">Order 1042</span>
+            <Badge tone="green" icon={Check}>Paid</Badge>
+          </Stack>
+          <Stack direction="row" gap={1}>
+            <IconButton label="Delete order"><Trash2 className="size-4" /></IconButton>
+            <IconButton label="More actions"><Ellipsis className="size-4" /></IconButton>
+          </Stack>
+        </Stack>
+        <Stack direction="row" gap={1.5}>
+          <Clock className="size-3.5 text-subtle" aria-hidden />
+          <span className="text-sm text-muted">Ships on Friday</span>
+        </Stack>
+        <Stack direction="row">
+          <Button><Download className="size-4" aria-hidden />Invoice</Button>
+          <Button><Download className="size-4" aria-hidden />Export</Button>
+        </Stack>
+      </Stack>
+    </Card>
   )
 }

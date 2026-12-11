@@ -9,7 +9,7 @@ import { GROUPS, componentBySlug, componentPath, pagePath, sectionOf, type ApiRe
 import { componentProps, componentSource, exampleCode, styleSource } from './source'
 import { DARK, TOKENS, themeValues } from './themeTokens'
 import { tokensUsed, type TokenUse } from '../tokens'
-import { ADDING, ADDING_NOTE, COLOR_INTRO, CORNERS_NOTE, ELEVATION_NOTE, MOTION, MOTION_NOTE, SOURCES, TYPE_SCALE_NOTE, groupTitle } from './articleText'
+import { ADDING, ADDING_NOTE, COLOR_INTRO, CORNERS_NOTE, ELEVATION_NOTE, ICON_COLORS, ICON_COLORS_NOTE, ICON_SIZES, ICON_SIZES_NOTE, ICON_STROKES, ICON_STROKES_NOTE, MOTION, MOTION_NOTE, SOURCES, TYPE_SCALE_NOTE, groupTitle } from './articleText'
 
 const EXAMPLE_SOURCES = import.meta.glob('../examples/*.tsx', { eager: true, query: '?raw', import: 'default' }) as Record<string, string>
 
@@ -221,6 +221,19 @@ function articleBody(key: string): string {
           const v = themeValues(t)
           return [`\`shadow-${t.name.replace('--shadow-', '')}\``, `\`${t.name}\``, `\`${v.light}\``, `\`${v.dark}\``]
         })),
+      ].join('\n\n')
+
+    case 'icons':
+      return [
+        '## Sizes',
+        ICON_SIZES_NOTE,
+        table(['Class', 'Size', 'Where'], ICON_SIZES.map((s) => [`\`${s.cls}\``, `${s.px}px`, s.use])),
+        '## Stroke width',
+        ICON_STROKES_NOTE,
+        table(['Width', 'Where'], ICON_STROKES.map((s) => [`\`${s.width}\``, s.use])),
+        '## Color',
+        ICON_COLORS_NOTE,
+        table(['Class', 'When'], ICON_COLORS.map((c) => [`\`${c.cls}\``, c.use])),
       ].join('\n\n')
 
     case 'motion':

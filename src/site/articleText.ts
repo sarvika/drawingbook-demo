@@ -10,6 +10,38 @@ export const CORNERS_NOTE = 'Chip for badges and checkboxes, control for inputs 
 
 export const ELEVATION_NOTE = 'Cards use shadow-card and no border line, menus shadow-menu, dialogs shadow-dialog. In the dark theme shadows turn into a faint light edge.'
 
+export const ICON_SIZES_NOTE = 'Lucide icons, sized with size-* classes to match the text beside them. 16px is the default.'
+
+/** The icon sizes the components use, and where. */
+export const ICON_SIZES = [
+  { cls: 'size-2.5', px: 10, use: 'Small badges' },
+  { cls: 'size-3', px: 12, use: 'Badges, checkmarks in lists' },
+  { cls: 'size-3.5', px: 14, use: 'Small buttons, chevrons beside a label' },
+  { cls: 'size-4', px: 16, use: 'Buttons, menu rows, card titles' },
+  { cls: 'size-5', px: 20, use: 'Menu and search buttons of the header bar' },
+] as const
+
+export const ICON_STROKES_NOTE = 'Navigation draws icons a little lighter than the rest, so a long menu reads calmly.'
+
+/** The stroke widths the components use, and where. */
+export const ICON_STROKES = [
+  { width: 1.6, use: 'Side menu, header bar, account menu' },
+  { width: 1.9, use: 'Menu items, card titles' },
+  { width: 2, use: 'Lucide\'s default: buttons, badges, status marks' },
+] as const
+
+export const ICON_COLORS_NOTE = 'Icons draw in currentColor, so a text color class sets them. Use a token, never a hex value.'
+
+/** The text colors icons take, and when. */
+export const ICON_COLORS = [
+  { cls: 'text-icon', use: 'Navigation, gray badges' },
+  { cls: 'text-subtle', use: 'Menus, card titles' },
+  { cls: 'text-accent', use: 'The current page, the accent tone' },
+  { cls: 'text-ok', use: 'Done, paid' },
+  { cls: 'text-warn', use: 'Needs attention' },
+  { cls: 'text-bad', use: 'Failed, danger' },
+] as const
+
 export const MOTION_NOTE = 'Defined in the base styles of @sarvika/drawingbook. All of them stop under reduced motion.'
 
 /** The animation classes of the base styles and what each is for. */
