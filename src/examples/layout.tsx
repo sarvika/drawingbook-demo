@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { AspectRatio, Badge, BarList, Button, Card, Column, Field, Figure, Grid, IconButton, Input, Progress, Segmented, Select, Stack, Stat, StatArea, Switch, Textarea } from '@sarvika/drawingbook'
+import { AspectRatio, Badge, BarList, Button, Card, Column, Field, Figure, Grid, Heading, IconButton, Input, Progress, Segmented, Select, Stack, Stat, StatArea, Switch, Text, Textarea } from '@sarvika/drawingbook'
 import { Check, Download, Ellipsis, Package, Pencil } from 'lucide-react'
 
 const WIDTHS = [
@@ -168,7 +168,7 @@ export function StackTitleRow() {
       <Stack direction="row" justify="between">
         <Stack direction="row">
           <Package className="size-4 text-subtle" aria-hidden />
-          <span className="text-base font-semibold text-ink">Order 1042</span>
+          <Heading level={2}>Order 1042</Heading>
           <Badge tone="green" icon={Check}>Paid</Badge>
         </Stack>
         <Stack direction="row" gap={1}>
@@ -184,15 +184,15 @@ export function StackDividers() {
   return (
     <Stack gap={6}>
       <Stack direction="row" gap={3} divider>
-        <span className="text-sm text-ink-2">12 items</span>
-        <span className="text-sm text-ink-2">2 parcels</span>
-        <span className="text-sm text-ink-2">$1,240.00</span>
+        <Text size="sm" tone="ink-2">12 items</Text>
+        <Text size="sm" tone="ink-2">2 parcels</Text>
+        <Text size="sm" tone="ink-2">$1,240.00</Text>
       </Stack>
       <Card>
         <Stack divider>
-          <span className="text-sm text-ink-2">Website team</span>
-          <span className="text-sm text-ink-2">Sales team</span>
-          <span className="text-sm text-ink-2">Support team</span>
+          <Text size="sm" tone="ink-2">Website team</Text>
+          <Text size="sm" tone="ink-2">Sales team</Text>
+          <Text size="sm" tone="ink-2">Support team</Text>
         </Stack>
       </Card>
     </Stack>

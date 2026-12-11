@@ -1,4 +1,4 @@
-import { Badge, Button, Card, IconButton, Stack } from '@sarvika/drawingbook'
+import { Badge, Button, Card, Heading, IconButton, Stack, Text } from '@sarvika/drawingbook'
 import { Check, Clock, Download, Ellipsis, Package, Trash2 } from 'lucide-react'
 
 export function ColorTokens() {
@@ -20,13 +20,55 @@ export function ColorTokens() {
 
 export function TypeScale() {
   return (
-    <div className="flex max-w-lg flex-col gap-1">
-      <span className="text-xs font-medium text-subtle">Orders</span>
-      <h3 className="text-2xl font-semibold text-ink">Order 1042</h3>
-      <p className="text-base text-ink-2">Twelve items for the Website team, shipped in two parcels.</p>
-      <p className="text-sm text-muted">Placed on March 3 · <span className="font-mono">INV-1042</span></p>
-      <span className="pt-2 text-3xl font-semibold tabular-nums text-ink">$1,240.00</span>
-    </div>
+    <Stack gap={1}>
+      <Text size="xs" weight="medium" tone="subtle">Orders</Text>
+      <Heading level={3} size="2xl">Order 1042</Heading>
+      <Text as="p" tone="ink-2">Twelve items for the Website team, shipped in two parcels.</Text>
+      <Text as="p" size="sm" tone="muted">Placed on March 3 · <Text mono>INV-1042</Text></Text>
+      <Text size="3xl" weight="semibold" tone="ink" tabular>$1,240.00</Text>
+    </Stack>
+  )
+}
+
+export function TextTones() {
+  return (
+    <Stack gap={2}>
+      <Text tone="ink">ink: titles and figures</Text>
+      <Text tone="ink-2">ink-2: body text</Text>
+      <Text tone="muted">muted: supporting text</Text>
+      <Text tone="subtle">subtle: notes and labels</Text>
+      <Text tone="faint">faint: placeholders and empty values</Text>
+      <Stack direction="row" gap={4}>
+        <Text tone="accent">accent</Text>
+        <Text tone="ok">ok</Text>
+        <Text tone="warn">warn</Text>
+        <Text tone="bad">bad</Text>
+      </Stack>
+    </Stack>
+  )
+}
+
+export function Headings() {
+  return (
+    <Stack gap={4}>
+      <Heading level={1}>Orders</Heading>
+      <Stack gap={1}>
+        <Heading level={2}>Order 1042</Heading>
+        <Text size="sm" tone="muted">Level 2: a card or section title, 14px</Text>
+      </Stack>
+      <Stack gap={1}>
+        <Heading level={3}>Items</Heading>
+        <Text size="sm" tone="muted">Level 3: a group inside a card, 13px</Text>
+      </Stack>
+      <Stack gap={1}>
+        <Heading level={2} size="lg">Revenue by region</Heading>
+        <Text size="sm" tone="muted">Level 2 at 16px: size changes the look, not the outline</Text>
+      </Stack>
+      <Stack direction="row" gap={3}>
+        <Stack grow><Text truncate>Northwind Traders, Website team, order of twelve desks and four chairs for the new office</Text></Stack>
+        <Text size="sm" tone="subtle">truncate</Text>
+      </Stack>
+    </Stack>
   )
 }
 
@@ -48,7 +90,7 @@ export function IconUse() {
         <Stack direction="row" justify="between">
           <Stack direction="row">
             <Package className="size-4 text-subtle" strokeWidth={1.9} aria-hidden />
-            <span className="text-base font-semibold text-ink">Order 1042</span>
+            <Heading level={2}>Order 1042</Heading>
             <Badge tone="green" icon={Check}>Paid</Badge>
           </Stack>
           <Stack direction="row" gap={1}>
@@ -58,7 +100,7 @@ export function IconUse() {
         </Stack>
         <Stack direction="row" gap={1.5}>
           <Clock className="size-3.5 text-subtle" aria-hidden />
-          <span className="text-sm text-muted">Ships on Friday</span>
+          <Text size="sm" tone="muted">Ships on Friday</Text>
         </Stack>
         <Stack direction="row">
           <Button><Download className="size-4" aria-hidden />Invoice</Button>

@@ -162,7 +162,7 @@ const showOrder = defineTool<{ id: string }>({
     const order = id ? ORDER_RECORDS[id] : undefined
     if (!order) return null
     return (
-      <Card title={`Order ${id}`} actions={<Badge tone="green">{order.status}</Badge>} bodyClassName="px-5 pb-5 pt-2" className="shadow-none ring-1 ring-line">
+      <Card title={`Order ${id}`} actions={<Badge tone="green">{order.status}</Badge>} bodyClassName="px-5 pb-5 pt-2" variant="outline">
         <FieldList items={[{ label: 'Customer', value: order.customer }, { label: 'Total', value: order.total }, { label: 'Owner', value: order.owner }]} columns={3} />
       </Card>
     )
