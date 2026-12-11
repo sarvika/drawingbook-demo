@@ -4,6 +4,7 @@ import {
   Activity, AppWindow, BarChart3, Bell, BookOpen, Bot, Calendar, ChartColumn, CircleDashed, Compass, Filter, Info, KeyRound, Keyboard, LayoutDashboard, LayoutGrid, LayoutTemplate, ListChecks, ListOrdered,
   MessageSquareText, MessagesSquare, MousePointerClick, Palette, PanelRight, PanelsTopLeft, Puzzle, Search, Square, SunMoon, Table2, Tags, TextCursorInput, Type, Workflow, type LucideIcon,
 } from 'lucide-react'
+import { CornerSwitch } from './CornerSwitch'
 import { AppShell, TextAnchor, TextLink, ThemeSwitch, type NavItem, type NavSection } from '@sarvika/drawingbook'
 import { GROUPS, pagePath, type Group, type Page } from './registry'
 import { LIBRARY } from './meta'
@@ -89,7 +90,7 @@ export default function SiteLayout() {
       width="fixed"
       searchPlaceholder="Search components and guides"
       storageKey="drawingbook.site"
-      actions={<><ThemeSwitch /><GitHubLink /></>}
+      actions={<><CornerSwitch /><ThemeSwitch /><GitHubLink /></>}
     >
       <div className="w-full flex-1">
         <Outlet />

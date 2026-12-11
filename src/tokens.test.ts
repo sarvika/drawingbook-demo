@@ -40,6 +40,6 @@ describe('parseTokens', () => {
     expect(colors).toContain('--color-chart-1')
     expect(new Set(colors).size).toBe(colors.length)
     expect(set.text.map((t) => t.name)).toContain('--text-display')
-    expect(set.radius.map((t) => t.name)).toEqual(['--radius-chip', '--radius-control', '--radius-item', '--radius-float'])
+    expect(set.radius.map((t) => t.name)).toEqual(['--radius-chip', '--radius-control', '--radius-item', '--radius-float', '--radius-pill'])
   })
 })

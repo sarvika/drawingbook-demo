@@ -5,6 +5,7 @@ import { ACCOUNT_ITEMS, BRAND, FEW_PAGES, GO_TO, MANY_PAGES, RECORDS, SOME_PAGES
 import { memoryStorage, shellOptions } from './options'
 import SamplePage from './SamplePage'
 import FramelessSample from './FramelessPages'
+import { initCorners } from '../site/corners'
 import '../index.css'
 
 /**
@@ -14,6 +15,9 @@ import '../index.css'
  */
 
 const options = shellOptions(window.location.search)
+
+// Reads the site's corner preset before the memory storage below replaces localStorage.
+initCorners()
 
 Object.defineProperty(window, 'localStorage', {
   value: memoryStorage({ 'drawingbook.shell.collapsed': String(options.collapsed), 'drawingbook-theme': options.theme }),
