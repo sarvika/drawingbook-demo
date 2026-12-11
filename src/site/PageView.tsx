@@ -68,9 +68,10 @@ function CodeExamples({ examples, api = [] }: { examples: readonly ExampleRef[];
   )
 }
 
-/** A component page: components, when to use, code examples, do's and don'ts, then the rest of the guidance, props, tokens and accessibility. */
+/** A component page: components, when to use, code examples, do's and don'ts, then the rest of the guidance, its own body, props, tokens and accessibility. */
 function ComponentBody({ page }: { page: ComponentPage }) {
   const [first] = page.examples
+  const Body = page.body ? ARTICLES[page.body] : undefined
   const names = page.api.flatMap((a) => a.names)
   return (
     <div data-page-content className="flex flex-col gap-10 border-t border-line pt-8">
@@ -86,6 +87,7 @@ function ComponentBody({ page }: { page: ComponentPage }) {
       <CodeExamples examples={page.examples} api={page.api} />
       <DosAndDonts guide={page.guide} />
       <DocSections refs={withGuide(page.guide, page.usage)} />
+      {Body && <Body />}
       {page.api.length > 0 && (
         <PageSection title="Props">
           <p className="text-sm text-muted">Read from the declarations in the component files. A <span className="text-bad">*</span> marks a required prop.</p>
