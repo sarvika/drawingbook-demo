@@ -1,8 +1,14 @@
 // Sample data for the demos: an app with a brand, a signed-in person, its pages and some records. Nothing is fetched.
 import { BarChart3, Contact, Inbox, LayoutDashboard, ListChecks, Package, Settings, ShoppingCart, Undo2, UserRound, Users } from 'lucide-react'
-import { PRESET_COLORS, type AccountItem, type AccountUser, type BrandProps, type CommandGroup, type GoToTarget, type NavSection } from '@sarvika/drawingbook'
+import { PRESET_COLORS, type AccountItem, type AccountUser, type BrandProps, type CommandGroup, type CustomShellBackground, type GoToTarget, type NavSection } from '@sarvika/drawingbook'
 
 export const BRAND: BrandProps = { name: 'Acme', detail: 'Example Co.' }
+
+/** A custom page background: a warm wash from the top right and a teal one from the top left, deeper in the dark theme. */
+export const CUSTOM_BACKGROUND: CustomShellBackground = {
+  image: 'radial-gradient(ellipse 60% 420px at 100% 0, rgb(251 191 36 / 0.22), transparent 70%), radial-gradient(ellipse 55% 380px at 0 0, rgb(20 184 166 / 0.18), transparent 70%)',
+  darkImage: 'radial-gradient(ellipse 60% 420px at 100% 0, rgb(217 119 6 / 0.2), transparent 70%), radial-gradient(ellipse 55% 380px at 0 0, rgb(13 148 136 / 0.2), transparent 70%)',
+}
 
 export const USER: AccountUser = { name: 'Ada Lovelace', email: 'ada.lovelace@example.com', detail: 'Admin · Finance' }
 

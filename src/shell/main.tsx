@@ -1,7 +1,7 @@
 import { StrictMode, useCallback, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { AppShell, ConfirmHost, LiveAnnouncer, RoutingProvider, type LinkProps } from '@sarvika/drawingbook'
-import { ACCOUNT_ITEMS, BRAND, FEW_PAGES, GO_TO, MANY_PAGES, RECORDS, SOME_PAGES, USER } from '../sample'
+import { ACCOUNT_ITEMS, BRAND, CUSTOM_BACKGROUND, FEW_PAGES, GO_TO, MANY_PAGES, RECORDS, SOME_PAGES, USER } from '../sample'
 import { memoryStorage, shellOptions } from './options'
 import SamplePage from './SamplePage'
 import FramelessSample from './FramelessPages'
@@ -26,6 +26,7 @@ document.documentElement.dataset.theme = options.theme
 document.documentElement.style.colorScheme = options.theme
 
 const sections = { many: MANY_PAGES, some: SOME_PAGES, few: FEW_PAGES }[options.pages]
+const background = options.background === 'custom' ? CUSTOM_BACKGROUND : options.background
 
 function Shell() {
   const [path, setPath] = useState(options.page)
@@ -47,9 +48,9 @@ function Shell() {
   return (
     <RoutingProvider link={link} navigate={navigate}>
       {options.content !== 'dashboard' && options.content !== 'article' ? (
-        <FramelessSample content={options.content} bare={options.bare} background={options.background} />
+        <FramelessSample content={options.content} bare={options.bare} background={background} />
       ) : (
-        <AppShell layout={options.layout} background={options.background} width={options.pageWidth} brand={BRAND} sections={sections} path={path} user={USER} accountItems={ACCOUNT_ITEMS} signOut={() => setPath('/')} commands={RECORDS} goTo={GO_TO} searchPlaceholder="Search pages, people and teams…">
+        <AppShell layout={options.layout} background={background} width={options.pageWidth} brand={BRAND} sections={sections} path={path} user={USER} accountItems={ACCOUNT_ITEMS} signOut={() => setPath('/')} commands={RECORDS} goTo={GO_TO} searchPlaceholder="Search pages, people and teams…">
           <SamplePage sections={sections} path={path} content={options.content} width={options.pageWidth} />
         </AppShell>
       )}
