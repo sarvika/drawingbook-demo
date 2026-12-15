@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ColorInput, Field, FileInput, Grid, Input, PRESET_COLORS, SearchInput, Select, Stack, Text, Textarea, DateInput, MonthPicker, DateRangeField, MultiSelect, CheckBox, Switch, monthLabel } from '@sarvika/drawingbook'
+import { ColorInput, Field, FileInput, Grid, Input, PRESET_COLORS, SearchInput, Select, Stack, Text, Textarea, DateInput, TimeInput, TimeSegmentInput, TimeRangeField, DateTimeInput, DateTimeRangeField, HourCycleProvider, Segmented, MonthPicker, DateRangeField, MultiSelect, CheckBox, Switch, monthLabel } from '@sarvika/drawingbook'
 
 export function TextInput() {
   const [name, setName] = useState('Website relaunch')
@@ -215,6 +215,170 @@ export function DateFieldStates() {
         </Field>
         <Field label="Long format">
           <DateInput value={limited} onChange={(e) => setLimited(e.target.value)} displayFormat="EEEE d MMMM yyyy" />
+        </Field>
+      </Grid>
+    </Stack>
+  )
+}
+
+export function TimeField() {
+  const [day, setDay] = useState('2026-11-12')
+  const [time, setTime] = useState('09:30')
+  return (
+    <Stack maxWidth="sm">
+      <Grid span={{ md: 6 }}>
+        <Field label="Day">
+          <DateInput value={day} onChange={(e) => setDay(e.target.value)} />
+        </Field>
+        <Field label="Starts at" hint="Pick an hour, then a minute, or type any time.">
+          <TimeInput value={time} onChange={(e) => setTime(e.target.value)} />
+        </Field>
+      </Grid>
+    </Stack>
+  )
+}
+
+export function HourCycles() {
+  const [cycle, setCycle] = useState<'24' | '12'>('24')
+  const [start, setStart] = useState('14:30')
+  const [opens, setOpens] = useState('08:00')
+  const [shift, setShift] = useState({ from: '09:00', to: '17:30' })
+  const [due, setDue] = useState('2026-11-20T17:00')
+  const [window, setWindow] = useState({ from: '2027-01-01T03:00', to: '2027-01-04T12:00' })
+  return (
+    <Stack maxWidth="3xl">
+      <Segmented size="sm" label="Hour cycle" value={cycle} onChange={setCycle} options={[{ value: '24', label: '24-hour' }, { value: '12', label: '12-hour' }]} />
+      <HourCycleProvider hourCycle={cycle === '12' ? 12 : 24}>
+        <Grid span={{ md: 6 }}>
+          <Field label="Call starts">
+            <TimeInput value={start} onChange={(e) => setStart(e.target.value)} />
+          </Field>
+          <Field label="Store opens">
+            <TimeSegmentInput value={opens} onChange={(e) => setOpens(e.target.value)} step={15} aria-label="Store opens" />
+          </Field>
+          <Field label="Shift">
+            <TimeRangeField from={shift.from} to={shift.to} onChange={(from, to) => setShift({ from, to })} aria-label="Shift" />
+          </Field>
+          <Field label="Order due">
+            <DateTimeInput value={due} onChange={(e) => setDue(e.target.value)} />
+          </Field>
+          <Field label="Maintenance window">
+            <DateTimeRangeField from={window.from} to={window.to} onChange={(from, to) => setWindow({ from, to })} aria-label="Maintenance window" />
+          </Field>
+        </Grid>
+      </HourCycleProvider>
+      <Text tone="subtle" size="sm">Stored values: {start} · {opens} · {shift.from}–{shift.to} · {due} · {window.from}–{window.to}</Text>
+    </Stack>
+  )
+}
+
+export function TimeFieldStates() {
+  const [empty, setEmpty] = useState('')
+  const [hours, setHours] = useState('10:00')
+  const [quarter, setQuarter] = useState('11:45')
+  return (
+    <Stack maxWidth="3xl">
+      <Grid span={{ md: 4, lg: 6 }}>
+        <Field label="Empty">
+          <TimeInput value={empty} onChange={(e) => setEmpty(e.target.value)} placeholder="Pick a slot" />
+        </Field>
+        <Field label="Working hours" hint="09:00 to 17:00; other hours are off.">
+          <TimeInput value={hours} onChange={(e) => setHours(e.target.value)} min="09:00" max="17:00" />
+        </Field>
+        <Field label="Quarter hours" hint="Marks every 15 minutes.">
+          <TimeInput value={quarter} onChange={(e) => setQuarter(e.target.value)} step={15} />
+        </Field>
+        <Field label="Disabled">
+          <TimeInput value="12:00" onChange={() => undefined} disabled />
+        </Field>
+      </Grid>
+    </Stack>
+  )
+}
+
+export function TimeSeconds() {
+  const [run, setRun] = useState('02:15:30')
+  const [typed, setTyped] = useState('23:59:59')
+  return (
+    <Stack maxWidth="sm">
+      <Grid span={{ md: 6 }}>
+        <Field label="Job runs at">
+          <TimeInput value={run} onChange={(e) => setRun(e.target.value)} seconds />
+        </Field>
+        <Field label="Cut-off">
+          <TimeSegmentInput value={typed} onChange={(e) => setTyped(e.target.value)} seconds aria-label="Cut-off" />
+        </Field>
+      </Grid>
+    </Stack>
+  )
+}
+
+export function TimeSegments() {
+  const [time, setTime] = useState('08:15')
+  const [twelve, setTwelve] = useState('16:45')
+  const [late, setLate] = useState('19:00')
+  return (
+    <Stack maxWidth="3xl">
+      <Grid span={{ md: 4, lg: 6 }}>
+        <Field label="Opens at">
+          <TimeSegmentInput value={time} onChange={(e) => setTime(e.target.value)} step={15} aria-label="Opens at" />
+        </Field>
+        <Field label="Closes at, 12-hour">
+          <TimeSegmentInput value={twelve} onChange={(e) => setTwelve(e.target.value)} step={15} hourCycle={12} aria-label="Closes at, 12-hour" />
+        </Field>
+        <Field label="Working hours" hint="Times outside 09:00–17:00 show as invalid.">
+          <TimeSegmentInput value={late} onChange={(e) => setLate(e.target.value)} min="09:00" max="17:00" aria-label="Working hours" />
+        </Field>
+      </Grid>
+    </Stack>
+  )
+}
+
+export function TimeRange() {
+  const [shift, setShift] = useState({ from: '09:00', to: '17:30' })
+  const [delivery, setDelivery] = useState({ from: '', to: '' })
+  return (
+    <Stack maxWidth="sm">
+      <Grid span={{ md: 6 }}>
+        <Field label="Shift">
+          <TimeRangeField from={shift.from} to={shift.to} onChange={(from, to) => setShift({ from, to })} aria-label="Shift" />
+        </Field>
+        <Field label="Delivery window, 12-hour" hint="Hour blocks between 8:00 AM and 6:00 PM.">
+          <TimeRangeField from={delivery.from} to={delivery.to} onChange={(from, to) => setDelivery({ from, to })} min="08:00" max="18:00" step={60} hourCycle={12} aria-label="Delivery window, 12-hour" />
+        </Field>
+      </Grid>
+    </Stack>
+  )
+}
+
+export function DateTime() {
+  const [due, setDue] = useState('2026-11-20T17:00')
+  const [later, setLater] = useState('')
+  return (
+    <Stack maxWidth="sm">
+      <Grid span={{ md: 6 }}>
+        <Field label="Due">
+          <DateTimeInput value={due} onChange={(e) => setDue(e.target.value)} />
+        </Field>
+        <Field label="Send at, 12-hour" hint="From 18 Nov 2026, 12:00 PM.">
+          <DateTimeInput value={later} onChange={(e) => setLater(e.target.value)} min="2026-11-18T12:00" dateFormat="d MMM yyyy" hourCycle={12} />
+        </Field>
+      </Grid>
+    </Stack>
+  )
+}
+
+export function DateTimeRange() {
+  const [window, setWindow] = useState({ from: '2027-01-01T03:00', to: '2027-01-04T12:00' })
+  const [empty, setEmpty] = useState({ from: '', to: '' })
+  return (
+    <Stack maxWidth="sm">
+      <Grid span={{ md: 6 }}>
+        <Field label="Maintenance window, 12-hour">
+          <DateTimeRangeField from={window.from} to={window.to} onChange={(from, to) => setWindow({ from, to })} hourCycle={12} aria-label="Maintenance window, 12-hour" />
+        </Field>
+        <Field label="Sale runs">
+          <DateTimeRangeField from={empty.from} to={empty.to} onChange={(from, to) => setEmpty({ from, to })} step={15} aria-label="Sale runs" />
         </Field>
       </Grid>
     </Stack>
