@@ -299,6 +299,7 @@ export function TimeFieldStates() {
 export function TimeSeconds() {
   const [run, setRun] = useState('02:15:30')
   const [typed, setTyped] = useState('23:59:59')
+  const [once, setOnce] = useState('2026-03-14T09:30:15')
   return (
     <Stack maxWidth="sm">
       <Grid span={{ md: 6 }}>
@@ -307,6 +308,9 @@ export function TimeSeconds() {
         </Field>
         <Field label="Cut-off">
           <TimeSegmentInput value={typed} onChange={(e) => setTyped(e.target.value)} seconds aria-label="Cut-off" />
+        </Field>
+        <Field label="Run once at">
+          <DateTimeInput value={once} onChange={(e) => setOnce(e.target.value)} seconds />
         </Field>
       </Grid>
     </Stack>
