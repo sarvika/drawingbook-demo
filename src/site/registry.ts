@@ -92,6 +92,7 @@ const BACKGROUND_EXAMPLE: ExampleRef = {
     { ref: 'shell:WashBackground', label: 'Wash', description: '"wash"' },
     { ref: 'shell:DotsBackground', label: 'Dots', description: '"dots"' },
     { ref: 'shell:GridBackground', label: 'Grid', description: '"grid"' },
+    { ref: 'shell:CustomBackground', label: 'Custom', description: '{ image, darkImage }' },
   ],
 }
 

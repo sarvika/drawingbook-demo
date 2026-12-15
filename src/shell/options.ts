@@ -1,8 +1,8 @@
-import type { ShellBackground, ShellLayout, ShellWidth } from '@sarvika/drawingbook'
+import type { ShellBackgroundPreset, ShellLayout, ShellWidth } from '@sarvika/drawingbook'
 import type { FramelessContent } from './FramelessPages'
 
 const LAYOUTS: readonly ShellLayout[] = ['auto', 'side', 'side-docked', 'header', 'header-full', 'header-side', 'header-search', 'frameless']
-const BACKGROUNDS: readonly ShellBackground[] = ['glow', 'plain', 'wash', 'dots', 'grid']
+const BACKGROUNDS: readonly ShellOptions['background'][] = ['glow', 'plain', 'wash', 'dots', 'grid', 'custom']
 const WIDTHS: readonly ShellWidth[] = ['fluid', 'fixed', 'narrow']
 const CONTENTS: readonly ShellOptions['content'][] = ['dashboard', 'article', 'sign-in', 'split', 'sign-up', 'not-found', 'onboarding']
 
@@ -12,8 +12,8 @@ export interface ShellOptions {
   pages: 'many' | 'some' | 'few'
   /** AppShell's layout; `auto` chooses by the number of pages. */
   layout: ShellLayout
-  /** AppShell's page background. */
-  background: ShellBackground
+  /** AppShell's page background: a built-in one, or `custom` for the sample custom background (CUSTOM_BACKGROUND). */
+  background: ShellBackgroundPreset | 'custom'
   /** AppShell's page width. */
   pageWidth: ShellWidth
   /** The sample page in AppShell (a dashboard, or an article of text, a table and code), or a page in FramelessShell instead (see FramelessPages). */

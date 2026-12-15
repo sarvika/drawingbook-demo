@@ -92,6 +92,10 @@ export function GridBackground() {
   return <ShellFrame title="Grid background" layout="side" pages="many" page="/reports" background="grid" />
 }
 
+export function CustomBackground() {
+  return <ShellFrame title="Custom background" layout="side" pages="many" page="/reports" background="custom" />
+}
+
 export function FluidWidth() {
   return <ShellFrame title="Fluid page width" layout="side" pages="many" page="/reports" content="article" pageWidth="fluid" desktopWidth={1920} />
 }
